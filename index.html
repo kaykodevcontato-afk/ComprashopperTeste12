@@ -256,13 +256,12 @@
   <!-- ===== PRODUTOS DA CATEGORIA MERCADO ===== -->
   <script type="application/json" id="products-mercado">
 
-
 [
     {
         "id": 2,
         "name": "Leite integral",
         "description": "Leite UHT integral Betânia — embalagem de 1 litro",
-        "price": 6.49,
+        "price": 5.38,
         "weight": "1 L",
         "unit": "caixa",
         "category": "Mercado",
@@ -273,7 +272,7 @@
         "id": 13,
         "name": "Arroz Cacarola parboilizado",
         "description": "Arroz parboilizado tipo 1",
-        "price": null,
+        "price": 5.16,
         "weight": "1 kg",
         "unit": "pacote",
         "category": "Mercado",
@@ -283,7 +282,7 @@
         "id": 14,
         "name": "Feijão carioca Kicaldo",
         "description": "Feijão carioca tipo 1",
-        "price": null,
+        "price": 10.64,
         "weight": "1 kg",
         "unit": "pacote",
         "category": "Mercado",
@@ -293,7 +292,7 @@
         "id": 16,
         "name": "Café Ouro Verde",
         "description": "Café torrado e moído",
-        "price": null,
+        "price": 14.02,
         "weight": "250 g",
         "unit": "pacote",
         "category": "Mercado",
@@ -303,7 +302,7 @@
         "id": 17,
         "name": "Café solúvel Nordestino",
         "description": "Café solúvel granulado — refil",
-        "price": null,
+        "price": 6.64,
         "weight": "40 g",
         "unit": "pacote",
         "category": "Mercado",
@@ -313,15 +312,13 @@
         "id": 18,
         "name": "Café solúvel Pretinho",
         "description": "Café solúvel granulado",
-        "price": null,
+        "price": 5.35,
         "weight": "40 g",
         "unit": "pacote",
         "category": "Mercado",
         "image": "assets/products/mercado/cafe-soluvel-pretinho-40g.webp"
     }
 ]
-  
-  
   </script>
 
   <!-- ===== FARMÁCIA — EM BREVE (cadastro reservado; categoria não disponível na loja) ===== -->
@@ -334,13 +331,12 @@
   <!-- ===== PRODUTOS DA CATEGORIA PET SHOP ===== -->
   <script type="application/json" id="products-pet-shop">
 
-
 [
     {
         "id": 6,
         "name": "Ração Champ Filhotes",
         "description": "Carne e cereais — para cães filhotes",
-        "price": null,
+        "price": 13.33,
         "weight": "900 g",
         "unit": "pacote",
         "category": "Pet Shop",
@@ -350,7 +346,7 @@
         "id": 7,
         "name": "Ração Friskies Filhotes",
         "description": "Sabor frango — para gatos filhotes",
-        "price": null,
+        "price": 23.71,
         "weight": "850 g",
         "unit": "pacote",
         "category": "Pet Shop",
@@ -360,15 +356,13 @@
         "id": 15,
         "name": "Ração Friskies Adultos",
         "description": "Mar de Sabores — para gatos adultos",
-        "price": null,
+        "price": 23.74,
         "weight": "850 g",
         "unit": "pacote",
         "category": "Pet Shop",
         "image": "assets/products/pet-shop/racao-friskies-mar-de-sabores-850g.webp"
     }
 ]
-  
-  
   </script>
 
   <!-- ===== PRODUTOS DA CATEGORIA FRUTAS E HORTIFRUTI ===== -->
@@ -378,90 +372,86 @@
     {
         "id": 8,
         "name": "Banana-prata",
-        "description": "Escolha como deseja comprar",
-        "price": null,
-        "weight": "Venda por peso ou quantidade",
+        "description": "Venda por peso: escolha 100 g ou 1 kg.",
+        "price": 8.08,
+        "weight": "Por peso (100 g ou 1 kg)",
         "category": "Frutas e Hortifruti",
         "image": "assets/products/frutas-hortifruti/banana-prata.webp",
         "salesOptions": [
             {
+                "id": "100g",
+                "label": "Por 100 gramas",
+                "unit": "100 g",
+                "price": 0.81,
+                "detail": "100 g"
+            },
+            {
                 "id": "kg",
                 "label": "Por Kg",
                 "unit": "kg",
-                "price": null,
+                "price": 8.08,
                 "detail": "1 kg"
-            },
-            {
-                "id": "unidade",
-                "label": "Por unidade",
-                "unit": "unidade",
-                "price": null,
-                "detail": "1 banana"
-            },
-            {
-                "id": "duzia",
-                "label": "Por dúzia (12)",
-                "unit": "dúzia",
-                "price": null,
-                "detail": "12 bananas"
             }
-        ]
+        ],
+        "unit": "kg"
     },
     {
         "id": 9,
         "name": "Maçã nacional",
-        "description": "Fruta fresca",
-        "price": null,
-        "weight": "Venda por peso ou quantidade",
+        "description": "Venda por peso: escolha 100 g ou 1 kg.",
+        "price": 10.78,
+        "weight": "Por peso (100 g ou 1 kg)",
         "category": "Frutas e Hortifruti",
         "image": "assets/products/frutas-hortifruti/maca-nacional.webp",
         "salesOptions": [
             {
+                "id": "100g",
+                "label": "Por 100 gramas",
+                "unit": "100 g",
+                "price": 1.08,
+                "detail": "100 g"
+            },
+            {
                 "id": "kg",
                 "label": "Por Kg",
                 "unit": "kg",
-                "price": null,
+                "price": 10.78,
                 "detail": "1 kg"
-            },
-            {
-                "id": "unidade",
-                "label": "Por unidade",
-                "unit": "unidade",
-                "price": null,
-                "detail": "1 maçã nacional"
             }
-        ]
+        ],
+        "unit": "kg"
     },
     {
         "id": 10,
         "name": "Tomate fresco",
-        "description": "Escolha como deseja comprar",
-        "price": null,
-        "weight": "Venda por peso ou quantidade",
+        "description": "Venda por peso: escolha 100 g ou 1 kg.",
+        "price": 11.86,
+        "weight": "Por peso (100 g ou 1 kg)",
         "category": "Frutas e Hortifruti",
         "image": "assets/products/frutas-hortifruti/tomate-fresco.webp",
         "salesOptions": [
             {
+                "id": "100g",
+                "label": "Por 100 gramas",
+                "unit": "100 g",
+                "price": 1.19,
+                "detail": "100 g"
+            },
+            {
                 "id": "kg",
                 "label": "Por Kg",
                 "unit": "kg",
-                "price": null,
+                "price": 11.86,
                 "detail": "1 kg"
-            },
-            {
-                "id": "unidade",
-                "label": "Por unidade",
-                "unit": "unidade",
-                "price": null,
-                "detail": "1 tomate"
             }
-        ]
+        ],
+        "unit": "kg"
     },
     {
         "id": 11,
         "name": "Coentro fresco",
-        "description": "Tempero fresco",
-        "price": null,
+        "description": "Coentro fresco — venda por maço.",
+        "price": 4.3,
         "weight": "1 maço",
         "unit": "maço",
         "category": "Frutas e Hortifruti",
@@ -470,37 +460,30 @@
     {
         "id": 12,
         "name": "Laranja-pera",
-        "description": "Fruta cítrica selecionada",
-        "price": null,
-        "weight": "Venda por peso ou quantidade",
+        "description": "Venda por peso: escolha 100 g ou 1 kg.",
+        "price": 3.0,
+        "weight": "Por peso (100 g ou 1 kg)",
         "category": "Frutas e Hortifruti",
         "image": "assets/products/frutas-hortifruti/laranja-pera.webp",
         "salesOptions": [
             {
+                "id": "100g",
+                "label": "Por 100 gramas",
+                "unit": "100 g",
+                "price": 0.3,
+                "detail": "100 g"
+            },
+            {
                 "id": "kg",
                 "label": "Por Kg",
                 "unit": "kg",
-                "price": null,
+                "price": 3.0,
                 "detail": "1 kg"
-            },
-            {
-                "id": "unidade",
-                "label": "Por unidade",
-                "unit": "unidade",
-                "price": null,
-                "detail": "1 laranja"
-            },
-            {
-                "id": "duzia",
-                "label": "Por dúzia (12)",
-                "unit": "dúzia",
-                "price": null,
-                "detail": "12 laranjas"
             }
-        ]
+        ],
+        "unit": "kg"
     }
 ]
-  
   </script>
 
 
