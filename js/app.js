@@ -253,7 +253,7 @@ async function sendPendingOrder(channel) {
       await copyOrderMessage(body);
       document.getElementById("copyOrderFeedback").textContent = "Pedido copiado! Cole na conversa do Instagram e envie. Depois, clique em Guardar carrinho e voltar ao site.";
       document.getElementById("saveCartReturn").hidden = false;
-      window.open("https://www.instagram.com/comprae_shopper/?hl=pt-br", "_blank", "noopener,noreferrer");
+      window.open("https://www.instagram.com/comprae.arcoverde/?hl=pt-br", "_blank", "noopener,noreferrer");
     } catch (error) {
       alert("Não foi possível copiar o pedido automaticamente. Use o botão Copiar pedido e tente novamente.");
     }

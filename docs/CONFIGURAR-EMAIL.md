@@ -37,4 +37,4 @@ A impressão final também depende da configuração e do driver da impressora i
 
 ## Instagram
 
-O site não consegue enviar mensagens automaticamente pelo Instagram. O cliente copia o pedido, abre o perfil `@comprae_shopper`, cola a mensagem na conversa e toca em enviar.
+O site não consegue enviar mensagens automaticamente pelo Instagram. O cliente copia o pedido, abre o perfil `@comprae.arcoverde`, cola a mensagem na conversa e toca em enviar.
