@@ -35,13 +35,14 @@ function renderProducts(){
   productGrid.innerHTML = visible.length ? visible.map(p => {
     const options = p.salesOptions || [];
     const firstOption = options[0];
-    const shownPrice = options.length ? null : p.price;
+    const isWeight = Boolean(p.weightPricing);
+    const shownPrice = options.length || isWeight ? null : p.price;
     return `
     <article class="product-card">
       <div class="product-visual"><span class="product-category">${p.category}</span>${p.image ? `<img src="${p.image}" alt="${p.name}" loading="lazy" data-preview="${p.image}" data-product-name="${p.name}" tabindex="0" role="button" aria-label="Ampliar foto de ${p.name}" title="Clique para ampliar a foto">` : p.icon || ""}</div>
       <div class="product-info"><h3>${p.name}</h3><p>${p.description}</p>
-        ${options.length ? `<label class="sale-option-label" for="sale-${p.id}">Como deseja comprar?</label><select class="sale-option-select" id="sale-${p.id}" data-sale-option="${p.id}" required><option value="" selected disabled>Selecione uma opção</option>${options.map(o=>`<option value="${o.id}">${o.label} — ${o.price == null ? "Consulte preço" : money(o.price)}</option>`).join("")}</select><small class="product-unit">Escolha uma modalidade para continuar.</small>` : `<small class="product-unit">${p.weight || ""}${p.unit ? ` · Venda por ${p.unit}` : ""}</small>`}
-        <div class="product-bottom"><strong class="product-price">${shownPrice == null ? "Consulte" : money(shownPrice)}${options.length ? `<small> / ${firstOption.unit}</small>` : ""}</strong><button class="add-button" data-add="${p.id}" data-option="" ${options.length ? "disabled" : ""} aria-label="Adicionar ${p.name}" title="${options.length ? "Selecione como deseja comprar" : "Adicionar ao carrinho"}">+</button></div>
+        ${isWeight ? `<label class="sale-option-label" for="grams-${p.id}">Quantidade desejada (gramas)</label><input class="sale-option-select weight-grams-input" id="grams-${p.id}" data-weight-grams="${p.id}" type="number" min="${p.weightPricing.minGrams}" max="${p.weightPricing.maxGrams}" step="${p.weightPricing.stepGrams}" value="${p.weightPricing.minGrams}" inputmode="numeric"><small class="product-unit">Mínimo ${p.weightPricing.minGrams} g · R$ ${Number(p.price).toFixed(2).replace('.', ',')} por kg</small>` : options.length ? `<label class="sale-option-label" for="sale-${p.id}">Como deseja comprar?</label><select class="sale-option-select" id="sale-${p.id}" data-sale-option="${p.id}" required><option value="" selected disabled>Selecione uma opção</option>${options.map(o=>`<option value="${o.id}">${o.label} — ${o.price == null ? "Consulte preço" : money(o.price)}</option>`).join("")}</select><small class="product-unit">Escolha uma modalidade para continuar.</small>` : `<small class="product-unit">${p.weight || ""}${p.unit ? ` · Venda por ${p.unit}` : ""}</small>`}
+        <div class="product-bottom"><strong class="product-price">${isWeight ? money(p.price*p.weightPricing.minGrams/1000) : shownPrice == null ? "Consulte" : money(shownPrice)}${isWeight ? `<small> / ${p.weightPricing.minGrams} g</small>` : options.length ? `<small> / ${firstOption.unit}</small>` : ""}</strong><button class="add-button" data-add="${p.id}" data-option="" ${options.length ? "disabled" : ""} aria-label="Adicionar ${p.name}" title="${options.length ? "Selecione como deseja comprar" : "Adicionar ao carrinho"}">+</button></div>
       </div>
     </article>`;
   }).join("") : `<p class="muted">Nenhum produto encontrado.</p>`;
@@ -51,13 +52,18 @@ function getSelectedOption(productId){
   const p=products.find(product=>product.id===productId);
   return p && p.salesOptions ? p.salesOptions.find(option=>option.id===(select ? select.value : p.salesOptions[0].id)) : null;
 }
-function addToCart(id, optionId=""){
+function addToCart(id, optionId="", grams=null){
   const p=products.find(product=>product.id===id);
   const option=p && p.salesOptions ? p.salesOptions.find(o=>o.id===optionId) : null;
   if(p && p.salesOptions && !option){ alert("Escolha como deseja comprar este produto antes de adicionar ao carrinho."); return; }
-  const key=option ? option.id : "default";
+  if(p && p.weightPricing){
+    const input=document.querySelector(`[data-weight-grams="${id}"]`);
+    grams=Number(grams ?? input?.value ?? p.weightPricing.minGrams);
+    if(!Number.isInteger(grams) || grams<p.weightPricing.minGrams || grams>p.weightPricing.maxGrams){alert(`Informe um peso entre ${p.weightPricing.minGrams} g e ${p.weightPricing.maxGrams} g.`);return;}
+  }
+  const key=p && p.weightPricing ? `g${grams}` : option ? option.id : "default";
   const found=cart.find(item=>item.id===id && (item.optionId || "default")===key);
-  if(found) found.qty++; else cart.push({id,optionId:key,qty:1});
+  if(found) found.qty++; else cart.push({id,optionId:key,grams: p && p.weightPricing ? grams : null,qty:1});
   saveCart(); renderCart();
 }
 function changeQty(id,delta,optionId="default"){
@@ -66,14 +72,17 @@ function changeQty(id,delta,optionId="default"){
   saveCart(); renderCart();
 }
 function getItemPrice(p,item){
+  if(p.weightPricing) return Number((p.price * Number(item.grams || (item.optionId === "kg" ? 1000 : item.optionId === "100g" ? 100 : p.weightPricing.minGrams)) / 1000).toFixed(2));
   if(p.salesOptions){const option=p.salesOptions.find(o=>o.id===(item.optionId || p.salesOptions[0].id));return option ? option.price : null;}
   return p.price;
 }
 function getItemUnit(p,item){
+  if(p.weightPricing) return `${Number(item.grams || (item.optionId === "kg" ? 1000 : item.optionId === "100g" ? 100 : p.weightPricing.minGrams))} g`;
   if(p.salesOptions){const option=p.salesOptions.find(o=>o.id===(item.optionId || p.salesOptions[0].id));return option ? option.unit : "unidade";}
   return p.unit || "unidade";
 }
 function getItemDescription(p,item){
+  if(p.weightPricing) return `${Number(item.grams || (item.optionId === "kg" ? 1000 : item.optionId === "100g" ? 100 : p.weightPricing.minGrams))} gramas`;
   if(p.salesOptions){const option=p.salesOptions.find(o=>o.id===(item.optionId || p.salesOptions[0].id));return option ? option.detail : "";}
   return p.weight || p.unit || "unidade";
 }
@@ -214,6 +223,7 @@ imageViewer.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && imageViewer.classList.contains("show")) closeImageViewer(); });
 
+productGrid.addEventListener("input",e=>{const input=e.target.closest("[data-weight-grams]");if(!input)return;const p=products.find(product=>product.id===Number(input.dataset.weightGrams));const grams=Number(input.value);const card=input.closest(".product-info");const price=card.querySelector(".product-price");if(Number.isInteger(grams)&&grams>=p.weightPricing.minGrams&&grams<=p.weightPricing.maxGrams){price.innerHTML=`${money(p.price*grams/1000)}<small> / ${grams} g</small>`;input.setCustomValidity("");}else{price.innerHTML="Peso inválido";input.setCustomValidity(`Escolha de ${p.weightPricing.minGrams} g a ${p.weightPricing.maxGrams} g.`);}});
 productGrid.addEventListener("change",e=>{const select=e.target.closest("[data-sale-option]");if(!select)return;const p=products.find(product=>product.id===Number(select.dataset.saleOption));const option=p.salesOptions.find(o=>o.id===select.value);const card=select.closest(".product-info");const button=card.querySelector("[data-add]");if(!option){button.disabled=true;button.dataset.option="";return;}card.querySelector(".product-unit").textContent=option.detail || option.label;card.querySelector(".product-price").innerHTML=`${option.price == null ? "Consulte" : money(option.price)}<small> / ${option.unit}</small>`;button.dataset.option=option.id;button.disabled=false;button.title="Adicionar ao carrinho";});
 productGrid.addEventListener("click",e=>{const btn=e.target.closest("[data-add]");if(btn && !btn.disabled){addToCart(Number(btn.dataset.add),btn.dataset.option || "");btn.textContent="✓";setTimeout(()=>btn.textContent="+",700)}});
 document.getElementById("filterRow").addEventListener("click",e=>{const btn=e.target.closest("[data-filter]");if(!btn)return;activeFilter=btn.dataset.filter;document.querySelectorAll(".filter-chip").forEach(b=>b.classList.toggle("active",b===btn));renderProducts()});

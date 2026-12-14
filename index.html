@@ -367,85 +367,51 @@
 
   <!-- ===== PRODUTOS DA CATEGORIA FRUTAS E HORTIFRUTI ===== -->
   <script type="application/json" id="products-frutas-hortifruti">
-
 [
     {
         "id": 8,
         "name": "Banana-prata",
-        "description": "Venda por peso: escolha 100 g ou 1 kg.",
+        "description": "Escolha a quantidade desejada a partir de 40 g.",
         "price": 8.08,
-        "weight": "Por peso (100 g ou 1 kg)",
+        "weight": "Venda por grama (mínimo 40 g)",
         "category": "Frutas e Hortifruti",
         "image": "assets/products/frutas-hortifruti/banana-prata.webp",
-        "salesOptions": [
-            {
-                "id": "100g",
-                "label": "Por 100 gramas",
-                "unit": "100 g",
-                "price": 0.81,
-                "detail": "100 g"
-            },
-            {
-                "id": "kg",
-                "label": "Por Kg",
-                "unit": "kg",
-                "price": 8.08,
-                "detail": "1 kg"
-            }
-        ],
-        "unit": "kg"
+        "unit": "g",
+        "weightPricing": {
+            "minGrams": 40,
+            "maxGrams": 10000,
+            "stepGrams": 1
+        }
     },
     {
         "id": 9,
         "name": "Maçã nacional",
-        "description": "Venda por peso: escolha 100 g ou 1 kg.",
+        "description": "Escolha a quantidade desejada a partir de 40 g.",
         "price": 10.78,
-        "weight": "Por peso (100 g ou 1 kg)",
+        "weight": "Venda por grama (mínimo 40 g)",
         "category": "Frutas e Hortifruti",
         "image": "assets/products/frutas-hortifruti/maca-nacional.webp",
-        "salesOptions": [
-            {
-                "id": "100g",
-                "label": "Por 100 gramas",
-                "unit": "100 g",
-                "price": 1.08,
-                "detail": "100 g"
-            },
-            {
-                "id": "kg",
-                "label": "Por Kg",
-                "unit": "kg",
-                "price": 10.78,
-                "detail": "1 kg"
-            }
-        ],
-        "unit": "kg"
+        "unit": "g",
+        "weightPricing": {
+            "minGrams": 40,
+            "maxGrams": 10000,
+            "stepGrams": 1
+        }
     },
     {
         "id": 10,
         "name": "Tomate fresco",
-        "description": "Venda por peso: escolha 100 g ou 1 kg.",
+        "description": "Escolha a quantidade desejada a partir de 40 g.",
         "price": 11.86,
-        "weight": "Por peso (100 g ou 1 kg)",
+        "weight": "Venda por grama (mínimo 40 g)",
         "category": "Frutas e Hortifruti",
         "image": "assets/products/frutas-hortifruti/tomate-fresco.webp",
-        "salesOptions": [
-            {
-                "id": "100g",
-                "label": "Por 100 gramas",
-                "unit": "100 g",
-                "price": 1.19,
-                "detail": "100 g"
-            },
-            {
-                "id": "kg",
-                "label": "Por Kg",
-                "unit": "kg",
-                "price": 11.86,
-                "detail": "1 kg"
-            }
-        ],
-        "unit": "kg"
+        "unit": "g",
+        "weightPricing": {
+            "minGrams": 40,
+            "maxGrams": 10000,
+            "stepGrams": 1
+        }
     },
     {
         "id": 11,
@@ -460,31 +426,20 @@
     {
         "id": 12,
         "name": "Laranja-pera",
-        "description": "Venda por peso: escolha 100 g ou 1 kg.",
+        "description": "Escolha a quantidade desejada a partir de 40 g.",
         "price": 3.0,
-        "weight": "Por peso (100 g ou 1 kg)",
+        "weight": "Venda por grama (mínimo 40 g)",
         "category": "Frutas e Hortifruti",
         "image": "assets/products/frutas-hortifruti/laranja-pera.webp",
-        "salesOptions": [
-            {
-                "id": "100g",
-                "label": "Por 100 gramas",
-                "unit": "100 g",
-                "price": 0.3,
-                "detail": "100 g"
-            },
-            {
-                "id": "kg",
-                "label": "Por Kg",
-                "unit": "kg",
-                "price": 3.0,
-                "detail": "1 kg"
-            }
-        ],
-        "unit": "kg"
+        "unit": "g",
+        "weightPricing": {
+            "minGrams": 40,
+            "maxGrams": 10000,
+            "stepGrams": 1
+        }
     }
 ]
-  </script>
+</script>
 
 
   <script src="js/app.js"></script>
