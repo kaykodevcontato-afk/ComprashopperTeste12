@@ -1,0 +1,300 @@
+// CompraÊ - catálogo demonstrativo e fluxo inicial de carrinho.
+const WHATSAPP_NUMBER = ""; // Opcional: DDI + DDD + número. Ex.: 5587999999999
+const ORDER_RECEIVER_EMAIL = "comprae.shopper@gmail.com";
+
+// Os produtos são carregados do bloco productCatalog no index.html.
+const PRODUCT_CATALOG_IDS = [
+  "products-mercado",
+  "products-farmacia",
+  "products-pet-shop",
+  "products-frutas-hortifruti"
+];
+const products = PRODUCT_CATALOG_IDS.flatMap(id => {
+  const catalog = document.getElementById(id);
+  if (!catalog) return [];
+  try {
+    const parsed = JSON.parse(catalog.textContent);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    console.error(`Erro no cadastro de produtos (${id}). Confira as vírgulas e chaves do JSON.`, error);
+    return [];
+  }
+}).filter(product => product.category !== "Farmácia"); // Farmácia fica indisponível enquanto estiver EM BREVE.
+
+
+let cart = JSON.parse(localStorage.getItem("comprae-cart") || "[]");
+let activeFilter = "Todos";
+
+const money = value => Number(value || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const productGrid = document.getElementById("productGrid");
+
+function saveCart(){ localStorage.setItem("comprae-cart",JSON.stringify(cart)); }
+function renderProducts(){
+  const term = document.getElementById("productSearch").value.trim().toLowerCase();
+  const visible = products.filter(p => (activeFilter==="Todos" || p.category===activeFilter) && (p.name.toLowerCase().includes(term) || p.category.toLowerCase().includes(term)));
+  productGrid.innerHTML = visible.length ? visible.map(p => {
+    const options = p.salesOptions || [];
+    const firstOption = options[0];
+    const shownPrice = options.length ? null : p.price;
+    return `
+    <article class="product-card">
+      <div class="product-visual"><span class="product-category">${p.category}</span>${p.image ? `<img src="${p.image}" alt="${p.name}" loading="lazy" data-preview="${p.image}" data-product-name="${p.name}" tabindex="0" role="button" aria-label="Ampliar foto de ${p.name}" title="Clique para ampliar a foto">` : p.icon || ""}</div>
+      <div class="product-info"><h3>${p.name}</h3><p>${p.description}</p>
+        ${options.length ? `<label class="sale-option-label" for="sale-${p.id}">Como deseja comprar?</label><select class="sale-option-select" id="sale-${p.id}" data-sale-option="${p.id}" required><option value="" selected disabled>Selecione uma opção</option>${options.map(o=>`<option value="${o.id}">${o.label} — ${o.price == null ? "Consulte preço" : money(o.price)}</option>`).join("")}</select><small class="product-unit">Escolha uma modalidade para continuar.</small>` : `<small class="product-unit">${p.weight || ""}${p.unit ? ` · Venda por ${p.unit}` : ""}</small>`}
+        <div class="product-bottom"><strong class="product-price">${shownPrice == null ? "Consulte" : money(shownPrice)}${options.length ? `<small> / ${firstOption.unit}</small>` : ""}</strong><button class="add-button" data-add="${p.id}" data-option="" ${options.length ? "disabled" : ""} aria-label="Adicionar ${p.name}" title="${options.length ? "Selecione como deseja comprar" : "Adicionar ao carrinho"}">+</button></div>
+      </div>
+    </article>`;
+  }).join("") : `<p class="muted">Nenhum produto encontrado.</p>`;
+}
+function getSelectedOption(productId){
+  const select=document.querySelector(`[data-sale-option="${productId}"]`);
+  const p=products.find(product=>product.id===productId);
+  return p && p.salesOptions ? p.salesOptions.find(option=>option.id===(select ? select.value : p.salesOptions[0].id)) : null;
+}
+function addToCart(id, optionId=""){
+  const p=products.find(product=>product.id===id);
+  const option=p && p.salesOptions ? p.salesOptions.find(o=>o.id===optionId) : null;
+  if(p && p.salesOptions && !option){ alert("Escolha como deseja comprar este produto antes de adicionar ao carrinho."); return; }
+  const key=option ? option.id : "default";
+  const found=cart.find(item=>item.id===id && (item.optionId || "default")===key);
+  if(found) found.qty++; else cart.push({id,optionId:key,qty:1});
+  saveCart(); renderCart();
+}
+function changeQty(id,delta,optionId="default"){
+  const item=cart.find(i=>i.id===id && (i.optionId || "default")===optionId); if(!item)return;
+  item.qty+=delta; if(item.qty<=0) cart=cart.filter(i=>!(i.id===id && (i.optionId || "default")===optionId));
+  saveCart(); renderCart();
+}
+function getItemPrice(p,item){
+  if(p.salesOptions){const option=p.salesOptions.find(o=>o.id===(item.optionId || p.salesOptions[0].id));return option ? option.price : null;}
+  return p.price;
+}
+function getItemUnit(p,item){
+  if(p.salesOptions){const option=p.salesOptions.find(o=>o.id===(item.optionId || p.salesOptions[0].id));return option ? option.unit : "unidade";}
+  return p.unit || "unidade";
+}
+function getItemDescription(p,item){
+  if(p.salesOptions){const option=p.salesOptions.find(o=>o.id===(item.optionId || p.salesOptions[0].id));return option ? option.detail : "";}
+  return p.weight || p.unit || "unidade";
+}
+function getSubtotal(){return cart.reduce((sum,item)=>{const p=products.find(p=>Number(p.id)===Number(item.id));const price=p ? getItemPrice(p,item) : null;return sum+(price != null ? price*item.qty : 0)},0)}
+function renderCart(){
+  const count=cart.reduce((sum,item)=>sum+item.qty,0);
+  document.getElementById("cartCount").textContent=count;
+  document.getElementById("cartSubtotal").textContent=money(getSubtotal());
+  document.getElementById("checkoutTotal").textContent=money(getSubtotal());
+  document.getElementById("checkoutButton").disabled=count===0;
+  const container=document.getElementById("cartItems");
+  if(!cart.length){container.innerHTML='<div class="empty-cart"><span>🛒</span><strong>Seu carrinho está vazio</strong><p>Adicione produtos para começar.</p></div>';return;}
+  container.innerHTML=cart.map(item=>{
+    const p=products.find(p=>Number(p.id)===Number(item.id)); if(!p)return "";
+    const price=getItemPrice(p,item), unit=getItemUnit(p,item), detail=getItemDescription(p,item);
+    const optionKey=item.optionId || "default";
+    return `<div class="cart-line"><div class="cart-line-icon">🛒</div><div><strong>${p.name}</strong><small>${detail} · ${price == null ? "Preço a confirmar" : `${money(price)} / ${unit}`}</small><div class="qty-controls"><button data-qty="${p.id}" data-option="${optionKey}" data-delta="-1">−</button><b>${item.qty}</b><button data-qty="${p.id}" data-option="${optionKey}" data-delta="1">+</button></div></div><strong class="cart-line-total">${price == null ? "A confirmar" : money(price*item.qty)}</strong></div>`;
+  }).join("");
+}
+function openCart(){document.getElementById("cartDrawer").classList.add("open");document.getElementById("cartOverlay").classList.add("show");document.getElementById("cartDrawer").setAttribute("aria-hidden","false")}
+function closeCart(){document.getElementById("cartDrawer").classList.remove("open");document.getElementById("cartOverlay").classList.remove("show");document.getElementById("cartDrawer").setAttribute("aria-hidden","true")}
+function clearCartAfterOrder(){
+  cart=[];
+  saveCart();
+  renderCart();
+  pendingOrderData=null;
+  document.getElementById("saveCartReturn").hidden=true;
+  sendChoiceModal.classList.remove("show");
+  checkoutModal.classList.remove("show");
+  document.getElementById("copyOrderFeedback").textContent="Carrinho guardado e esvaziado com sucesso!";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function buildOrderMessage(data){
+  const lines=cart.map(item=>{
+    const p=products.find(product=>Number(product.id)===Number(item.id));
+    if(!p) return "";
+    const price=getItemPrice(p,item), unit=getItemUnit(p,item), detail=getItemDescription(p,item);
+    return price == null ? `- ${p.name} (${detail} / ${unit}) | Quantidade: ${item.qty} | Preço a confirmar` : `- ${p.name} (${detail} / ${unit}) | ${item.qty} x ${money(price)} = ${money(price*item.qty)}`;
+  }).filter(Boolean).join("\n");
+
+  return [
+    "NOVO PEDIDO — COMPRAÊ",
+    "",
+    `Cliente: ${data.nome}`,
+    `WhatsApp: ${data.telefone}`,
+    `E-mail: ${data.email || "Não informado"}`,
+    `Endereço: ${data.endereco}, ${data.numero} — ${data.bairro}`,
+    `Ponto de referência: ${data.referencia || "Não informado"}`,
+    "",
+    "PRODUTOS",
+    lines,
+    "",
+    `Subtotal: ${money(getSubtotal())}`,
+    "Entrega: a confirmar",
+    `Forma de pagamento: ${data.pagamento}`,
+    `Observações: ${data.observacoes || "Nenhuma"}`,
+    "",
+    `TOTAL DOS PRODUTOS: ${money(getSubtotal())}`,
+    "",
+    "Aguardar confirmação da equipe CompraÊ."
+  ].join("\n");
+}
+
+function buildApiOrder(data) {
+  const items = cart.map(item => {
+    const product = products.find(p => p.id === item.id);
+    if (!product) return null;
+    const price = getItemPrice(product, item);
+    const unit = getItemUnit(product, item);
+    const detail = getItemDescription(product, item);
+    return {
+      name: product.name,
+      detail,
+      unit,
+      qty: item.qty,
+      price: price == null ? null : price
+    };
+  }).filter(Boolean);
+  return { ...data, items };
+}
+
+// Visualização ampliada: clique/toque na foto para abrir em tamanho maior.
+const imageViewer = document.createElement("div");
+imageViewer.className = "image-viewer";
+imageViewer.id = "imageViewer";
+imageViewer.setAttribute("role", "dialog");
+imageViewer.setAttribute("aria-modal", "true");
+imageViewer.setAttribute("aria-label", "Foto ampliada do produto");
+imageViewer.innerHTML = `
+  <button class="image-viewer-close" type="button" aria-label="Fechar foto ampliada">&times;</button>
+  <figure class="image-viewer-figure">
+    <img class="image-viewer-photo" src="" alt="">
+    <figcaption class="image-viewer-caption"></figcaption>
+  </figure>`;
+document.body.appendChild(imageViewer);
+const viewerPhoto = imageViewer.querySelector(".image-viewer-photo");
+const viewerCaption = imageViewer.querySelector(".image-viewer-caption");
+function openImageViewer(image, name) {
+  viewerPhoto.src = image;
+  viewerPhoto.alt = name;
+  viewerCaption.textContent = name;
+  imageViewer.classList.add("show");
+  document.body.classList.add("image-viewer-open");
+  imageViewer.querySelector(".image-viewer-close").focus();
+}
+function closeImageViewer() {
+  imageViewer.classList.remove("show");
+  document.body.classList.remove("image-viewer-open");
+  viewerPhoto.src = "";
+}
+productGrid.addEventListener("click", e => {
+  const photo = e.target.closest("img[data-preview]");
+  if (photo) openImageViewer(photo.dataset.preview, photo.dataset.productName);
+});
+productGrid.addEventListener("keydown", e => {
+  const photo = e.target.closest("img[data-preview]");
+  if (photo && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openImageViewer(photo.dataset.preview, photo.dataset.productName); }
+});
+imageViewer.addEventListener("click", e => {
+  if (e.target === imageViewer || e.target.closest(".image-viewer-close")) closeImageViewer();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && imageViewer.classList.contains("show")) closeImageViewer(); });
+
+productGrid.addEventListener("change",e=>{const select=e.target.closest("[data-sale-option]");if(!select)return;const p=products.find(product=>product.id===Number(select.dataset.saleOption));const option=p.salesOptions.find(o=>o.id===select.value);const card=select.closest(".product-info");const button=card.querySelector("[data-add]");if(!option){button.disabled=true;button.dataset.option="";return;}card.querySelector(".product-unit").textContent=option.detail || option.label;card.querySelector(".product-price").innerHTML=`${option.price == null ? "Consulte" : money(option.price)}<small> / ${option.unit}</small>`;button.dataset.option=option.id;button.disabled=false;button.title="Adicionar ao carrinho";});
+productGrid.addEventListener("click",e=>{const btn=e.target.closest("[data-add]");if(btn && !btn.disabled){addToCart(Number(btn.dataset.add),btn.dataset.option || "");btn.textContent="✓";setTimeout(()=>btn.textContent="+",700)}});
+document.getElementById("filterRow").addEventListener("click",e=>{const btn=e.target.closest("[data-filter]");if(!btn)return;activeFilter=btn.dataset.filter;document.querySelectorAll(".filter-chip").forEach(b=>b.classList.toggle("active",b===btn));renderProducts()});
+document.getElementById("productSearch").addEventListener("input",renderProducts);
+document.querySelectorAll(".category-bubble[data-category]").forEach(btn=>btn.addEventListener("click",()=>{activeFilter=btn.dataset.category;document.querySelectorAll(".filter-chip").forEach(b=>b.classList.toggle("active",b.dataset.filter===activeFilter));document.getElementById("produtos").scrollIntoView({behavior:"smooth"});renderProducts()}));
+document.getElementById("cartItems").addEventListener("click",e=>{const btn=e.target.closest("[data-qty]");if(btn)changeQty(Number(btn.dataset.qty),Number(btn.dataset.delta),btn.dataset.option || "default")});
+document.getElementById("openCart").addEventListener("click",openCart);
+document.getElementById("closeCart").addEventListener("click",closeCart);
+document.getElementById("cartOverlay").addEventListener("click",closeCart);
+document.getElementById("checkoutButton").addEventListener("click",()=>{closeCart();document.getElementById("checkoutModal").classList.add("show")});
+document.getElementById("closeCheckout").addEventListener("click",()=>document.getElementById("checkoutModal").classList.remove("show"));
+document.getElementById("checkoutModal").addEventListener("click",e=>{if(e.target.id==="checkoutModal")e.currentTarget.classList.remove("show")});
+async function copyOrderMessage(message){
+  if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(message); return true; }
+  const helper=document.createElement("textarea"); helper.value=message; helper.setAttribute("readonly","");
+  helper.style.position="fixed"; helper.style.opacity="0"; document.body.appendChild(helper); helper.select();
+  const copied=document.execCommand("copy"); helper.remove(); if(!copied) throw new Error("Não foi possível copiar o pedido."); return true;
+}
+let pendingOrderData = null;
+const checkoutModal = document.getElementById("checkoutModal");
+const sendChoiceModal = document.getElementById("sendChoiceModal");
+
+async function sendPendingOrder(channel) {
+  if (!pendingOrderData) return;
+  const data = pendingOrderData;
+  const body = buildOrderMessage(data);
+
+  if (channel === "email") {
+    const button = document.getElementById("sendByEmail");
+    button.disabled = true;
+    button.querySelector(".send-channel-copy small").textContent = "Enviando pedido e gerando PDFs...";
+    try {
+      const response = await fetch("/api/order-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(buildApiOrder(data))
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.error || "Não foi possível enviar o pedido.");
+      button.querySelector(".send-channel-copy small").textContent = `Pedido ${result.orderId} enviado com PDFs A4 e 58 mm.`;
+      document.getElementById("saveCartReturn").hidden = false;
+      alert(`Pedido enviado para ${ORDER_RECEIVER_EMAIL}! Os PDFs A4 e 58 mm estão anexados para impressão.`);
+    } catch (error) {
+      button.querySelector(".send-channel-copy small").textContent = "Não foi possível enviar automaticamente. Tente novamente.";
+      alert(`${error.message} Verifique se a API de e-mail está configurada no GitHub Pages/Cloudflare Pages.`);
+    } finally {
+      button.disabled = false;
+    }
+    return;
+  }
+
+  if (channel === "instagram") {
+    try {
+      await copyOrderMessage(body);
+      document.getElementById("copyOrderFeedback").textContent = "Pedido copiado! Cole na conversa do Instagram e envie. Depois, clique em Guardar carrinho e voltar ao site.";
+      document.getElementById("saveCartReturn").hidden = false;
+      window.open("https://www.instagram.com/comprae_shopper/?hl=pt-br", "_blank", "noopener,noreferrer");
+    } catch (error) {
+      alert("Não foi possível copiar o pedido automaticamente. Use o botão Copiar pedido e tente novamente.");
+    }
+  }
+}
+
+document.getElementById("checkoutForm").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!cart.length) return;
+  const form = e.currentTarget;
+  if (!form.reportValidity()) return;
+  pendingOrderData = Object.fromEntries(new FormData(form).entries());
+  checkoutModal.classList.remove("show");
+  sendChoiceModal.classList.add("show");
+});
+
+document.getElementById("copyOrderButton").addEventListener("click", async () => {
+  if (!pendingOrderData) return;
+  try {
+    await copyOrderMessage(buildOrderMessage(pendingOrderData));
+    document.getElementById("copyOrderFeedback").textContent = "Pedido copiado com sucesso!";
+  } catch (error) {
+    document.getElementById("copyOrderFeedback").textContent = "Não foi possível copiar. Tente novamente.";
+  }
+});
+document.getElementById("sendByEmail").addEventListener("click", () => sendPendingOrder("email"));
+document.getElementById("sendByInstagram").addEventListener("click", () => sendPendingOrder("instagram"));
+document.getElementById("saveCartReturn").addEventListener("click", clearCartAfterOrder);
+document.getElementById("closeSendChoice").addEventListener("click", () => {
+  sendChoiceModal.classList.remove("show");
+  checkoutModal.classList.add("show");
+});
+sendChoiceModal.addEventListener("click", e => {
+  if (e.target === sendChoiceModal) {
+    sendChoiceModal.classList.remove("show");
+    checkoutModal.classList.add("show");
+  }
+});
+
+document.getElementById("menuToggle").addEventListener("click",()=>{const nav=document.getElementById("mainNav");const open=nav.classList.toggle("open");document.getElementById("menuToggle").setAttribute("aria-expanded",String(open))});
+document.querySelectorAll(".main-nav a").forEach(a=>a.addEventListener("click",()=>document.getElementById("mainNav").classList.remove("open")));
+document.getElementById("year").textContent=new Date().getFullYear();
+document.getElementById("whatsappHelp").href=WHATSAPP_NUMBER?`https://wa.me/${WHATSAPP_NUMBER}`:"#";
+renderProducts();renderCart();

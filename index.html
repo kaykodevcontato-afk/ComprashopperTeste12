@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0754a6">
+  <meta name="description" content="CompraÊ — Você escolhe. Nós compramos. Você recebe!">
+  <title>CompraÊ | Compras & Entregas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="top-strip">Compras práticas, sem sair de casa <span>•</span> Arcoverde - PE</div>
+
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="CompraÊ início"><img class="brand-logo" src="assets/logo/logo-comprae-transparente.webp" alt="CompraÊ — Compras &amp; Entregas"></a>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="mainNav">
+      <a href="#inicio">Início</a>
+      <a href="#inicio">Categorias</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#produtos">Produtos</a>
+      <a href="#seja-parceiro">Seja parceiro</a>
+    </nav>
+    <button class="cart-button" id="openCart" aria-label="Abrir carrinho">
+      <span class="cart-icon">🛒</span> Carrinho <b id="cartCount">0</b>
+    </button>
+  </header>
+
+  <main>
+    <section class="category-section section-wrap" id="inicio">
+      <div class="section-heading">
+        <div><span class="eyebrow">ESCOLHA POR CATEGORIA</span><h2>O que você está procurando?</h2></div>
+        <p>Encontre tudo com praticidade.</p>
+      </div>
+      <div class="category-grid">
+        <button class="category-bubble market" data-category="Mercado"><span class="bubble-icon">🛒</span><strong>Mercado</strong><small>Itens para o dia a dia</small></button>
+        <button class="category-bubble pharmacy is-coming-soon" type="button" aria-disabled="true"><span class="bubble-icon">✚</span><strong>Farmácia</strong><small>Em breve</small><span class="coming-soon-tag">EM BREVE</span></button>
+        <button class="category-bubble pet" data-category="Pet Shop"><span class="bubble-icon">🐾</span><strong>Pet Shop</strong><small>Carinho para seu pet</small></button>
+        <button class="category-bubble produce" data-category="Frutas e Hortifruti"><span class="bubble-icon">🍎</span><strong>Frutas e Hortifruti</strong><small>Fresquinho para você</small></button>
+      </div>
+    </section>
+
+    <section class="products-section" id="produtos">
+      <div class="section-wrap">
+        <div class="section-heading products-heading">
+          <div><span class="eyebrow">VITRINE COMPRAÊ</span><h2>Produtos em destaque</h2><p class="muted">Uma seleção para começar suas compras.</p></div>
+          <label class="search-box"><span>⌕</span><input id="productSearch" type="search" placeholder="Buscar produto..." aria-label="Buscar produto"></label>
+        </div>
+        <div class="filter-row" id="filterRow">
+          <button class="filter-chip active" data-filter="Todos">Todos</button>
+          <button class="filter-chip" data-filter="Mercado">Mercado</button>
+          <button class="filter-chip is-coming-soon-chip" type="button" disabled>Farmácia · Em breve</button>
+          <button class="filter-chip" data-filter="Pet Shop">Pet Shop</button>
+          <button class="filter-chip" data-filter="Frutas e Hortifruti">Frutas e Hortifruti</button>
+        </div>
+        <div class="product-grid" id="productGrid"></div>
+        <p class="catalog-note">* Produtos e preços ilustrativos para demonstração. Consulte disponibilidade e valores no atendimento.</p>
+      </div>
+    </section>
+
+    <section class="how-section section-wrap" id="como-funciona">
+      <div class="section-heading centered"><span class="eyebrow">É SIMPLES ASSIM</span><h2>Como funciona?</h2><p>Do seu pedido até a sua porta, sem complicação.</p></div>
+      <div class="steps-grid">
+        <article class="step-card"><span class="step-number">01</span><div class="step-icon">🔎</div><h3>Escolha seus produtos</h3><p>Navegue pelas categorias e adicione ao carrinho o que precisa.</p></article>
+        <article class="step-card"><span class="step-number">02</span><div class="step-icon">📝</div><h3>Finalize seu pedido</h3><p>Informe seus dados e confira os produtos e valores antes de enviar.</p></article>
+        <article class="step-card"><span class="step-number">03</span><div class="step-icon">🛵</div><h3>Receba suas compras</h3><p>A equipe confirma os detalhes e combina a entrega com você.</p></article>
+      </div>
+    </section>
+
+
+    <!-- SEÇÃO SEJA PARCEIRO: planos comerciais e contato por e-mail -->
+    <section class="partner-section section-wrap" id="seja-parceiro">
+      <div class="partner-intro">
+        <span class="eyebrow">CRESÇA COM A COMPRAÊ</span>
+        <h2>Sua loja também pode fazer parte do CompraÊ!</h2>
+        <p>Apresente seus produtos para novos clientes, receba oportunidades de pedidos e tenha mais visibilidade na vitrine digital de Arcoverde.</p>
+        <a class="button button-primary" href="mailto:comprae.shopper@gmail.com?subject=Quero%20ser%20parceiro%20do%20Compra%C3%8A&body=Ol%C3%A1%2C%20equipe%20Compra%C3%8A!%0A%0Tenho%20interesse%20em%20cadastrar%20minha%20loja%20e%20oferecer%20meus%20produtos%20no%20site.%0A%0ANome%20da%20loja:%0ARespons%C3%A1vel:%0ATelefone%2FWhatsApp:%0ACategoria%20dos%20produtos:%0ACidade:%0A%0AGostaria%20de%20receber%20informa%C3%A7%C3%B5es%20sobre%20os%20planos%20mensais.%0A%0AObrigado(a)!">
+          Quero ser parceiro <span>→</span>
+        </a>
+        <small>Contato: comprae.shopper@gmail.com</small>
+      </div>
+      <div class="partner-plans">
+        <article class="partner-plan">
+          <span class="plan-label">PRESENÇA NA VITRINE</span>
+          <h3>Plano Vitrine</h3>
+          <p class="plan-description">Para lojas que querem começar a oferecer seus produtos no CompraÊ.</p>
+          <ul>
+            <li>Cadastro da loja e informações comerciais</li>
+            <li>Exibição de produtos por categoria</li>
+            <li>Contato para oportunidades de pedidos</li>
+          </ul>
+          <strong class="plan-price">Mensalidade sob consulta</strong>
+        </article>
+        <article class="partner-plan featured-plan">
+          <span class="plan-highlight">MAIS VISIBILIDADE</span>
+          <span class="plan-label">MAIOR DESTAQUE</span>
+          <h3>Plano Destaque</h3>
+          <p class="plan-description">Para lojas que desejam chamar mais atenção na página inicial.</p>
+          <ul>
+            <li>Todos os benefícios do Plano Vitrine</li>
+            <li>Produtos selecionados em área de destaque</li>
+            <li>Maior evidência visual na vitrine</li>
+          </ul>
+          <strong class="plan-price">Mensalidade sob consulta</strong>
+        </article>
+        <article class="partner-plan">
+          <span class="plan-label">PRESENÇA AMPLIADA</span>
+          <h3>Plano Parceiro+</h3>
+          <p class="plan-description">Uma opção para lojas que buscam mais espaço de divulgação.</p>
+          <ul>
+            <li>Benefícios dos planos anteriores</li>
+            <li>Espaço promocional conforme disponibilidade</li>
+            <li>Possibilidade de campanhas sazonais</li>
+          </ul>
+          <strong class="plan-price">Mensalidade sob consulta</strong>
+        </article>
+      </div>
+      <p class="partner-disclaimer">Planos, valores, disponibilidade de destaque e condições comerciais serão apresentados pela equipe CompraÊ após o contato. O envio do e-mail não confirma contratação.</p>
+    </section>
+
+    <section class="cta-section">
+      <div><span class="eyebrow">COMPRAÊ — COMPRAS & ENTREGAS</span><h2>Seu tempo vale muito.<br><span>Deixe as compras com a gente!</span></h2><p>Monte seu carrinho e envie seu pedido em poucos passos.</p></div>
+      <a href="#produtos" class="button button-white">Ver produtos <span>→</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#inicio" aria-label="CompraÊ início"><img class="brand-logo" src="assets/logo/logo-comprae-transparente.webp" alt="CompraÊ — Compras &amp; Entregas"></a>
+    <p>Você escolhe. Nós compramos. Você recebe!</p>
+    <div class="footer-bottom"><span>© <span id="year"></span> CompraÊ. Todos os direitos reservados.</span><span class="dev-credit">Desenvolvido por <strong>Dev.Okyak</strong></span></div>
+  </footer>
+
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Carrinho de compras" aria-hidden="true">
+    <div class="drawer-header"><div><span class="eyebrow">SEU PEDIDO</span><h2>Meu carrinho</h2></div><button id="closeCart" class="close-button" aria-label="Fechar carrinho">×</button></div>
+    <div class="cart-items" id="cartItems"><div class="empty-cart"><span>🛒</span><strong>Seu carrinho está vazio</strong><p>Adicione produtos para começar.</p></div></div>
+    <div class="cart-summary"><div><span>Subtotal</span><strong id="cartSubtotal">R$ 0,00</strong></div><small>A taxa de entrega será confirmada no atendimento.</small><button id="checkoutButton" class="button button-primary full-button" disabled>Finalizar pedido <span>→</span></button></div>
+  </aside>
+
+  <div class="modal-backdrop" id="checkoutModal">
+    <section class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+      <button class="close-button modal-close" id="closeCheckout" aria-label="Fechar">×</button>
+      <span class="eyebrow">SÓ MAIS UM PASSO</span><h2 id="checkoutTitle">Finalizar pedido</h2>
+      <p class="muted">Preencha seus dados. Na próxima etapa, escolha como deseja encaminhar seu pedido.</p>
+      <form id="checkoutForm">
+        <div class="form-grid">
+          <label>Nome completo<input name="nome" required placeholder="Seu nome"></label>
+          <label>WhatsApp<input name="telefone" required type="tel" placeholder="(87) 99999-9999"></label>
+          <label class="span-two">E-mail<input name="email" type="email" placeholder="voce@email.com"></label>
+          <label class="span-two">Endereço<input name="endereco" required placeholder="Rua, avenida..."></label>
+          <label>Número<input name="numero" required placeholder="Nº"></label>
+          <label>Bairro<input name="bairro" required placeholder="Seu bairro"></label>
+          <label class="span-two">Ponto de referência<input name="referencia" placeholder="Próximo a..."></label>
+          <label class="span-two">Observações<textarea name="observacoes" rows="3" placeholder="Alguma orientação para seu pedido?"></textarea></label>
+          <label class="span-two">Forma de pagamento<select name="pagamento" required><option value="">Selecione</option><option>Pix</option><option>Dinheiro</option><option>Cartão na entrega (consultar)</option></select></label>
+        </div>
+        <div class="checkout-total"><span>Total dos produtos</span><strong id="checkoutTotal">R$ 0,00</strong></div>
+        <p class="form-disclaimer">A taxa de entrega e a disponibilidade dos produtos serão confirmadas pela equipe antes da conclusão.</p>
+        <button class="button button-primary full-button" type="submit">Enviar pedido <span>↗</span></button>
+
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="sendChoiceModal">
+    <section class="checkout-modal send-choice-modal" role="dialog" aria-modal="true" aria-labelledby="sendChoiceTitle">
+      <button class="close-button modal-close" id="closeSendChoice" aria-label="Fechar">×</button>
+      <span class="eyebrow">ÚLTIMA ETAPA</span>
+      <h2 id="sendChoiceTitle">Como deseja enviar o pedido?</h2>
+      <p class="muted">Confira as instruções e escolha como deseja encaminhar seu pedido.</p>
+      <div class="order-instructions-card">
+        <div class="order-instructions-heading"><span class="send-channel-icon instruction-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></span><div><strong>Antes de enviar</strong><small>Seu pedido já está pronto para ser encaminhado.</small></div></div>
+        <ol><li>Copie os dados do pedido no botão abaixo.</li><li>Escolha E-mail ou Instagram para encaminhar.</li><li>No Instagram, cole a mensagem na conversa e toque em enviar.</li></ol>
+        <button class="button button-light full-button" id="copyOrderButton" type="button"><span aria-hidden="true">▣</span> Copiar pedido</button>
+        <p class="copy-feedback" id="copyOrderFeedback" role="status" aria-live="polite"></p>
+        <button class="button button-primary full-button" id="saveCartReturn" type="button" hidden>Guardar carrinho e voltar ao site</button>
+      </div>
+      <div class="send-choice-actions">
+        <button class="send-channel-option send-channel-email" id="sendByEmail" type="button">
+          <span class="send-channel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3.5 6.5h17v11h-17z"/><path d="m4 7 8 6 8-6"/></svg>
+          </span>
+          <span class="send-channel-copy"><strong>Enviar por e-mail</strong><small>Enviar pedido com comprovantes para impressão</small></span>
+          <span class="send-channel-arrow" aria-hidden="true">›</span>
+        </button>
+        <button class="send-channel-option send-channel-instagram" id="sendByInstagram" type="button">
+          <span class="send-channel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-dot" cx="17.7" cy="6.8" r="1"/></svg>
+          </span>
+          <span class="send-channel-copy"><strong>Enviar pelo Instagram</strong><small>Abra nosso perfil e cole o pedido copiado</small></span>
+          <span class="send-channel-arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <a class="whatsapp-float" id="whatsappHelp" href="#" target="_blank" rel="noopener" aria-label="Atendimento pelo WhatsApp">◔</a>
+  <!-- ============================================================
+       CATÁLOGO DE PRODUTOS — EDITE AQUI!
+       Para alterar um produto, modifique os campos abaixo:
+       name = nome | image = caminho da foto | price = preço em reais
+       weight = peso/volume | unit = unidade de venda | description = descrição
+       salesOptions = opções de venda (cada opção pode ter preço próprio).
+       Use salesOptions quando o cliente puder escolher entre Kg, unidade, dúzia,
+       metade, unidade inteira, pacote, bandeja ou outras formas de venda.
+       Cada opção tem: id, label (texto do seletor), unit (unidade do preço),
+       price (preço daquela opção) e detail (descrição exibida no carrinho/pedido).
+       Para preço a confirmar, use null. Para adicionar produto, copie um bloco {...}.
+       As fotos ficam na pasta assets/products/.
+       ============================================================ -->
+  <!-- EXEMPLOS DE OPÇÕES DE VENDA (modelos para copiar para um produto):
+       BANANA: salesOptions com Kg, unidade e dúzia (12 bananas).
+       MELANCIA: salesOptions: [
+         {"id":"metade","label":"Metade da melancia","unit":"metade","price":null,"detail":"1/2 melancia"},
+         {"id":"inteira","label":"Melancia inteira","unit":"unidade","price":null,"detail":"1 melancia inteira"}
+       ]
+       OUTROS EXEMPLOS: por Kg + por unidade; por bandeja + por unidade;
+       por pacote + por unidade. Defina um preço para cada opção.
+       Não use price no produto quando ele tiver salesOptions: os preços ficam
+       dentro de cada opção. O seletor, carrinho e e-mail usam a opção escolhida.
+  -->
+    <!-- ============================================================
+       CADASTRO DE PRODUTOS POR CATEGORIA — EDITE NESTAS SEÇÕES
+       Cada categoria tem seu próprio bloco JSON logo abaixo.
+       Para cadastrar: copie um objeto de produto e altere os campos.
+       Campos comuns:
+         id          = número único do produto
+         name        = nome que aparece na loja
+         description = descrição curta
+         price       = preço (use null para "Consulte")
+         weight      = peso/volume apresentado
+         unit        = unidade de venda
+         image       = caminho da foto dentro de assets/products/
+         category    = nome exato da categoria
+         salesOptions= opções escolhidas pelo CLIENTE, com preço próprio
+       Em salesOptions, cada opção usa id, label, unit, price e detail.
+       Ex.: Kg, unidade, dúzia, metade/inteira, pacote/bandeja.
+       Farmácia permanece indisponível ao público enquanto estiver "Em breve".
+       ============================================================ -->
+  <!-- ===== PRODUTOS DA CATEGORIA MERCADO ===== -->
+  <script type="application/json" id="products-mercado">
+
+
+[
+    {
+        "id": 2,
+        "name": "Leite integral",
+        "description": "Leite UHT integral Betânia — embalagem de 1 litro",
+        "price": 6.49,
+        "weight": "1 L",
+        "unit": "caixa",
+        "category": "Mercado",
+        "icon": "🥛",
+        "image": "assets/products/mercado/leite-integral-betania-1l.webp"
+    },
+    {
+        "id": 13,
+        "name": "Arroz Cacarola parboilizado",
+        "description": "Arroz parboilizado tipo 1",
+        "price": null,
+        "weight": "1 kg",
+        "unit": "pacote",
+        "category": "Mercado",
+        "image": "assets/products/mercado/arroz-cacarola-parboilizado-1kg.webp"
+    },
+    {
+        "id": 14,
+        "name": "Feijão carioca Kicaldo",
+        "description": "Feijão carioca tipo 1",
+        "price": null,
+        "weight": "1 kg",
+        "unit": "pacote",
+        "category": "Mercado",
+        "image": "assets/products/mercado/feijao-carioca-kicaldo-1kg.webp"
+    },
+    {
+        "id": 16,
+        "name": "Café Ouro Verde",
+        "description": "Café torrado e moído",
+        "price": null,
+        "weight": "250 g",
+        "unit": "pacote",
+        "category": "Mercado",
+        "image": "assets/products/mercado/cafe-ouro-verde-250g.webp"
+    },
+    {
+        "id": 17,
+        "name": "Café solúvel Nordestino",
+        "description": "Café solúvel granulado — refil",
+        "price": null,
+        "weight": "40 g",
+        "unit": "pacote",
+        "category": "Mercado",
+        "image": "assets/products/mercado/cafe-soluvel-nordestino-40g-refil.webp"
+    },
+    {
+        "id": 18,
+        "name": "Café solúvel Pretinho",
+        "description": "Café solúvel granulado",
+        "price": null,
+        "weight": "40 g",
+        "unit": "pacote",
+        "category": "Mercado",
+        "image": "assets/products/mercado/cafe-soluvel-pretinho-40g.webp"
+    }
+]
+  
+  
+  </script>
+
+  <!-- ===== FARMÁCIA — EM BREVE (cadastro reservado; categoria não disponível na loja) ===== -->
+  <script type="application/json" id="products-farmacia">
+
+[]
+  
+  </script>
+
+  <!-- ===== PRODUTOS DA CATEGORIA PET SHOP ===== -->
+  <script type="application/json" id="products-pet-shop">
+
+
+[
+    {
+        "id": 6,
+        "name": "Ração Champ Filhotes",
+        "description": "Carne e cereais — para cães filhotes",
+        "price": null,
+        "weight": "900 g",
+        "unit": "pacote",
+        "category": "Pet Shop",
+        "image": "assets/products/pet-shop/racao-champ-filhotes-carne-cereais-900g.webp"
+    },
+    {
+        "id": 7,
+        "name": "Ração Friskies Filhotes",
+        "description": "Sabor frango — para gatos filhotes",
+        "price": null,
+        "weight": "850 g",
+        "unit": "pacote",
+        "category": "Pet Shop",
+        "image": "assets/products/pet-shop/racao-friskies-filhotes-frango-850g.webp"
+    },
+    {
+        "id": 15,
+        "name": "Ração Friskies Adultos",
+        "description": "Mar de Sabores — para gatos adultos",
+        "price": null,
+        "weight": "850 g",
+        "unit": "pacote",
+        "category": "Pet Shop",
+        "image": "assets/products/pet-shop/racao-friskies-mar-de-sabores-850g.webp"
+    }
+]
+  
+  
+  </script>
+
+  <!-- ===== PRODUTOS DA CATEGORIA FRUTAS E HORTIFRUTI ===== -->
+  <script type="application/json" id="products-frutas-hortifruti">
+
+[
+    {
+        "id": 8,
+        "name": "Banana-prata",
+        "description": "Escolha como deseja comprar",
+        "price": null,
+        "weight": "Venda por peso ou quantidade",
+        "category": "Frutas e Hortifruti",
+        "image": "assets/products/frutas-hortifruti/banana-prata.webp",
+        "salesOptions": [
+            {
+                "id": "kg",
+                "label": "Por Kg",
+                "unit": "kg",
+                "price": null,
+                "detail": "1 kg"
+            },
+            {
+                "id": "unidade",
+                "label": "Por unidade",
+                "unit": "unidade",
+                "price": null,
+                "detail": "1 banana"
+            },
+            {
+                "id": "duzia",
+                "label": "Por dúzia (12)",
+                "unit": "dúzia",
+                "price": null,
+                "detail": "12 bananas"
+            }
+        ]
+    },
+    {
+        "id": 9,
+        "name": "Maçã nacional",
+        "description": "Fruta fresca",
+        "price": null,
+        "weight": "Venda por peso ou quantidade",
+        "category": "Frutas e Hortifruti",
+        "image": "assets/products/frutas-hortifruti/maca-nacional.webp",
+        "salesOptions": [
+            {
+                "id": "kg",
+                "label": "Por Kg",
+                "unit": "kg",
+                "price": null,
+                "detail": "1 kg"
+            },
+            {
+                "id": "unidade",
+                "label": "Por unidade",
+                "unit": "unidade",
+                "price": null,
+                "detail": "1 maçã nacional"
+            }
+        ]
+    },
+    {
+        "id": 10,
+        "name": "Tomate fresco",
+        "description": "Escolha como deseja comprar",
+        "price": null,
+        "weight": "Venda por peso ou quantidade",
+        "category": "Frutas e Hortifruti",
+        "image": "assets/products/frutas-hortifruti/tomate-fresco.webp",
+        "salesOptions": [
+            {
+                "id": "kg",
+                "label": "Por Kg",
+                "unit": "kg",
+                "price": null,
+                "detail": "1 kg"
+            },
+            {
+                "id": "unidade",
+                "label": "Por unidade",
+                "unit": "unidade",
+                "price": null,
+                "detail": "1 tomate"
+            }
+        ]
+    },
+    {
+        "id": 11,
+        "name": "Coentro fresco",
+        "description": "Tempero fresco",
+        "price": null,
+        "weight": "1 maço",
+        "unit": "maço",
+        "category": "Frutas e Hortifruti",
+        "image": "assets/products/frutas-hortifruti/coentro-fresco.webp"
+    },
+    {
+        "id": 12,
+        "name": "Laranja-pera",
+        "description": "Fruta cítrica selecionada",
+        "price": null,
+        "weight": "Venda por peso ou quantidade",
+        "category": "Frutas e Hortifruti",
+        "image": "assets/products/frutas-hortifruti/laranja-pera.webp",
+        "salesOptions": [
+            {
+                "id": "kg",
+                "label": "Por Kg",
+                "unit": "kg",
+                "price": null,
+                "detail": "1 kg"
+            },
+            {
+                "id": "unidade",
+                "label": "Por unidade",
+                "unit": "unidade",
+                "price": null,
+                "detail": "1 laranja"
+            },
+            {
+                "id": "duzia",
+                "label": "Por dúzia (12)",
+                "unit": "dúzia",
+                "price": null,
+                "detail": "12 laranjas"
+            }
+        ]
+    }
+]
+  
+  </script>
+
+
+  <script src="js/app.js"></script>
+</body>
+</html>
