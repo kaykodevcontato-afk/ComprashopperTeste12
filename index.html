@@ -138,7 +138,14 @@
   <aside class="cart-drawer" id="cartDrawer" aria-label="Carrinho de compras" aria-hidden="true">
     <div class="drawer-header"><div><span class="eyebrow">SEU PEDIDO</span><h2>Meu carrinho</h2></div><button id="closeCart" class="close-button" aria-label="Fechar carrinho">×</button></div>
     <div class="cart-items" id="cartItems"><div class="empty-cart"><span>🛒</span><strong>Seu carrinho está vazio</strong><p>Adicione produtos para começar.</p></div></div>
-    <div class="cart-summary"><div><span>Subtotal</span><strong id="cartSubtotal">R$ 0,00</strong></div><small>A taxa de entrega será confirmada no atendimento.</small><button id="checkoutButton" class="button button-primary full-button" disabled>Finalizar pedido <span>→</span></button></div>
+    <div class="cart-summary">
+      <div><span>Produtos</span><strong id="cartSubtotal">R$ 0,00</strong></div>
+      <div><span>Comissão CompraÊ</span><strong id="cartCommission">R$ 0,00</strong></div>
+      <div><span>Entrega</span><strong id="cartDelivery">R$ 0,00</strong></div>
+      <div class="cart-grand-total"><span>Total do pedido</span><strong id="cartGrandTotal">R$ 0,00</strong></div>
+      <small>Comissão por faixa: R$ 2,50, R$ 5,00, R$ 8,00 ou R$ 10,00. Entrega fixa de R$ 5,00 por pedido.</small>
+      <button id="checkoutButton" class="button button-primary full-button" disabled>Finalizar pedido <span>→</span></button>
+    </div>
   </aside>
 
   <div class="modal-backdrop" id="checkoutModal">
@@ -158,8 +165,13 @@
           <label class="span-two">Observações<textarea name="observacoes" rows="3" placeholder="Alguma orientação para seu pedido?"></textarea></label>
           <label class="span-two">Forma de pagamento<select name="pagamento" required><option value="">Selecione</option><option>Pix</option><option>Dinheiro</option><option>Cartão na entrega (consultar)</option></select></label>
         </div>
-        <div class="checkout-total"><span>Total dos produtos</span><strong id="checkoutTotal">R$ 0,00</strong></div>
-        <p class="form-disclaimer">A taxa de entrega e a disponibilidade dos produtos serão confirmadas pela equipe antes da conclusão.</p>
+        <div class="checkout-breakdown">
+          <div><span>Produtos</span><strong id="checkoutSubtotal">R$ 0,00</strong></div>
+          <div><span>Comissão CompraÊ</span><strong id="checkoutCommission">R$ 0,00</strong></div>
+          <div><span>Entrega</span><strong id="checkoutDelivery">R$ 0,00</strong></div>
+          <div class="checkout-total"><span>Total do pedido</span><strong id="checkoutTotal">R$ 0,00</strong></div>
+        </div>
+        <p class="form-disclaimer">A comissão é calculada por faixa do valor dos produtos. A entrega custa R$ 5,00 por pedido.</p>
         <button class="button button-primary full-button" type="submit">Enviar pedido <span>↗</span></button>
 
       </form>

@@ -78,11 +78,27 @@ function getItemDescription(p,item){
   return p.weight || p.unit || "unidade";
 }
 function getSubtotal(){return cart.reduce((sum,item)=>{const p=products.find(p=>Number(p.id)===Number(item.id));const price=p ? getItemPrice(p,item) : null;return sum+(price != null ? price*item.qty : 0)},0)}
+// Regra comercial CompraÊ: comissão por faixa e entrega fixa por pedido.
+function getCommission(subtotal){
+  if(subtotal >= 100) return 10;
+  if(subtotal >= 50) return 8;
+  if(subtotal >= 25) return 5;
+  return subtotal > 0 ? 2.50 : 0;
+}
+const DELIVERY_FEE = 5;
+function getOrderTotals(){const subtotal=getSubtotal();const commission=getCommission(subtotal);const delivery=cart.length ? DELIVERY_FEE : 0;return {subtotal,commission,delivery,total:subtotal+commission+delivery};}
 function renderCart(){
   const count=cart.reduce((sum,item)=>sum+item.qty,0);
   document.getElementById("cartCount").textContent=count;
-  document.getElementById("cartSubtotal").textContent=money(getSubtotal());
-  document.getElementById("checkoutTotal").textContent=money(getSubtotal());
+  const totals=getOrderTotals();
+  document.getElementById("cartSubtotal").textContent=money(totals.subtotal);
+  document.getElementById("cartCommission").textContent=money(totals.commission);
+  document.getElementById("cartDelivery").textContent=money(totals.delivery);
+  document.getElementById("cartGrandTotal").textContent=money(totals.total);
+  document.getElementById("checkoutSubtotal").textContent=money(totals.subtotal);
+  document.getElementById("checkoutCommission").textContent=money(totals.commission);
+  document.getElementById("checkoutDelivery").textContent=money(totals.delivery);
+  document.getElementById("checkoutTotal").textContent=money(totals.total);
   document.getElementById("checkoutButton").disabled=count===0;
   const container=document.getElementById("cartItems");
   if(!cart.length){container.innerHTML='<div class="empty-cart"><span>🛒</span><strong>Seu carrinho está vazio</strong><p>Adicione produtos para começar.</p></div>';return;}
@@ -126,12 +142,13 @@ function buildOrderMessage(data){
     "PRODUTOS",
     lines,
     "",
-    `Subtotal: ${money(getSubtotal())}`,
-    "Entrega: a confirmar",
+    `Valor dos produtos: ${money(getOrderTotals().subtotal)}`,
+    `Comissão CompraÊ: ${money(getOrderTotals().commission)}`,
+    `Taxa de entrega: ${money(getOrderTotals().delivery)}`,
     `Forma de pagamento: ${data.pagamento}`,
     `Observações: ${data.observacoes || "Nenhuma"}`,
     "",
-    `TOTAL DOS PRODUTOS: ${money(getSubtotal())}`,
+    `TOTAL DO PEDIDO: ${money(getOrderTotals().total)}`,
     "",
     "Aguardar confirmação da equipe CompraÊ."
   ].join("\n");
@@ -139,7 +156,7 @@ function buildOrderMessage(data){
 
 function buildApiOrder(data) {
   const items = cart.map(item => {
-    const product = products.find(p => p.id === item.id);
+    const product = products.find(p => Number(p.id) === Number(item.id));
     if (!product) return null;
     const price = getItemPrice(product, item);
     const unit = getItemUnit(product, item);
@@ -152,7 +169,7 @@ function buildApiOrder(data) {
       price: price == null ? null : price
     };
   }).filter(Boolean);
-  return { ...data, items };
+  return { ...data, items, ...getOrderTotals() };
 }
 
 // Visualização ampliada: clique/toque na foto para abrir em tamanho maior.
