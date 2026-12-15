@@ -371,19 +371,10 @@ body{background:#fff;color:var(--ink)}
 @media(max-width:580px){.partner-section{padding-top:52px;padding-bottom:54px}.partner-plans{grid-template-columns:1fr;gap:14px}.partner-plan{padding:21px 18px}.plan-description{min-height:0}.plan-highlight{right:14px}}
 
 
-/* Vitrine: embalagem inteira visível, sem cortes; clique abre a foto ampliada */
-.product-visual{height:clamp(250px,30vw,320px);padding:12px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in}
-.product-visual img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;padding:0;object-fit:contain;object-position:center center;background:#fff;cursor:zoom-in;transition:transform .2s}
-.product-visual img:hover{transform:scale(1.025)}
-.image-viewer{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,18,34,.92);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
-.image-viewer.show{opacity:1;visibility:visible}
-.image-viewer-figure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;width:100%;height:100%;margin:0}
-.image-viewer-photo{display:block;max-width:min(92vw,1000px);max-height:84vh;width:auto;height:auto;object-fit:contain;background:#fff;border-radius:12px;box-shadow:0 20px 70px #0008}
-.image-viewer-caption{color:#fff;font-size:15px;font-weight:800;text-align:center}
-.image-viewer-close{position:absolute;top:18px;right:22px;width:46px;height:46px;border:1px solid #ffffff55;border-radius:50%;background:#ffffff18;color:#fff;font-size:34px;line-height:1;cursor:pointer}
-.image-viewer-close:hover{background:#fff;color:#123}
-body.image-viewer-open{overflow:hidden}
-@media(max-width:650px){.product-visual{height:clamp(210px,62vw,270px);padding:10px}.image-viewer{padding:14px}.image-viewer-photo{max-width:94vw;max-height:78vh}.image-viewer-close{top:10px;right:10px;width:42px;height:42px}}
+/* Vitrine: fotos dos produtos sem ação de clique ou ampliação. */
+.product-visual{height:clamp(250px,30vw,320px);padding:12px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:default}
+.product-visual img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;padding:0;object-fit:contain;object-position:center center;background:#fff;cursor:default}
+@media(max-width:650px){.product-visual{height:clamp(210px,62vw,270px);padding:10px}}
 
 /* Opções visuais de envio do pedido. */
 .send-choice-actions{display:grid;gap:12px;margin-top:24px}

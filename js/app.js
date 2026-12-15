@@ -39,7 +39,7 @@ function renderProducts(){
     const shownPrice = options.length || isWeight ? null : p.price;
     return `
     <article class="product-card">
-      <div class="product-visual"><span class="product-category">${p.category}</span>${p.image ? `<img src="${p.image}" alt="${p.name}" loading="lazy" data-preview="${p.image}" data-product-name="${p.name}" tabindex="0" role="button" aria-label="Ampliar foto de ${p.name}" title="Clique para ampliar a foto">` : p.icon || ""}</div>
+      <div class="product-visual"><span class="product-category">${p.category}</span>${p.image ? `<img src="${p.image}" alt="${p.name}" loading="lazy">` : p.icon || ""}</div>
       <div class="product-info"><h3>${p.name}</h3><p>${p.description}</p>
         ${isWeight ? `<label class="sale-option-label" for="weight-mode-${p.id}">Como deseja comprar?</label><select class="sale-option-select" id="weight-mode-${p.id}" data-weight-mode="${p.id}" required><option value="" selected disabled>Selecione uma opção</option><option value="100">100 g</option><option value="1000">1 kg</option><option value="livre">Livre — escolha a partir de 40 g</option></select><input class="sale-option-select weight-grams-input" id="grams-${p.id}" data-weight-grams="${p.id}" type="number" min="${p.weightPricing.minGrams}" max="${p.weightPricing.maxGrams}" step="${p.weightPricing.stepGrams}" value="${p.weightPricing.minGrams}" inputmode="numeric" hidden><small class="product-unit" data-weight-help="${p.id}">Preço por kg: ${money(p.price)}. Selecione uma opção.</small>` : options.length ? `<label class="sale-option-label" for="sale-${p.id}">Como deseja comprar?</label><select class="sale-option-select" id="sale-${p.id}" data-sale-option="${p.id}" required><option value="" selected disabled>Selecione uma opção</option>${options.map(o=>`<option value="${o.id}">${o.label} — ${o.price == null ? "Consulte preço" : money(o.price)}</option>`).join("")}</select><small class="product-unit">Escolha uma modalidade para continuar.</small>` : `<small class="product-unit">${p.weight || ""}${p.unit ? ` · Venda por ${p.unit}` : ""}</small>`}
         <div class="product-bottom"><strong class="product-price">${isWeight ? "Selecione o peso" : shownPrice == null ? "Consulte" : money(shownPrice)}${isWeight ? "" : options.length ? `<small> / ${firstOption.unit}</small>` : ""}</strong><button class="add-button" data-add="${p.id}" data-option="" ${options.length || isWeight ? "disabled" : ""} aria-label="Adicionar ${p.name}" title="${options.length || isWeight ? "Selecione como deseja comprar" : "Adicionar ao carrinho"}">+</button></div>
@@ -183,47 +183,7 @@ function buildApiOrder(data) {
   return { ...data, items, ...getOrderTotals() };
 }
 
-// Visualização ampliada: clique/toque na foto para abrir em tamanho maior.
-const imageViewer = document.createElement("div");
-imageViewer.className = "image-viewer";
-imageViewer.id = "imageViewer";
-imageViewer.setAttribute("role", "dialog");
-imageViewer.setAttribute("aria-modal", "true");
-imageViewer.setAttribute("aria-label", "Foto ampliada do produto");
-imageViewer.innerHTML = `
-  <button class="image-viewer-close" type="button" aria-label="Fechar foto ampliada">&times;</button>
-  <figure class="image-viewer-figure">
-    <img class="image-viewer-photo" src="" alt="">
-    <figcaption class="image-viewer-caption"></figcaption>
-  </figure>`;
-document.body.appendChild(imageViewer);
-const viewerPhoto = imageViewer.querySelector(".image-viewer-photo");
-const viewerCaption = imageViewer.querySelector(".image-viewer-caption");
-function openImageViewer(image, name) {
-  viewerPhoto.src = image;
-  viewerPhoto.alt = name;
-  viewerCaption.textContent = name;
-  imageViewer.classList.add("show");
-  document.body.classList.add("image-viewer-open");
-  imageViewer.querySelector(".image-viewer-close").focus();
-}
-function closeImageViewer() {
-  imageViewer.classList.remove("show");
-  document.body.classList.remove("image-viewer-open");
-  viewerPhoto.src = "";
-}
-productGrid.addEventListener("click", e => {
-  const photo = e.target.closest("img[data-preview]");
-  if (photo) openImageViewer(photo.dataset.preview, photo.dataset.productName);
-});
-productGrid.addEventListener("keydown", e => {
-  const photo = e.target.closest("img[data-preview]");
-  if (photo && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openImageViewer(photo.dataset.preview, photo.dataset.productName); }
-});
-imageViewer.addEventListener("click", e => {
-  if (e.target === imageViewer || e.target.closest(".image-viewer-close")) closeImageViewer();
-});
-document.addEventListener("keydown", e => { if (e.key === "Escape" && imageViewer.classList.contains("show")) closeImageViewer(); });
+// As fotos dos produtos são exibidas sem ação de clique ou ampliação.
 
 function updateWeightPrice(productId, grams){const p=products.find(product=>product.id===Number(productId));const select=document.querySelector(`[data-weight-mode="${productId}"]`);const card=select?.closest(".product-info");if(!p||!card)return;const price=card.querySelector(".product-price");const help=card.querySelector(`[data-weight-help="${productId}"]`);if(Number.isInteger(grams)&&grams>=p.weightPricing.minGrams&&grams<=p.weightPricing.maxGrams){price.innerHTML=`${money(p.price*grams/1000)}<small> / ${grams} g</small>`;if(help)help.textContent=`${grams} g · ${money(p.price)} por kg`; }else{price.textContent="Peso inválido";}}
 productGrid.addEventListener("input",e=>{const input=e.target.closest("[data-weight-grams]");if(!input)return;const grams=Number(input.value);const p=products.find(product=>product.id===Number(input.dataset.weightGrams));if(!p)return;if(Number.isInteger(grams)&&grams>=p.weightPricing.minGrams&&grams<=p.weightPricing.maxGrams){input.setCustomValidity("");updateWeightPrice(input.dataset.weightGrams,grams);}else{input.setCustomValidity(`Escolha de ${p.weightPricing.minGrams} g a ${p.weightPricing.maxGrams} g.`);input.closest(".product-info").querySelector(".product-price").textContent="Peso inválido";}});
