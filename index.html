@@ -187,8 +187,12 @@
       <p class="muted">Confira as instruções e escolha como deseja encaminhar seu pedido.</p>
       <div class="order-instructions-card">
         <div class="order-instructions-heading"><span class="send-channel-icon instruction-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></span><div><strong>Antes de enviar</strong><small>Seu pedido já está pronto para ser encaminhado.</small></div></div>
-        <ol><li>Copie os dados do pedido no botão abaixo.</li><li>Escolha E-mail ou Instagram para encaminhar.</li><li>No e-mail, confira a mensagem aberta e toque em Enviar. No Instagram, cole o pedido na conversa e envie.</li></ol>
+        <ol><li>Se desejar, imprima ou salve o pedido em PDF (A4) ou use a impressora térmica de 58 mm.</li><li>Copie os dados do pedido e escolha E-mail ou Instagram para encaminhar.</li><li>No e-mail, confira a mensagem aberta e toque em Enviar. No Instagram, cole o pedido na conversa e envie.</li></ol>
         <button class="button button-light full-button" id="copyOrderButton" type="button"><span aria-hidden="true">▣</span> Copiar pedido</button>
+        <div class="order-print-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+          <button class="button button-light full-button" id="printOrderA4" type="button">⎙ Imprimir / PDF A4</button>
+          <button class="button button-light full-button" id="printOrder58" type="button">▤ Imprimir 58 mm</button>
+        </div>
         <p class="copy-feedback" id="copyOrderFeedback" role="status" aria-live="polite"></p>
         <button class="button button-primary full-button" id="saveCartReturn" type="button" hidden>Guardar carrinho e voltar ao site</button>
       </div>

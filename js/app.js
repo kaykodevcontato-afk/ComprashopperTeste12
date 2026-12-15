@@ -127,6 +127,7 @@ function clearCartAfterOrder(){
   saveCart();
   renderCart();
   pendingOrderData=null;
+  pendingOrderNumber=null;
   document.getElementById("saveCartReturn").hidden=true;
   sendChoiceModal.classList.remove("show");
   checkoutModal.classList.remove("show");
@@ -142,7 +143,9 @@ function buildOrderMessage(data){
   }).filter(Boolean).join("\n");
 
   return [
-    "NOVO PEDIDO — COMPRAÊ",
+    "COMPRAÊ — COMPRAS & ENTREGAS",
+    `PEDIDO Nº ${pendingOrderNumber || "—"}`,
+    `Data: ${new Date().toLocaleString("pt-BR")}`,
     "",
     `Cliente: ${data.nome}`,
     `WhatsApp: ${data.telefone}`,
@@ -206,6 +209,7 @@ async function copyOrderMessage(message){
   const copied=document.execCommand("copy"); helper.remove(); if(!copied) throw new Error("Não foi possível copiar o pedido."); return true;
 }
 let pendingOrderData = null;
+let pendingOrderNumber = null;
 const checkoutModal = document.getElementById("checkoutModal");
 const sendChoiceModal = document.getElementById("sendChoiceModal");
 
@@ -247,6 +251,9 @@ document.getElementById("checkoutForm").addEventListener("submit", e => {
   const form = e.currentTarget;
   if (!form.reportValidity()) return;
   pendingOrderData = Object.fromEntries(new FormData(form).entries());
+  const nextOrder = Number(localStorage.getItem("compraeLastOrderNumber") || 124) + 1;
+  localStorage.setItem("compraeLastOrderNumber", String(nextOrder));
+  pendingOrderNumber = String(nextOrder).padStart(6, "0");
   checkoutModal.classList.remove("show");
   sendChoiceModal.classList.add("show");
 });
@@ -260,6 +267,8 @@ document.getElementById("copyOrderButton").addEventListener("click", async () =>
     document.getElementById("copyOrderFeedback").textContent = "Não foi possível copiar. Tente novamente.";
   }
 });
+document.getElementById("printOrderA4")?.addEventListener("click", () => printCustomerOrder("a4"));
+document.getElementById("printOrder58")?.addEventListener("click", () => printCustomerOrder("58mm"));
 document.getElementById("sendByEmail").addEventListener("click", () => sendPendingOrder("email"));
 document.getElementById("sendByInstagram").addEventListener("click", () => sendPendingOrder("instagram"));
 document.getElementById("saveCartReturn").addEventListener("click", clearCartAfterOrder);
@@ -274,6 +283,27 @@ sendChoiceModal.addEventListener("click", e => {
   }
 });
 
+
+function printCustomerOrder(format="a4"){
+  if(!pendingOrderData || !cart.length) return;
+  const data=pendingOrderData;
+  const totals=getOrderTotals();
+  const items=cart.map(item=>{
+    const p=products.find(product=>Number(product.id)===Number(item.id));
+    if(!p) return "";
+    const price=getItemPrice(p,item), unit=getItemUnit(p,item), detail=getItemDescription(p,item);
+    const lineTotal=price==null ? "A confirmar" : money(price*item.qty);
+    return `<tr><td>${escapePrintHtml(p.name)}<small>${escapePrintHtml(detail)} · ${escapePrintHtml(unit)}</small></td><td>${item.qty}</td><td>${price==null?"A confirmar":money(price)}</td><td>${lineTotal}</td></tr>`;
+  }).join("");
+  const compact=format==="58mm";
+  const w=window.open("","_blank","width=520,height=760");
+  if(!w){ alert("Permita pop-ups para imprimir o pedido."); return; }
+  w.document.open();
+  w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pedido ${pendingOrderNumber} — CompraÊ</title><style>
+  *{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#172b3d;margin:${compact?"0":"24px"};font-size:${compact?"11px":"13px"}}header{text-align:center;border-bottom:2px solid #0875bb;padding-bottom:10px;margin-bottom:12px}h1{font-size:${compact?"19px":"25px"};color:#0754a6;margin:0 0 4px}header p{margin:0;font-size:10px;letter-spacing:1px}h2{font-size:${compact?"12px":"15px"};margin:14px 0 6px;color:#0754a6}.meta,.customer{line-height:1.55}.meta{text-align:center;margin:8px 0 12px;font-weight:bold}table{width:100%;border-collapse:collapse;margin-top:7px}th,td{padding:${compact?"5px 2px":"8px 6px"};border-bottom:1px solid #d9e2ea;text-align:left;vertical-align:top;font-size:${compact?"10px":"12px"}}th{background:#edf5fb}td small{display:block;color:#64788b;font-size:9px;margin-top:3px}.totals{margin:12px 0 0 auto;width:${compact?"100%":"65%"}}.totals div{display:flex;justify-content:space-between;padding:4px 0}.grand{border-top:2px solid #0875bb;font-weight:bold;font-size:${compact?"14px":"17px"};margin-top:5px;padding-top:8px!important}.notes{white-space:pre-wrap;line-height:1.4}.footer{text-align:center;border-top:1px solid #d9e2ea;margin-top:16px;padding-top:8px;font-size:9px;color:#64788b}@page{size:${compact?"58mm auto":"A4"};margin:${compact?"3mm":"14mm"}}@media print{body{margin:0}}
+  </style></head><body><header><h1>CompraÊ</h1><p>COMPRAS & ENTREGAS</p></header><div class="meta">PEDIDO Nº ${pendingOrderNumber}<br>${new Date().toLocaleString("pt-BR")}</div><h2>DADOS DO CLIENTE</h2><div class="customer"><b>Nome:</b> ${escapePrintHtml(data.nome)}<br><b>WhatsApp:</b> ${escapePrintHtml(data.telefone)}<br><b>E-mail:</b> ${escapePrintHtml(data.email||"Não informado")}<br><b>Endereço:</b> ${escapePrintHtml(data.endereco)}, ${escapePrintHtml(data.numero)}<br><b>Bairro:</b> ${escapePrintHtml(data.bairro)}<br><b>Referência:</b> ${escapePrintHtml(data.referencia||"Não informada")}</div><h2>PRODUTOS</h2><table><thead><tr><th>Produto</th><th>Qtd.</th><th>Unit.</th><th>Total</th></tr></thead><tbody>${items}</tbody></table><div class="totals"><div><span>Produtos</span><b>${money(totals.subtotal)}</b></div><div><span>Comissão</span><b>${money(totals.commission)}</b></div><div><span>Entrega</span><b>${money(totals.delivery)}</b></div><div class="grand"><span>TOTAL</span><span>${money(totals.total)}</span></div></div><h2>PAGAMENTO</h2><div>${escapePrintHtml(data.pagamento)}</div><h2>OBSERVAÇÕES</h2><div class="notes">${escapePrintHtml(data.observacoes||"Nenhuma")}</div><div class="footer">CompraÊ — Você escolhe. Nós compramos. Você recebe!</div><script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`);
+  w.document.close();
+}
 
 function escapePrintHtml(value){
   return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
