@@ -131,6 +131,7 @@
   <footer class="site-footer">
     <a class="brand footer-brand" href="#inicio" aria-label="CompraÊ início"><img class="brand-logo" src="assets/logo/logo-comprae-transparente.webp" alt="CompraÊ — Compras &amp; Entregas"></a>
     <p>Você escolhe. Nós compramos. Você recebe!</p>
+    <div class="footer-tools"><button type="button" id="printCatalogButton" class="footer-print-button" aria-label="Imprimir todos os produtos cadastrados">⎙ Imprimir catálogo de produtos</button></div>
     <div class="footer-bottom"><span>© <span id="year"></span> CompraÊ. Todos os direitos reservados.</span><span class="dev-credit">Desenvolvido por <strong>Dev.Okyak</strong></span></div>
   </footer>
 
@@ -256,6 +257,8 @@
   <!-- ===== PRODUTOS DA CATEGORIA MERCADO ===== -->
   <script type="application/json" id="products-mercado">
 
+
+
 [
     {
         "id": 2,
@@ -317,8 +320,179 @@
         "unit": "pacote",
         "category": "Mercado",
         "image": "assets/products/mercado/cafe-soluvel-pretinho-40g.webp"
+    },
+    {
+        "id": 19,
+        "name": "Açúcar Demerara União",
+        "description": "Açúcar demerara — pacote de 1 kg",
+        "price": 5.38,
+        "weight": "1 kg",
+        "unit": "pacote",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 20,
+        "name": "Açúcar Cristal Petribu",
+        "description": "Açúcar cristal — pacote de 1 kg",
+        "price": 3.87,
+        "weight": "1 kg",
+        "unit": "pacote",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 21,
+        "name": "Óleo de Soja Soya",
+        "description": "Óleo de soja — embalagem de 900 ml",
+        "price": 10.78,
+        "weight": "900 ml",
+        "unit": "garrafa",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 22,
+        "name": "Óleo de Soja Liza",
+        "description": "Óleo de soja — embalagem de 900 ml",
+        "price": 9.05,
+        "weight": "900 ml",
+        "unit": "garrafa",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 23,
+        "name": "Óleo de Girassol Soya",
+        "description": "Óleo de girassol — embalagem de 900 ml",
+        "price": 17.26,
+        "weight": "900 ml",
+        "unit": "garrafa",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 24,
+        "name": "Macarrão Fino Vitarella Comum",
+        "description": "Macarrão fino comum — pacote de 400 g",
+        "price": 2.46,
+        "weight": "400 g",
+        "unit": "pacote",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 25,
+        "name": "Macarrão Aliança Espaguete",
+        "description": "Macarrão espaguete — pacote de 400 g",
+        "price": 2.68,
+        "weight": "400 g",
+        "unit": "pacote",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 26,
+        "name": "Flocão de Milho Flokão",
+        "description": "Flocão de milho — pacote de 400 g",
+        "price": 1.49,
+        "weight": "400 g",
+        "unit": "pacote",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 27,
+        "name": "Flocão Novomilho",
+        "description": "Flocão de milho — pacote de 500 g",
+        "price": 1.92,
+        "weight": "500 g",
+        "unit": "pacote",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 28,
+        "name": "Sal Refinado Miramar",
+        "description": "Sal refinado — pacote de 1 kg",
+        "price": 1.92,
+        "weight": "1 kg",
+        "unit": "pacote",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 29,
+        "name": "Sal Moído Almirante",
+        "description": "Sal moído — pacote de 1 kg",
+        "price": 1.81,
+        "weight": "1 kg",
+        "unit": "pacote",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 30,
+        "name": "Sal Refinado Lebre",
+        "description": "Sal refinado — pacote de 1 kg",
+        "price": 2.68,
+        "weight": "1 kg",
+        "unit": "pacote",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 31,
+        "name": "Farinha de Trigo Tradicional Dona Benta",
+        "description": "Farinha de trigo tradicional — pacote de 1 kg",
+        "price": 4.59,
+        "weight": "1 kg",
+        "unit": "pacote",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 32,
+        "name": "Farinha de Trigo com Fermento Dona Benta",
+        "description": "Farinha de trigo com fermento — pacote de 1 kg",
+        "price": 4.81,
+        "weight": "1 kg",
+        "unit": "pacote",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 33,
+        "name": "Extrato de Tomate Quero",
+        "description": "Extrato de tomate — embalagem de 130 g",
+        "price": 2.35,
+        "weight": "130 g",
+        "unit": "sachê",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 34,
+        "name": "Vinagre Álcool Sadio",
+        "description": "Vinagre de álcool — embalagem de 500 ml",
+        "price": 1.89,
+        "weight": "500 ml",
+        "unit": "garrafa",
+        "category": "Mercado",
+        "icon": "🛒"
+    },
+    {
+        "id": 35,
+        "name": "Vinagre Minhoto Álcool",
+        "description": "Vinagre de álcool — embalagem de 250 ml",
+        "price": 2.14,
+        "weight": "250 ml",
+        "unit": "garrafa",
+        "category": "Mercado",
+        "icon": "🛒"
     }
 ]
+
   </script>
 
   <!-- ===== FARMÁCIA — EM BREVE (cadastro reservado; categoria não disponível na loja) ===== -->

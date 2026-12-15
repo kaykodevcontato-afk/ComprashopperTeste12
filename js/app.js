@@ -323,8 +323,45 @@ sendChoiceModal.addEventListener("click", e => {
   }
 });
 
+
+function escapePrintHtml(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function printFullCatalog(){
+  const printWindow = window.open("", "_blank", "width=1000,height=750");
+  if(!printWindow){
+    alert("O navegador bloqueou a janela de impressão. Permita pop-ups para este site e tente novamente.");
+    return;
+  }
+  const categories = ["Mercado", "Pet Shop", "Frutas e Hortifruti", "Farmácia"];
+  const rows = categories.map(category => {
+    const items = products.filter(product => product.category === category);
+    if(!items.length) return "";
+    const productRows = items.map(product => {
+      let priceText = product.price == null ? "Consulte" : money(product.price);
+      let unitText = product.unit || product.weight || "unidade";
+      if(product.weightPricing){
+        unitText = "kg (venda a partir de 40 g; opções 100 g, 1 kg e Livre)";
+      } else if(product.salesOptions?.length){
+        priceText = product.salesOptions.map(option => `${escapePrintHtml(option.label || option.detail || option.unit)}: ${option.price == null ? "Consulte" : money(option.price)}`).join("<br>");
+        unitText = "opções";
+      }
+      return `<tr><td>${escapePrintHtml(product.name)}</td><td>${escapePrintHtml(product.description || "—")}</td><td>${priceText}</td><td>${escapePrintHtml(unitText)}</td></tr>`;
+    }).join("");
+    return `<section><h2>${escapePrintHtml(category)} <small>(${items.length} produtos)</small></h2><table><thead><tr><th>Produto</th><th>Descrição</th><th>Preço</th><th>Unidade / modalidade</th></tr></thead><tbody>${productRows}</tbody></table></section>`;
+  }).join("");
+  const total = products.length;
+  printWindow.document.open();
+  printWindow.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catálogo de Produtos — CompraÊ</title><style>
+    *{box-sizing:border-box}body{font:12px Arial,sans-serif;color:#182b3d;margin:24px}header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #0875bb;padding-bottom:12px;margin-bottom:20px}h1{font-size:22px;color:#0754a6;margin:0 0 5px}header p{margin:0;color:#65788b}header .date{text-align:right;font-size:11px;color:#65788b}h2{font-size:16px;color:#0754a6;margin:22px 0 8px}h2 small{font-size:11px;color:#718397;font-weight:normal}table{width:100%;border-collapse:collapse;margin-bottom:16px}th,td{border:1px solid #d8e1e9;padding:7px 8px;text-align:left;vertical-align:top}th{background:#edf5fb;color:#17466e;font-size:11px}td{font-size:11px}tr{break-inside:avoid}footer{border-top:1px solid #d8e1e9;margin-top:24px;padding-top:8px;color:#718397;font-size:10px}@page{size:A4;margin:14mm}@media print{body{margin:0}}
+    </style></head><body><header><div><h1>CompraÊ — Catálogo de Produtos</h1><p>Lista de todos os produtos cadastrados na vitrine</p></div><div class="date">Emitido em ${new Date().toLocaleString("pt-BR")}<br>${total} produtos cadastrados</div></header>${rows}<footer>CompraÊ — Você escolhe. Nós compramos. Você recebe!</footer><script>window.onload=()=>window.print();<\/script></body></html>`);
+  printWindow.document.close();
+}
+
 document.getElementById("menuToggle").addEventListener("click",()=>{const nav=document.getElementById("mainNav");const open=nav.classList.toggle("open");document.getElementById("menuToggle").setAttribute("aria-expanded",String(open))});
 document.querySelectorAll(".main-nav a").forEach(a=>a.addEventListener("click",()=>document.getElementById("mainNav").classList.remove("open")));
 document.getElementById("year").textContent=new Date().getFullYear();
 document.getElementById("whatsappHelp").href=WHATSAPP_NUMBER?`https://wa.me/${WHATSAPP_NUMBER}`:"#";
 renderProducts();renderCart();
+
+document.getElementById("printCatalogButton")?.addEventListener("click", printFullCatalog);

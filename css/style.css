@@ -414,3 +414,9 @@ body.image-viewer-open{overflow:hidden}
 
 /* Resumo de valores do pedido CompraÊ */
 .cart-summary>div{margin:7px 0}.cart-summary .cart-grand-total{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;font-weight:900;color:var(--navy)}.cart-summary .cart-grand-total strong{font-size:21px;color:var(--blue)}.checkout-breakdown{border-top:1px solid var(--line);padding-top:10px}.checkout-breakdown>div:not(.checkout-total){display:flex;justify-content:space-between;color:var(--muted);font-size:13px;padding:5px 0}.checkout-breakdown>div strong{color:var(--navy)}.checkout-breakdown .checkout-total{margin-top:8px}
+
+/* Ação discreta para impressão do catálogo completo */
+.footer-tools{display:flex;justify-content:center;margin:0 0 16px}
+.footer-print-button{border:1px solid #dce6ef;background:transparent;color:#8292a3;border-radius:20px;padding:7px 12px;font:600 10px 'Nunito Sans',sans-serif;cursor:pointer;transition:all .2s}
+.footer-print-button:hover{color:var(--blue);border-color:#9fc5e3;background:#f5faff}
+@media print{.footer-tools{display:none}}
