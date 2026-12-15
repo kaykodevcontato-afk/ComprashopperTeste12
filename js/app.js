@@ -216,25 +216,16 @@ async function sendPendingOrder(channel) {
 
   if (channel === "email") {
     const button = document.getElementById("sendByEmail");
-    button.disabled = true;
-    button.querySelector(".send-channel-copy small").textContent = "Enviando pedido e gerando PDFs...";
-    try {
-      const response = await fetch("/api/order-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(buildApiOrder(data))
-      });
-      const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.error || "Não foi possível enviar o pedido.");
-      button.querySelector(".send-channel-copy small").textContent = `Pedido ${result.orderId} enviado com PDFs A4 e 58 mm.`;
-      document.getElementById("saveCartReturn").hidden = false;
-      alert(`Pedido enviado para ${ORDER_RECEIVER_EMAIL}! Os PDFs A4 e 58 mm estão anexados para impressão.`);
-    } catch (error) {
-      button.querySelector(".send-channel-copy small").textContent = "Não foi possível enviar automaticamente. Tente novamente.";
-      alert(`${error.message} Verifique se a API de e-mail está configurada no GitHub Pages/Cloudflare Pages.`);
-    } finally {
-      button.disabled = false;
-    }
+    const receiver = "comprae.shopper@gmail.com";
+    const subject = `Novo pedido CompraÊ - ${data.nome || "Cliente"}`;
+    const mailto = `mailto:${receiver}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    // Abre o aplicativo de e-mail configurado no dispositivo do cliente.
+    // O site não consegue confirmar se o cliente realmente tocou em Enviar.
+    button.querySelector(".send-channel-copy small").textContent = "Abrindo seu aplicativo de e-mail...";
+    document.getElementById("copyOrderFeedback").textContent = "Confira o pedido no aplicativo de e-mail e toque em Enviar para encaminhá-lo ao CompraÊ.";
+    document.getElementById("saveCartReturn").hidden = false;
+    window.location.href = mailto;
     return;
   }
 
