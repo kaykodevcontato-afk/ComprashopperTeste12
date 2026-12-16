@@ -60,3 +60,6 @@ ATUALIZAÇÃO DO CHECKOUT E IMPRESSÃO TÉRMICA
 - O envio por e-mail usa a função /api/order-email e anexa PDF A4 e PDF em largura 58 mm.
 - O cupom térmico inclui dados do cliente, endereço, produtos, modalidade/unidade, quantidades, preços ou indicação de preço a confirmar, subtotal, pagamento e observações.
 - Para receber e-mails com PDFs, publique no Cloudflare Pages e configure RESEND_API_KEY e EMAIL_FROM conforme docs/CONFIGURAR-EMAIL.md. GitHub Pages não executa a função de servidor.
+
+
+VERSÃO 1.0.4 — Área de parceiros atualizada com descrições completas dos planos Vitrine, Destaque e Parceiro+, além de tabela comparativa responsiva.

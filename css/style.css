@@ -411,3 +411,24 @@ body{background:#fff;color:var(--ink)}
 .footer-print-button{border:1px solid #dce6ef;background:transparent;color:#8292a3;border-radius:20px;padding:7px 12px;font:600 10px 'Nunito Sans',sans-serif;cursor:pointer;transition:all .2s}
 .footer-print-button:hover{color:var(--blue);border-color:#9fc5e3;background:#f5faff}
 @media print{.footer-tools{display:none}}
+
+/* Área de parceiros: planos detalhados e comparador responsivo */
+.partner-plan h4{margin:8px 0 0;color:var(--navy);font-size:13px;font-weight:850;line-height:1.45}
+.partner-plan ul{gap:11px}
+.partner-plan li{font-size:13px;line-height:1.55}
+.partner-plan .plan-price{margin-top:auto;padding-top:18px}
+.partner-comparison{margin:48px auto 0;max-width:1050px}
+.comparison-heading{text-align:center;margin-bottom:20px}
+.comparison-heading h3{margin:8px 0;color:var(--navy);font-size:clamp(22px,3vw,30px)}
+.comparison-heading p{margin:0;color:var(--muted);font-size:13px}
+.comparison-table-wrap{overflow-x:auto;border:1px solid #e1eaf2;border-radius:16px;background:#fff;box-shadow:0 8px 24px rgba(13,55,94,.05);-webkit-overflow-scrolling:touch}
+.partner-comparison-table{width:100%;min-width:620px;border-collapse:collapse;text-align:center}
+.partner-comparison-table th,.partner-comparison-table td{padding:14px 16px;border-bottom:1px solid #edf1f5;font-size:13px}
+.partner-comparison-table thead th{background:#f2f8fc;color:var(--navy);font-weight:900}
+.partner-comparison-table thead th:first-child{text-align:left;min-width:210px}
+.partner-comparison-table tbody th{text-align:left;color:#40546a;font-weight:750;background:#fff}
+.partner-comparison-table tbody td{color:#52677b;font-weight:700}
+.partner-comparison-table tbody tr:last-child th,.partner-comparison-table tbody tr:last-child td{border-bottom:0}
+.partner-comparison-table .included{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e8f7f0;color:#13845d;font-weight:900}
+.partner-comparison-table .not-included{color:#a5b0bb;font-weight:700}
+@media(max-width:580px){.partner-comparison{margin-top:34px}.partner-comparison-table th,.partner-comparison-table td{padding:12px 13px;font-size:12px}}
