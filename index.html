@@ -75,22 +75,22 @@
       <div class="encomendas-benefits">
         <span>🔎 Produtos selecionados</span><span>📋 Preços de atacado sob consulta</span><span>🚚 Entrega a combinar</span>
       </div>
-      <div class="encomendas-heading"><div><h3>Vitrine DropAtacado</h3><p>Consulte valores, quantidade mínima e condições de entrega para seu pedido no atacado.</p></div><span class="droppromo-highlight">✦ COMPRA EM ATACADO</span></div>
+      <div class="encomendas-heading"><div><h3>Vitrine DropAtacado</h3><p>Consulte valores, quantidade mínima e condições de entrega para seu pedido no atacado.</p></div><div class="encomendas-heading-actions"><span class="droppromo-highlight">✦ COMPRA EM ATACADO</span><button class="button button-primary quote-cart-open" id="openQuoteCart" type="button">📋 Minha solicitação de orçamento <span id="quoteCartCount">0</span></button></div></div>
       <div class="encomenda-grid" id="encomendaGrid"></div>
       <div class="encomendas-empty" id="encomendasEmpty"><span>🛍️</span><strong>Novas encomendas em breve!</strong><p>Estamos preparando uma seleção especial de produtos para você encomendar.</p></div>
-      <p class="encomendas-disclaimer">A solicitação não confirma a compra. A equipe CompraÊ verificará a disponibilidade do produto e as condições de envio. A encomenda será realizada após a confirmação do pedido e do pagamento.</p>
+      <p class="encomendas-disclaimer">A solicitação de orçamento não confirma uma compra nem gera cobrança. A equipe CompraÊ retornará com preços, disponibilidade, quantidade mínima e condições de entrega.</p>
     </section>
 
     <div class="modal-backdrop" id="encomendaModal">
       <section class="checkout-modal encomenda-modal" role="dialog" aria-modal="true" aria-labelledby="encomendaModalTitle">
         <button class="close-button modal-close" id="closeEncomenda" aria-label="Fechar">×</button>
-        <span class="eyebrow">Solicitação de Pedido</span><h2 id="encomendaModalTitle">Solicitar pedido no atacado</h2>
-        <div class="encomenda-selected" id="encomendaSelected"></div>
+        <span class="eyebrow">COMPRAÊ DROPATACADO</span><h2 id="encomendaModalTitle">Minha solicitação de orçamento</h2>
+        <p class="quote-modal-intro">Confira os produtos e as quantidades antes de enviar sua solicitação.</p>
+        <div class="quote-cart-list" id="quoteCartList"></div>
         <form id="encomendaForm">
           <div class="form-grid">
             <label>Nome completo<input name="nome" required placeholder="Seu nome"></label>
             <label>WhatsApp<input name="telefone" type="tel" required placeholder="(87) 99999-9999"></label>
-            <label>Quantidade<input name="quantidade" type="number" min="1" max="20" value="1" required></label>
             <label>CEP<input name="cep" inputmode="numeric" required placeholder="00000-000"></label>
             <label class="span-two">Endereço de entrega<input name="endereco" required placeholder="Rua, número, bairro e cidade"></label>
             <label class="span-two">Observações (opcional)<textarea name="observacoes" rows="2" placeholder="Cor, tamanho, modelo ou detalhes desejados"></textarea></label>
@@ -319,24 +319,7 @@
        Confira preço, disponibilidade, imagem e prazo antes de publicar.
        Não cadastre produtos fictícios. Use [] quando a vitrine estiver vazia.
        ============================================================ -->
-  <script type="application/json" id="encomenda-products">
-    
-    [
-      
-      {
-         "id": 1,
-         "name": "Chiclete Bump Peccin 40 Unidades",
-         "description": "Chiclete Bump Peccin com recheio líquido e sabor marcante. Embalagem com 40 unidades.",
-         "price": 26.80,
-         "store": "Loja de origem (Shopee)",
-         "sourceUrl": "https://shopee.com.br/Chiclete-Bump-Peccin-40-Unidades-i.1916262372.58216843059?rModelId=109730274808&vItemId=58268805946&vModelId=228813046558&vShopId=1665239494&xptdk=fa866a78-ddd8-4bcb-a52d-43b1f37577eb",
-         "image": "assets/products/Produto-Atacado/site-shopee/chiclete-bump-peccin-uva.webp",
-         "deliveryEstimate": "12 a 20 dias úteis"
-       }
-  
-    ]
-  
-  </script>
+  <script type="application/json" id="encomenda-products">[]</script>
 
   <!-- ============================================================
        CATÁLOGO DE PRODUTOS — EDITE AQUI!

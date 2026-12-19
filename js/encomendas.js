@@ -1,90 +1,117 @@
-/* CompraÊ DropAtacado — vitrine de produtos selecionados para encomenda.
-   A solicitação é enviada por e-mail para orçamento; não realiza compra nem cobrança automática. */
+/* CompraÊ DropAtacado — carrinho independente para solicitar orçamento. */
 (() => {
   const RECEIVER = 'comprae.shopper@gmail.com';
+  const STORAGE_KEY = 'comprae_dropatacado_quote_cart_v1';
   const catalogNode = document.getElementById('encomenda-products');
   const grid = document.getElementById('encomendaGrid');
   const empty = document.getElementById('encomendasEmpty');
   const modal = document.getElementById('encomendaModal');
   const form = document.getElementById('encomendaForm');
-  if (!catalogNode || !grid || !empty || !modal || !form) return;
+  const cartList = document.getElementById('quoteCartList');
+  const countNode = document.getElementById('quoteCartCount');
+  const openCartButton = document.getElementById('openQuoteCart');
+  if (!catalogNode || !grid || !empty || !modal || !form || !cartList) return;
 
   let items = [];
-  let selected = null;
+  let quoteCart = [];
   const money = value => Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
-
   try {
     const parsed = JSON.parse(catalogNode.textContent || '[]');
     items = Array.isArray(parsed) ? parsed.filter(item => item && item.name && item.price != null) : [];
-  } catch (error) {
-    console.error('Confira o JSON de produtos do CompraÊ Encomendas.', error);
-  }
+  } catch (error) { console.error('Confira o JSON de produtos do CompraÊ DropAtacado.', error); }
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (Array.isArray(saved)) quoteCart = saved.filter(row => items.some(item => String(item.id) === String(row.id)) && Number(row.quantity) > 0);
+  } catch (_) { quoteCart = []; }
 
+  function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(quoteCart)); } catch (_) {} }
+  function updateCount() { countNode.textContent = String(quoteCart.reduce((sum, row) => sum + Number(row.quantity || 0), 0)); }
   function render() {
     empty.hidden = items.length > 0;
     grid.innerHTML = items.map((item, index) => {
       const image = item.image ? `<img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" loading="lazy">` : '<span aria-hidden="true">📦</span>';
-      return `<article class="encomenda-card">
-        <div class="encomenda-card-image">${image}</div>
-        <div class="encomenda-card-body">
-          <span class="encomenda-drop-tag">DROPATACADO</span>
-          <h4>${escapeHTML(item.name)}</h4>
-          <p>${escapeHTML(item.description || 'Produto disponível sob consulta.')}</p>
-          <div class="encomenda-price">Preço de atacado sob consulta</div>
-          <div class="encomenda-deadline">Previsão: ${escapeHTML(item.deliveryEstimate || 'a confirmar no orçamento')}</div>
-          <button class="button button-primary" type="button" data-encomenda-index="${index}">Solicitar pedido no atacado</button>
-        </div>
-      </article>`;
+      return `<article class="encomenda-card"><div class="encomenda-card-image">${image}</div><div class="encomenda-card-body">
+        <span class="encomenda-drop-tag">DROPATACADO</span><h4>${escapeHTML(item.name)}</h4>
+        <p>${escapeHTML(item.description || 'Produto disponível sob consulta.')}</p>
+        <div class="encomenda-price">Preço de atacado sob consulta</div>
+        <div class="encomenda-deadline">Previsão: ${escapeHTML(item.deliveryEstimate || 'a confirmar no orçamento')}</div>
+        <label class="quote-quantity-label">Quantidade desejada<input type="number" min="1" max="9999" value="1" inputmode="numeric" data-quote-quantity="${index}" aria-label="Quantidade de ${escapeHTML(item.name)}"></label>
+        <button class="button button-primary" type="button" data-add-quote="${index}">＋ Adicionar à consulta</button>
+      </div></article>`;
+    }).join('');
+    updateCount();
+  }
+  function renderCart() {
+    if (!quoteCart.length) {
+      cartList.innerHTML = '<div class="quote-cart-empty"><strong>Sua lista está vazia.</strong><p>Adicione produtos da vitrine para solicitar um orçamento.</p></div>';
+      return;
+    }
+    cartList.innerHTML = quoteCart.map(row => {
+      const item = items.find(product => String(product.id) === String(row.id));
+      if (!item) return '';
+      return `<article class="quote-cart-row"><div class="quote-cart-product"><strong>${escapeHTML(item.name)}</strong><small>Preço e condições sob consulta</small></div>
+        <label>Qtd.<input type="number" min="1" max="9999" value="${Number(row.quantity)}" data-cart-quantity="${escapeHTML(row.id)}" aria-label="Quantidade de ${escapeHTML(item.name)}"></label>
+        <button type="button" class="quote-remove" data-remove-quote="${escapeHTML(row.id)}" aria-label="Remover ${escapeHTML(item.name)}">Remover</button></article>`;
     }).join('');
   }
-
-  function openRequest(item) {
-    selected = item;
-    document.getElementById('encomendaSelected').innerHTML = `<strong>${escapeHTML(item.name)}</strong><small>Preço e condições: sob consulta · Prazo estimado: ${escapeHTML(item.deliveryEstimate || 'a confirmar')}</small>`;
-    modal.classList.add('show');
-    document.body.style.overflow = 'hidden';
+  function openCart() {
+    document.getElementById('encomendaModalTitle').textContent = 'Minha solicitação de orçamento';
+    renderCart(); modal.classList.add('show'); document.body.style.overflow = 'hidden';
   }
-  function closeRequest() {
-    modal.classList.remove('show');
-    document.body.style.overflow = '';
-  }
+  function closeCart() { modal.classList.remove('show'); document.body.style.overflow = ''; }
 
   grid.addEventListener('click', event => {
-    const button = event.target.closest('[data-encomenda-index]');
-    if (button) openRequest(items[Number(button.dataset.encomendaIndex)]);
+    const button = event.target.closest('[data-add-quote]');
+    if (!button) return;
+    const index = Number(button.dataset.addQuote), item = items[index];
+    const input = grid.querySelector(`[data-quote-quantity="${index}"]`);
+    const quantity = Math.max(1, Math.min(9999, Number(input?.value) || 1));
+    const existing = quoteCart.find(row => String(row.id) === String(item.id));
+    if (existing) existing.quantity += quantity; else quoteCart.push({ id: item.id, quantity });
+    persist(); updateCount();
+    const old = button.textContent; button.textContent = '✓ Adicionado à consulta'; button.disabled = true;
+    setTimeout(() => { button.textContent = old; button.disabled = false; }, 1100);
   });
-  document.getElementById('closeEncomenda').addEventListener('click', closeRequest);
-  modal.addEventListener('click', event => { if (event.target === modal) closeRequest(); });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && modal.classList.contains('show')) closeRequest(); });
+  cartList.addEventListener('change', event => {
+    const input = event.target.closest('[data-cart-quantity]'); if (!input) return;
+    const row = quoteCart.find(entry => String(entry.id) === String(input.dataset.cartQuantity));
+    if (row) row.quantity = Math.max(1, Math.min(9999, Number(input.value) || 1));
+    persist(); renderCart(); updateCount();
+  });
+  cartList.addEventListener('click', event => {
+    const button = event.target.closest('[data-remove-quote]'); if (!button) return;
+    quoteCart = quoteCart.filter(row => String(row.id) !== String(button.dataset.removeQuote));
+    persist(); renderCart(); updateCount();
+  });
+  openCartButton?.addEventListener('click', openCart);
+  document.getElementById('closeEncomenda').addEventListener('click', closeCart);
+  modal.addEventListener('click', event => { if (event.target === modal) closeCart(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && modal.classList.contains('show')) closeCart(); });
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!selected) return;
+    if (!quoteCart.length) { alert('Adicione pelo menos um produto à sua solicitação de orçamento.'); return; }
     const data = new FormData(form);
-    const subject = `Solicitação CompraÊ DropAtacado - ${selected.name}`;
+    const productLines = quoteCart.map((row, index) => {
+      const item = items.find(product => String(product.id) === String(row.id));
+      return `${index + 1}. ${item.name}\n   Quantidade: ${row.quantity}\n   Prazo estimado: ${item.deliveryEstimate || 'A confirmar'}`;
+    });
+    const internalLines = quoteCart.map(row => {
+      const item = items.find(product => String(product.id) === String(row.id));
+      return `${item.name} | Quantidade: ${row.quantity} | Origem: ${item.store || 'Não informada'} | Preço de referência: ${money(item.price)} | Link: ${item.sourceUrl || 'Não informado'}`;
+    });
+    const subject = `Solicitação de orçamento CompraÊ DropAtacado - ${quoteCart.length} produto(s)`;
     const body = [
-      'SOLICITAÇÃO DE ENCOMENDA — COMPRAÊ DROPATACADO', '',
-      `Produto: ${selected.name}`,
-      `Fornecedor/loja de origem (uso interno): ${selected.store || 'Não informado'}`,
-      `Preço anunciado no CompraÊ: ${money(selected.price)}`,
-      `Prazo estimado anunciado: ${selected.deliveryEstimate || 'A confirmar'}`,
-      `Link do produto: ${selected.sourceUrl || 'Não informado'}`,
-      `Quantidade: ${data.get('quantidade')}`,
-      '', 'DADOS DO CLIENTE',
-      `Nome: ${data.get('nome')}`,
-      `WhatsApp: ${data.get('telefone')}`,
-      `CEP: ${data.get('cep')}`,
-      `Endereço de entrega: ${data.get('endereco')}`,
-      `Observações: ${data.get('observacoes') || 'Nenhuma'}`,
-      '', 'Solicito cotação para compra no atacado, com confirmação de preço, disponibilidade, quantidade mínima e condições de entrega.',
-      'Esta mensagem é uma solicitação de pedido no atacado e cotação, não uma confirmação de compra.'
+      'SOLICITAÇÃO DE ORÇAMENTO — COMPRAÊ DROPATACADO', '', 'PRODUTOS SOLICITADOS', ...productLines, '',
+      'DADOS DO CLIENTE', `Nome: ${data.get('nome')}`, `WhatsApp: ${data.get('telefone')}`, `CEP: ${data.get('cep')}`,
+      `Endereço de entrega: ${data.get('endereco')}`, `Observações: ${data.get('observacoes') || 'Nenhuma'}`,
+      '', 'INFORMAÇÕES INTERNAS PARA A EQUIPE COMPRAÊ', ...internalLines, '',
+      'Solicito orçamento dos produtos e quantidades acima, incluindo preço, disponibilidade, quantidade mínima e condições de entrega.',
+      'Esta mensagem é apenas uma solicitação de orçamento. Não confirma compra nem gera cobrança.'
     ].join('\n');
-    const href = `mailto:${RECEIVER}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.location.href = href;
-    closeRequest();
-    form.reset();
+    window.location.href = `mailto:${RECEIVER}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    quoteCart = []; persist(); renderCart(); render(); closeCart(); form.reset();
   });
-
   render();
 })();
