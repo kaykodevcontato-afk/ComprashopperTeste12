@@ -74,3 +74,8 @@ IDENTIDADE DROPPROMO
 - O menu público exibe “DropPromo” com destaque especial.
 - O cliente não vê o nome da loja ou fornecedor de origem.
 - A informação de fornecedor e link de origem permanece apenas no e-mail interno enviado à equipe CompraÊ.
+
+PAGAMENTO PIX
+- O checkout exibe o QR Code Pix e o código copia e cola quando o cliente seleciona Pix.
+- O código Pix informado pela equipe CompraÊ é incluído na mensagem do pedido por e-mail/Instagram quando Pix é a forma escolhida.
+- O QR Code está em assets/payment/comprae-pix-qr.webp.

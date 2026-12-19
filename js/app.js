@@ -148,8 +148,10 @@ function buildOrderMessage(data){
     `Data: ${new Date().toLocaleString("pt-BR")}`,
     "",
     `Cliente: ${data.nome}`,
-    `WhatsApp: ${data.telefone}`,
+    `Telefone para contato: ${data.telefone}`,
+    `Esse número tem WhatsApp?: ${data.temWhatsapp || "Não informado"}`,
     `E-mail: ${data.email || "Não informado"}`,
+    `Instagram: ${data.instagram || "Não informado (opcional)"}`,
     `Endereço: ${data.endereco}, ${data.numero} — ${data.bairro}`,
     `Ponto de referência: ${data.referencia || "Não informado"}`,
     "",
@@ -164,7 +166,7 @@ function buildOrderMessage(data){
     "",
     `TOTAL DO PEDIDO: ${money(getOrderTotals().total)}`,
     "",
-    "Aguardar confirmação da equipe CompraÊ."
+    "Aguarde a confirmação da equipe CompraÊ e o envio dos dados Pix pelo contato informado. Os dados Pix serão enviados após a confirmação."
   ].join("\n");
 }
 
@@ -179,14 +181,17 @@ function buildOrderEmailMessage(data){
     return `${p.name} | ${detail} | Qtd.: ${item.qty} ${unit} | Unit.: ${price == null ? "A confirmar" : money(price)} | Total: ${value}`;
   }).filter(Boolean);
   const customer = [
-    `Cliente: ${data.nome}`, `WhatsApp: ${data.telefone}`, `E-mail: ${data.email || "Não informado"}`,
+    `Cliente: ${data.nome}`, `Telefone: ${data.telefone}`,
+    `Tem WhatsApp?: ${data.temWhatsapp || "Não informado"}`, `E-mail: ${data.email || "Não informado"}`,
+    `Instagram: ${data.instagram || "Não informado (opcional)"}`,
     `Endereço: ${data.endereco}, ${data.numero} — ${data.bairro}`,
     `Referência: ${data.referencia || "Não informada"}`
   ].join("\n");
   const totalsText = [
     `Produtos: ${money(totals.subtotal)}`, `Comissão CompraÊ: ${money(totals.commission)}`,
     `Entrega: ${money(totals.delivery)}`, `TOTAL: ${money(totals.total)}`,
-    `Pagamento: ${data.pagamento}`, `Observações: ${data.observacoes || "Nenhuma"}`
+    `Pagamento escolhido: ${data.pagamento} (aguardar os dados Pix enviados pela equipe CompraÊ)`,
+    `Observações: ${data.observacoes || "Nenhuma"}`
   ].join("\n");
   const a4 = [
     "COMPRAÊ — PEDIDO / MODELO A4", `PEDIDO Nº ${pendingOrderNumber || "—"}`,
@@ -194,7 +199,9 @@ function buildOrderEmailMessage(data){
   ].join("\n");
   const thermal = [
     "COMPRAÊ", "COMPRAS & ENTREGAS", `PEDIDO Nº ${pendingOrderNumber || "—"}`,
-    "------------------------------", `CLIENTE: ${data.nome}`, `WHATSAPP: ${data.telefone}`,
+    "------------------------------", `CLIENTE: ${data.nome}`, `TEL.: ${data.telefone}`,
+    `WHATSAPP: ${data.temWhatsapp || "Não informado"}`, `E-MAIL: ${data.email || "Não informado"}`,
+    `INSTAGRAM: ${data.instagram || "Não informado"}`,
     `END.: ${data.endereco}, ${data.numero} - ${data.bairro}`,
     "------------------------------", "ITENS", ...itemRows, "------------------------------",
     `PRODUTOS: ${money(totals.subtotal)}`, `COMISSÃO: ${money(totals.commission)}`,
@@ -264,7 +271,7 @@ async function sendPendingOrder(channel) {
     // Abre o aplicativo de e-mail configurado no dispositivo do cliente.
     // O site não consegue confirmar se o cliente realmente tocou em Enviar.
     button.querySelector(".send-channel-copy small").textContent = "Abrindo seu aplicativo de e-mail...";
-    document.getElementById("copyOrderFeedback").textContent = "Confira o pedido no aplicativo de e-mail e toque em Enviar para encaminhá-lo ao CompraÊ.";
+    document.getElementById("copyOrderFeedback").textContent = "Confira o pedido e toque em Enviar. Depois, aguarde a confirmação e os dados Pix pelo contato informado.";
     document.getElementById("saveCartReturn").hidden = false;
     window.location.href = mailto;
     return;
@@ -273,7 +280,7 @@ async function sendPendingOrder(channel) {
   if (channel === "instagram") {
     try {
       await copyOrderMessage(body);
-      document.getElementById("copyOrderFeedback").textContent = "Pedido organizado e copiado! Cole na conversa do Instagram e envie. Depois, clique em Guardar carrinho e voltar ao site.";
+      document.getElementById("copyOrderFeedback").textContent = "Pedido organizado e copiado! Cole no Instagram e envie. Aguarde a confirmação e os dados Pix pelo contato informado.";
       document.getElementById("saveCartReturn").hidden = false;
       window.open("https://www.instagram.com/comprae.arcoverde/?hl=pt-br", "_blank", "noopener,noreferrer");
     } catch (error) {
@@ -327,7 +334,7 @@ function printCustomerOrder(format="a4"){
   w.document.open();
   w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pedido ${pendingOrderNumber} — CompraÊ</title><style>
   *{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#172b3d;margin:${compact?"0":"24px"};font-size:${compact?"11px":"13px"}}header{text-align:center;border-bottom:2px solid #0875bb;padding-bottom:10px;margin-bottom:12px}h1{font-size:${compact?"19px":"25px"};color:#0754a6;margin:0 0 4px}header p{margin:0;font-size:10px;letter-spacing:1px}h2{font-size:${compact?"12px":"15px"};margin:14px 0 6px;color:#0754a6}.meta,.customer{line-height:1.55}.meta{text-align:center;margin:8px 0 12px;font-weight:bold}table{width:100%;border-collapse:collapse;margin-top:7px}th,td{padding:${compact?"5px 2px":"8px 6px"};border-bottom:1px solid #d9e2ea;text-align:left;vertical-align:top;font-size:${compact?"10px":"12px"}}th{background:#edf5fb}td small{display:block;color:#64788b;font-size:9px;margin-top:3px}.totals{margin:12px 0 0 auto;width:${compact?"100%":"65%"}}.totals div{display:flex;justify-content:space-between;padding:4px 0}.grand{border-top:2px solid #0875bb;font-weight:bold;font-size:${compact?"14px":"17px"};margin-top:5px;padding-top:8px!important}.notes{white-space:pre-wrap;line-height:1.4}.footer{text-align:center;border-top:1px solid #d9e2ea;margin-top:16px;padding-top:8px;font-size:9px;color:#64788b}@page{size:${compact?"58mm auto":"A4"};margin:${compact?"3mm":"14mm"}}@media print{body{margin:0}}
-  </style></head><body><header><h1>CompraÊ</h1><p>COMPRAS & ENTREGAS</p></header><div class="meta">PEDIDO Nº ${pendingOrderNumber}<br>${new Date().toLocaleString("pt-BR")}</div><h2>DADOS DO CLIENTE</h2><div class="customer"><b>Nome:</b> ${escapePrintHtml(data.nome)}<br><b>WhatsApp:</b> ${escapePrintHtml(data.telefone)}<br><b>E-mail:</b> ${escapePrintHtml(data.email||"Não informado")}<br><b>Endereço:</b> ${escapePrintHtml(data.endereco)}, ${escapePrintHtml(data.numero)}<br><b>Bairro:</b> ${escapePrintHtml(data.bairro)}<br><b>Referência:</b> ${escapePrintHtml(data.referencia||"Não informada")}</div><h2>PRODUTOS</h2><table><thead><tr><th>Produto</th><th>Qtd.</th><th>Unit.</th><th>Total</th></tr></thead><tbody>${items}</tbody></table><div class="totals"><div><span>Produtos</span><b>${money(totals.subtotal)}</b></div><div><span>Comissão</span><b>${money(totals.commission)}</b></div><div><span>Entrega</span><b>${money(totals.delivery)}</b></div><div class="grand"><span>TOTAL</span><span>${money(totals.total)}</span></div></div><h2>PAGAMENTO</h2><div>${escapePrintHtml(data.pagamento)}</div><h2>OBSERVAÇÕES</h2><div class="notes">${escapePrintHtml(data.observacoes||"Nenhuma")}</div><div class="footer">CompraÊ — Você escolhe. Nós compramos. Você recebe!</div><script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`);
+  </style></head><body><header><h1>CompraÊ</h1><p>COMPRAS & ENTREGAS</p></header><div class="meta">PEDIDO Nº ${pendingOrderNumber}<br>${new Date().toLocaleString("pt-BR")}</div><h2>DADOS DO CLIENTE</h2><div class="customer"><b>Nome:</b> ${escapePrintHtml(data.nome)}<br><b>Telefone:</b> ${escapePrintHtml(data.telefone)}<br><b>Tem WhatsApp?:</b> ${escapePrintHtml(data.temWhatsapp||"Não informado")}<br><b>E-mail:</b> ${escapePrintHtml(data.email||"Não informado")}<br><b>Instagram:</b> ${escapePrintHtml(data.instagram||"Não informado")}<br><b>Endereço:</b> ${escapePrintHtml(data.endereco)}, ${escapePrintHtml(data.numero)}<br><b>Bairro:</b> ${escapePrintHtml(data.bairro)}<br><b>Referência:</b> ${escapePrintHtml(data.referencia||"Não informada")}</div><h2>PRODUTOS</h2><table><thead><tr><th>Produto</th><th>Qtd.</th><th>Unit.</th><th>Total</th></tr></thead><tbody>${items}</tbody></table><div class="totals"><div><span>Produtos</span><b>${money(totals.subtotal)}</b></div><div><span>Comissão</span><b>${money(totals.commission)}</b></div><div><span>Entrega</span><b>${money(totals.delivery)}</b></div><div class="grand"><span>TOTAL</span><span>${money(totals.total)}</span></div></div><h2>PAGAMENTO</h2><div>${escapePrintHtml(data.pagamento)}</div><h2>OBSERVAÇÕES</h2><div class="notes">${escapePrintHtml(data.observacoes||"Nenhuma")}</div><div class="footer">CompraÊ — Você escolhe. Nós compramos. Você recebe!</div><script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`);
   w.document.close();
 }
 
