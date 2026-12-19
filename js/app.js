@@ -168,6 +168,43 @@ function buildOrderMessage(data){
   ].join("\n");
 }
 
+function buildOrderEmailMessage(data){
+  const base = buildOrderMessage(data);
+  const totals = getOrderTotals();
+  const itemRows = cart.map(item => {
+    const p = products.find(product => Number(product.id) === Number(item.id));
+    if (!p) return "";
+    const price = getItemPrice(p,item), unit = getItemUnit(p,item), detail = getItemDescription(p,item);
+    const value = price == null ? "A confirmar" : money(price * item.qty);
+    return `${p.name} | ${detail} | Qtd.: ${item.qty} ${unit} | Unit.: ${price == null ? "A confirmar" : money(price)} | Total: ${value}`;
+  }).filter(Boolean);
+  const customer = [
+    `Cliente: ${data.nome}`, `WhatsApp: ${data.telefone}`, `E-mail: ${data.email || "Não informado"}`,
+    `Endereço: ${data.endereco}, ${data.numero} — ${data.bairro}`,
+    `Referência: ${data.referencia || "Não informada"}`
+  ].join("\n");
+  const totalsText = [
+    `Produtos: ${money(totals.subtotal)}`, `Comissão CompraÊ: ${money(totals.commission)}`,
+    `Entrega: ${money(totals.delivery)}`, `TOTAL: ${money(totals.total)}`,
+    `Pagamento: ${data.pagamento}`, `Observações: ${data.observacoes || "Nenhuma"}`
+  ].join("\n");
+  const a4 = [
+    "COMPRAÊ — PEDIDO / MODELO A4", `PEDIDO Nº ${pendingOrderNumber || "—"}`,
+    new Date().toLocaleString("pt-BR"), "", customer, "", "ITENS DO PEDIDO", ...itemRows, "", totalsText
+  ].join("\n");
+  const thermal = [
+    "COMPRAÊ", "COMPRAS & ENTREGAS", `PEDIDO Nº ${pendingOrderNumber || "—"}`,
+    "------------------------------", `CLIENTE: ${data.nome}`, `WHATSAPP: ${data.telefone}`,
+    `END.: ${data.endereco}, ${data.numero} - ${data.bairro}`,
+    "------------------------------", "ITENS", ...itemRows, "------------------------------",
+    `PRODUTOS: ${money(totals.subtotal)}`, `COMISSÃO: ${money(totals.commission)}`,
+    `ENTREGA: ${money(totals.delivery)}`, `TOTAL: ${money(totals.total)}`,
+    `PAGAMENTO: ${data.pagamento}`, `OBS.: ${data.observacoes || "Nenhuma"}`,
+    "------------------------------", "CompraÊ — Você escolhe. Nós compramos. Você recebe!"
+  ].join("\n");
+  return `${base}\n\n========================================\nVERSÃO PARA IMPRESSÃO A4\n========================================\n${a4}\n\n========================================\nVERSÃO PARA IMPRESSÃO TÉRMICA 58 mm\n========================================\n${thermal}`;
+}
+
 function buildApiOrder(data) {
   const items = cart.map(item => {
     const product = products.find(p => Number(p.id) === Number(item.id));
@@ -216,7 +253,7 @@ const sendChoiceModal = document.getElementById("sendChoiceModal");
 async function sendPendingOrder(channel) {
   if (!pendingOrderData) return;
   const data = pendingOrderData;
-  const body = buildOrderMessage(data);
+  const body = channel === "email" ? buildOrderEmailMessage(data) : buildOrderMessage(data);
 
   if (channel === "email") {
     const button = document.getElementById("sendByEmail");
@@ -236,7 +273,7 @@ async function sendPendingOrder(channel) {
   if (channel === "instagram") {
     try {
       await copyOrderMessage(body);
-      document.getElementById("copyOrderFeedback").textContent = "Pedido copiado! Cole na conversa do Instagram e envie. Depois, clique em Guardar carrinho e voltar ao site.";
+      document.getElementById("copyOrderFeedback").textContent = "Pedido organizado e copiado! Cole na conversa do Instagram e envie. Depois, clique em Guardar carrinho e voltar ao site.";
       document.getElementById("saveCartReturn").hidden = false;
       window.open("https://www.instagram.com/comprae.arcoverde/?hl=pt-br", "_blank", "noopener,noreferrer");
     } catch (error) {
@@ -258,17 +295,6 @@ document.getElementById("checkoutForm").addEventListener("submit", e => {
   sendChoiceModal.classList.add("show");
 });
 
-document.getElementById("copyOrderButton").addEventListener("click", async () => {
-  if (!pendingOrderData) return;
-  try {
-    await copyOrderMessage(buildOrderMessage(pendingOrderData));
-    document.getElementById("copyOrderFeedback").textContent = "Pedido copiado com sucesso!";
-  } catch (error) {
-    document.getElementById("copyOrderFeedback").textContent = "Não foi possível copiar. Tente novamente.";
-  }
-});
-document.getElementById("printOrderA4")?.addEventListener("click", () => printCustomerOrder("a4"));
-document.getElementById("printOrder58")?.addEventListener("click", () => printCustomerOrder("58mm"));
 document.getElementById("sendByEmail").addEventListener("click", () => sendPendingOrder("email"));
 document.getElementById("sendByInstagram").addEventListener("click", () => sendPendingOrder("instagram"));
 document.getElementById("saveCartReturn").addEventListener("click", clearCartAfterOrder);
