@@ -23,6 +23,7 @@
       <a href="#inicio">Categorias</a>
       <a href="#como-funciona">Como funciona</a>
       <a href="#produtos">Produtos</a>
+      <a href="#encomendas" class="nav-droppromo"><span class="drop-promo-dot">✦</span> DropAtacado <span class="drop-promo-tag">ATACADO</span></a>
       <a href="#seja-parceiro">Seja parceiro</a>
     </nav>
     <button class="cart-button" id="openCart" aria-label="Abrir carrinho">
@@ -38,7 +39,7 @@
       </div>
       <div class="category-grid">
         <button class="category-bubble market" data-category="Mercado"><span class="bubble-icon">🛒</span><strong>Mercado</strong><small>Itens para o dia a dia</small></button>
-        <button class="category-bubble pharmacy is-coming-soon" type="button" aria-disabled="true"><span class="bubble-icon">✚</span><strong>Farmácia</strong><small>Em breve</small><span class="coming-soon-tag">EM BREVE</span></button>
+        <button class="category-bubble stores is-coming-soon" type="button" aria-disabled="true"><span class="bubble-icon">🏬</span><strong>Lojas em breve</strong><small>Novas lojas chegando</small><span class="coming-soon-tag">EM BREVE</span></button>
         <button class="category-bubble pet" data-category="Pet Shop"><span class="bubble-icon">🐾</span><strong>Pet Shop</strong><small>Carinho para seu pet</small></button>
         <button class="category-bubble produce" data-category="Frutas e Hortifruti"><span class="bubble-icon">🍎</span><strong>Frutas e Hortifruti</strong><small>Fresquinho para você</small></button>
       </div>
@@ -53,7 +54,7 @@
         <div class="filter-row" id="filterRow">
           <button class="filter-chip active" data-filter="Todos">Todos</button>
           <button class="filter-chip" data-filter="Mercado">Mercado</button>
-          <button class="filter-chip is-coming-soon-chip" type="button" disabled>Farmácia · Em breve</button>
+          <button class="filter-chip is-coming-soon-chip" type="button" disabled>Lojas em breve</button>
           <button class="filter-chip" data-filter="Pet Shop">Pet Shop</button>
           <button class="filter-chip" data-filter="Frutas e Hortifruti">Frutas e Hortifruti</button>
         </div>
@@ -61,6 +62,44 @@
         <p class="catalog-note">* Produtos e preços ilustrativos para demonstração. Consulte disponibilidade e valores no atendimento.</p>
       </div>
     </section>
+
+    <section class="encomendas-section section-wrap" id="encomendas">
+      <div class="encomendas-intro">
+        <div>
+          <span class="eyebrow droppromo-eyebrow">COMPRAÊ DROPATACADO</span>
+          <h2>DropAtacado: compre em quantidade com condições sob consulta!</h2>
+          <p>Produtos selecionados pela equipe CompraÊ para compras em quantidade. Escolha os itens, informe a quantidade desejada e solicite uma cotação de atacado.</p>
+        </div>
+        <div class="encomendas-stamp"><span>📦</span><strong>Atacado<br>sob consulta</strong></div>
+      </div>
+      <div class="encomendas-benefits">
+        <span>🔎 Produtos selecionados</span><span>📋 Preços de atacado sob consulta</span><span>🚚 Entrega a combinar</span>
+      </div>
+      <div class="encomendas-heading"><div><h3>Vitrine DropAtacado</h3><p>Consulte valores, quantidade mínima e condições de entrega para seu pedido no atacado.</p></div><span class="droppromo-highlight">✦ COMPRA EM ATACADO</span></div>
+      <div class="encomenda-grid" id="encomendaGrid"></div>
+      <div class="encomendas-empty" id="encomendasEmpty"><span>🛍️</span><strong>Novas encomendas em breve!</strong><p>Estamos preparando uma seleção especial de produtos para você encomendar.</p></div>
+      <p class="encomendas-disclaimer">A solicitação não confirma a compra. A equipe CompraÊ verificará a disponibilidade do produto e as condições de envio. A encomenda será realizada após a confirmação do pedido e do pagamento.</p>
+    </section>
+
+    <div class="modal-backdrop" id="encomendaModal">
+      <section class="checkout-modal encomenda-modal" role="dialog" aria-modal="true" aria-labelledby="encomendaModalTitle">
+        <button class="close-button modal-close" id="closeEncomenda" aria-label="Fechar">×</button>
+        <span class="eyebrow">Solicitação de Pedido</span><h2 id="encomendaModalTitle">Solicitar pedido no atacado</h2>
+        <div class="encomenda-selected" id="encomendaSelected"></div>
+        <form id="encomendaForm">
+          <div class="form-grid">
+            <label>Nome completo<input name="nome" required placeholder="Seu nome"></label>
+            <label>WhatsApp<input name="telefone" type="tel" required placeholder="(87) 99999-9999"></label>
+            <label>Quantidade<input name="quantidade" type="number" min="1" max="20" value="1" required></label>
+            <label>CEP<input name="cep" inputmode="numeric" required placeholder="00000-000"></label>
+            <label class="span-two">Endereço de entrega<input name="endereco" required placeholder="Rua, número, bairro e cidade"></label>
+            <label class="span-two">Observações (opcional)<textarea name="observacoes" rows="2" placeholder="Cor, tamanho, modelo ou detalhes desejados"></textarea></label>
+          </div>
+          <p class="form-disclaimer">Ao enviar, você solicitará uma cotação para compra no atacado. A equipe CompraÊ confirmará preços, disponibilidade, quantidade mínima e entrega. Não haverá cobrança nem compra automática neste momento.</p>
+          <button class="button button-primary full-button" type="submit">Enviar solicitação por e-mail <span>↗</span></button>
+        </form>
+      </section>
+    </div>
 
     <section class="how-section section-wrap" id="como-funciona">
       <div class="section-heading centered"><span class="eyebrow">É SIMPLES ASSIM</span><h2>Como funciona?</h2><p>Do seu pedido até a sua porta, sem complicação.</p></div>
@@ -251,6 +290,37 @@
   </div>
 
   <a class="whatsapp-float" id="whatsappHelp" href="#" target="_blank" rel="noopener" aria-label="Atendimento pelo WhatsApp">◔</a>
+  <!-- ============================================================
+       CADASTRO DE PRODUTOS — COMPRAÊ DROPATACADO
+       Para publicar produtos na vitrine DropPromo, cadastre-os neste bloco.
+       Mantenha os colchetes [ ] e coloque cada produto como um objeto JSON.
+
+       MODELO PARA COPIAR (remova este comentário ao cadastrar):
+       {
+         "id": 1,
+         "name": "Nome do produto",
+         "description": "Descrição, modelo, cor ou especificação",
+         "price": 99.90,
+         "store": "Loja de origem (uso interno)",
+         "sourceUrl": "https://link-original-do-produto",
+         "image": "assets/products/encomendas/nome-do-produto.webp",
+         "deliveryEstimate": "12 a 20 dias úteis"
+       }
+
+       CAMPOS:
+       id = identificador único; name = nome público; description = descrição;
+       price = preço anunciado no CompraÊ (somente número);
+       store = fornecedor (uso interno, não aparece ao cliente);
+       sourceUrl = link original (uso interno, não aparece ao cliente);
+       image = caminho da foto ou URL https://;
+       deliveryEstimate = prazo estimado mostrado na vitrine.
+
+       Exemplo com DOIS produtos: [ { objeto 1 }, { objeto 2 } ].
+       Confira preço, disponibilidade, imagem e prazo antes de publicar.
+       Não cadastre produtos fictícios. Use [] quando a vitrine estiver vazia.
+       ============================================================ -->
+  <script type="application/json" id="encomenda-products">[]</script>
+
   <!-- ============================================================
        CATÁLOGO DE PRODUTOS — EDITE AQUI!
        Para alterar um produto, modifique os campos abaixo:
@@ -666,5 +736,6 @@
 
 
   <script src="js/app.js"></script>
+  <script src="js/encomendas.js"></script>
 </body>
 </html>

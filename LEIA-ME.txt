@@ -1,65 +1,76 @@
-COMPRAÊ — VERSÃO CORRIGIDA
+COMPRAÊ v1.0.9 — DROPPROMO
 
-COMO PUBLICAR NO GITHUB PAGES
-1. Extraia este ZIP.
-2. Envie o conteúdo da pasta CompraE_Corrigido para a raiz do repositório GitHub.
-3. Confirme que index.html fica na raiz e que as pastas css, js e assets também ficam na raiz.
-4. Aguarde o GitHub Pages atualizar e recarregue o site com Ctrl+F5.
+NOVA FUNCIONALIDADE
+A seção de encomendas foi renomeada para CompraÊ DropPromo, com destaque especial no menu e na vitrine., separada do carrinho de Mercado, Pet Shop e Frutas/Hortifruti.
 
-CORREÇÕES REALIZADAS
-- Corrigidos os erros de sintaxe no catálogo Frutas e Hortifruti que impediam o carregamento dos produtos.
-- Restauradas as cinco imagens: banana, maçã, tomate, coentro e laranja.
-- Corrigido o caminho da logo para o arquivo WEBP existente.
-- Banana: Kg, unidade e dúzia.
-- Maçã: Kg e unidade.
-- Tomate: Kg e unidade.
-- Laranja: Kg, unidade e dúzia.
-- Coentro: venda por maço.
-- Preços permanecem como “Consulte” (null), sem inventar valores.
-- A Farmácia continua marcada como EM BREVE e seus produtos não aparecem no catálogo público.
-- O carregamento do catálogo agora informa no console qual bloco contém JSON inválido, sem interromper as outras categorias.
+COMO FUNCIONA PARA O CLIENTE
+1. O cliente visualiza os produtos selecionados na vitrine DropPromo.
+2. Clica em “Solicitar encomenda” e informa nome, WhatsApp, quantidade, CEP e endereço.
+3. O site abre o aplicativo de e-mail com a solicitação preenchida para comprae.shopper@gmail.com.
+4. A equipe CompraÊ confirma a disponibilidade e as condições de envio do produto anunciado.
+5. A compra só deve ser realizada depois da aprovação das condições e confirmação do pagamento.
 
-EDITAR PRODUTOS
-O catálogo está no index.html, nos blocos JSON com IDs products-mercado, products-farmacia, products-pet-shop e products-frutas-hortifruti.
-As imagens dos hortifrútis estão em assets/products/.
-A logo está em assets/logo/.
+COMO CADASTRAR PRODUTOS NA VITRINE DROPPROMO
+1. Abra o arquivo index.html.
+2. Procure o comentário “CADASTRO DE PRODUTOS — COMPRAÊ DROPPROMO”.
+3. Logo abaixo, localize:
+   <script type="application/json" id="encomenda-products">[]</script>
+4. Substitua [] por uma lista JSON com os produtos. Exemplo:
+[
+  {
+    "id": 1,
+    "name": "Fone Bluetooth",
+    "description": "Fone sem fio, cor preta",
+    "price": 89.90,
+    "store": "Shopee",
+    "sourceUrl": "https://site-do-fornecedor.example/produto",
+    "image": "assets/products/encomendas/fone-bluetooth.webp",
+    "deliveryEstimate": "12 a 20 dias úteis"
+  },
+  {
+    "id": 2,
+    "name": "Smartwatch",
+    "description": "Relógio inteligente, tela colorida",
+    "price": 129.90,
+    "store": "Amazon",
+    "sourceUrl": "https://site-do-fornecedor.example/smartwatch",
+    "image": "assets/products/encomendas/smartwatch.webp",
+    "deliveryEstimate": "10 a 18 dias úteis"
+  }
+]
 
-EMAIL
-O checkout continua abrindo o aplicativo de e-mail padrão com a mensagem preenchida. O cliente ainda precisa tocar em Enviar. Consulte docs/CONFIGURAR-EMAIL.md.
+CAMPOS
+- id: identificador único de cada produto.
+- name: nome exibido ao cliente.
+- description: descrição curta exibida ao cliente.
+- price: preço anunciado no CompraÊ (número, sem R$).
+- store: fornecedor/loja de origem (uso interno; não aparece ao cliente).
+- sourceUrl: link original do produto (uso interno; não aparece ao cliente).
+- image: caminho da foto ou URL HTTPS.
+- deliveryEstimate: prazo estimado exibido ao cliente.
+
+IMPORTANTE: os dois produtos acima são apenas exemplos de preenchimento; substitua por produtos reais e preços conferidos antes de publicar. Para manter a vitrine vazia, deixe [] no bloco JSON.
+IMPORTANTE
+- A vitrine inicia vazia para não publicar produtos fictícios ou preços inventados.
+- Atualize preço, estoque e prazo antes de publicar cada item.
+- A solicitação via e-mail não é compra confirmada nem cobrança automática.
+- O prazo exibido deve ser uma estimativa realista e confirmado no orçamento, incluindo recebimento pelo CompraÊ, conferência e envio final.
+- Para que o e-mail abra, o dispositivo do cliente precisa ter um aplicativo/serviço de e-mail configurado.
+- O site estático não consulta Shopee/Amazon/AliExpress automaticamente, não compra produtos automaticamente e não gera rastreamento por integração. O acompanhamento é feito pela equipe após a aquisição e postagem.
+- Não publique imagens ou marcas sem observar as regras de uso das plataformas e dos vendedores.
+
+ARQUIVOS PRINCIPAIS
+- index.html
+- css/style.css
+- js/app.js
+- js/encomendas.js
+- functions/api/order-email.js (mantido da versão anterior)
+- assets/ (mantidos da versão anterior)
+
+Atualização: v1.0.9 baseada na v1.0.8. O bloco de cadastro DropPromo no index.html foi destacado e documentado para facilitar a inclusão de produtos. Os recursos anteriores foram preservados.
 
 
-ATUALIZAÇÃO DE PRODUTOS (14/12/2026)
-- Pet Shop: Champ Filhotes 900 g; Friskies Filhotes 850 g; Friskies Adultos 850 g.
-- Mercado: arroz Cacarola parboilizado 1 kg; feijão carioca Kicaldo 1 kg; leite Betânia integral 1 L com imagem.
-- Os preços dos novos produtos estão como Consulte, pois não foram informados.
-- Imagens dos produtos em assets/products/.
-
-
-ORGANIZAÇÃO DAS FOTOS (14/12/2026)
-- assets/products/mercado/: arroz, feijão, leite e cafés.
-- assets/products/pet-shop/: rações para cães e gatos.
-- assets/products/frutas-hortifruti/: frutas, verduras e hortaliças.
-- assets/logo/: identidade visual oficial da CompraÊ.
-
-Ao adicionar uma foto, salve-a na pasta da categoria correspondente e informe no campo image do produto o caminho completo, por exemplo: assets/products/mercado/arroz-cacarola-parboilizado-1kg.webp.
-
-
-ATUALIZAÇÃO DE CAFÉS E LIMPEZA DO CATÁLOGO (14/12/2026)
-- Adicionados Café Ouro Verde 250 g, Café solúvel Nordestino 40 g e Café solúvel Pretinho 40 g, todos com suas fotos.
-- Removidos produtos demonstrativos sem foto, sem deixar cards com imagens ausentes.
-- Farmácia permanece EM BREVE e sem produtos exibidos.
-- Catálogo público contém somente produtos com imagem cadastrada e arquivo presente em assets/products/.
-
-
-ATUALIZAÇÃO: foram adicionadas duas opções de envio (e-mail e Instagram Direct) preservando o CSS original da vitrine, o enquadramento completo das fotos e a visualização ampliada ao clicar nas imagens.
-
-ATUALIZAÇÃO DO CHECKOUT E IMPRESSÃO TÉRMICA
-- Incluído cartão de instruções antes das opções de envio, com botão Copiar pedido.
-- Opção renomeada para Instagram (sem a palavra Direct).
-- Após escolher um canal, o site não apaga o carrinho nem retorna ao início; a tela de confirmação permanece disponível.
-- O envio por e-mail usa a função /api/order-email e anexa PDF A4 e PDF em largura 58 mm.
-- O cupom térmico inclui dados do cliente, endereço, produtos, modalidade/unidade, quantidades, preços ou indicação de preço a confirmar, subtotal, pagamento e observações.
-- Para receber e-mails com PDFs, publique no Cloudflare Pages e configure RESEND_API_KEY e EMAIL_FROM conforme docs/CONFIGURAR-EMAIL.md. GitHub Pages não executa a função de servidor.
-
-
-VERSÃO 1.0.4 — Área de parceiros atualizada com descrições completas dos planos Vitrine, Destaque e Parceiro+, além de tabela comparativa responsiva.
+IDENTIDADE DROPPROMO
+- O menu público exibe “DropPromo” com destaque especial.
+- O cliente não vê o nome da loja ou fornecedor de origem.
+- A informação de fornecedor e link de origem permanece apenas no e-mail interno enviado à equipe CompraÊ.
