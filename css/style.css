@@ -865,3 +865,13 @@ input,select,textarea{max-width:100%;min-width:0}
   .partner-plans { row-gap: 18px; }
   .aprovou-grid, .geek-product-grid, .encomenda-grid, .product-grid, .category-grid { row-gap: 14px; }
 }
+
+
+/* Busca individual em cada vitrine com produtos */
+.catalog-heading-tools{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;min-width:0}
+.catalog-search{display:flex;align-items:center;gap:8px;min-width:220px;max-width:100%;padding:10px 13px;border:1px solid #d5e3ef;border-radius:999px;background:#fff;color:#42617d;box-shadow:0 3px 12px #123b6508}
+.catalog-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#173b5b;font:inherit;font-size:12px}
+.catalog-search:focus-within{border-color:#1686c7;box-shadow:0 0 0 3px #1686c71c}
+.encomendas-heading-actions .catalog-search{margin-right:auto}
+.geek-catalog-heading .catalog-search{flex:0 1 290px}
+@media(max-width:760px){.catalog-heading-tools{width:100%;justify-content:flex-start;margin-top:12px}.catalog-heading-tools .catalog-search{width:100%}.encomendas-heading-actions .catalog-search{width:100%;margin:0}.geek-catalog-heading .catalog-search{width:100%;flex:1 1 100%}}

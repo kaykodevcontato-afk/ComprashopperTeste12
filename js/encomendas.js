@@ -10,6 +10,9 @@
   const cartList = document.getElementById('quoteCartList');
   const countNode = document.getElementById('quoteCartCount');
   const openCartButton = document.getElementById('openQuoteCart');
+  const searchInput = document.getElementById('encomendaSearch');
+  let searchTerm = '';
+  const matches = item => !searchTerm || [item.name, item.description, item.store, item.category].some(value => String(value || '').toLocaleLowerCase('pt-BR').includes(searchTerm));
   if (!catalogNode || !grid || !empty || !modal || !form || !cartList) return;
 
   let items = [];
@@ -28,8 +31,10 @@
   function persist() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(quoteCart)); } catch (_) {} }
   function updateCount() { countNode.textContent = String(quoteCart.reduce((sum, row) => sum + Number(row.quantity || 0), 0)); }
   function render() {
-    empty.hidden = items.length > 0;
-    grid.innerHTML = items.map((item, index) => {
+    const visibleItems = items.map((item, index) => ({item, index})).filter(({item}) => matches(item));
+    empty.hidden = items.length > 0 && visibleItems.length > 0;
+    if (items.length && !visibleItems.length) { empty.hidden = false; empty.innerHTML = '<span>🔎</span><strong>Nenhum produto encontrado.</strong><p>Tente outro nome ou termo de busca.</p>'; }
+    grid.innerHTML = visibleItems.map(({item, index}) => {
       const image = item.image ? `<img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}" loading="lazy">` : '<span aria-hidden="true">📦</span>';
       return `<article class="encomenda-card"><div class="encomenda-card-image">${image}</div><div class="encomenda-card-body">
         <span class="encomenda-drop-tag">DROPATACADO</span><h4>${escapeHTML(item.name)}</h4>
@@ -84,6 +89,7 @@
     quoteCart = quoteCart.filter(row => String(row.id) !== String(button.dataset.removeQuote));
     persist(); renderCart(); updateCount();
   });
+  searchInput?.addEventListener('input', () => { searchTerm = searchInput.value.trim().toLocaleLowerCase('pt-BR'); render(); });
   openCartButton?.addEventListener('click', openCart);
   document.getElementById('closeEncomenda').addEventListener('click', closeCart);
   modal.addEventListener('click', event => { if (event.target === modal) closeCart(); });

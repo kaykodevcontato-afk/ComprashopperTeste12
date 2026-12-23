@@ -426,6 +426,9 @@ function printFullCatalog(){
   try { products = JSON.parse(source.textContent || '[]'); } catch (error) { console.error('Confira o JSON CompraÊ GEEK.', error); }
   if (!Array.isArray(products)) products = [];
   let active = 'Todas';
+  let searchTerm = '';
+  const searchInput = document.getElementById('geekSearch');
+  searchInput?.addEventListener('input', () => { searchTerm = searchInput.value.trim().toLocaleLowerCase('pt-BR'); renderProducts(); });
   function render(){
     filters.innerHTML = `<button type="button" class="geek-filter is-active" data-filter="Todas">✨ Todas</button>` + categories.map(c => `<button type="button" class="geek-filter" data-filter="${c.id}">${c.icon} ${c.name}</button>`).join('');
     filters.querySelectorAll('button').forEach(button => {
@@ -436,8 +439,13 @@ function printFullCatalog(){
   }
   function renderProducts(){
     filters.querySelectorAll('button').forEach(button => button.classList.toggle('is-active', button.dataset.filter === active));
-    const visible = products.filter(p => active === 'Todas' || p.categoryId === active || categories.find(c => c.name === p.category)?.id === active);
+    const visible = products.filter(p => {
+      const categoryMatch = active === 'Todas' || p.categoryId === active || categories.find(c => c.name === p.category)?.id === active;
+      const textMatch = !searchTerm || [p.name, p.description, p.category, p.brand].some(value => String(value || '').toLocaleLowerCase('pt-BR').includes(searchTerm));
+      return categoryMatch && textMatch;
+    });
     empty.hidden = visible.length > 0;
+    if (!visible.length) { empty.querySelector('strong').textContent = searchTerm ? 'Nenhum produto encontrado.' : 'Nenhum produto nesta categoria.'; empty.querySelector('p').textContent = searchTerm ? 'Tente outro nome ou termo de busca.' : 'Novidades em breve.'; }
     grid.innerHTML = visible.map(p => {
       const cat = categories.find(c => c.id === p.categoryId || c.name === p.category) || {};
       const image = typeof p.image === 'string' && p.image.trim() ? `<img src="${safe(p.image)}" alt="${safe(p.name)}" loading="lazy">` : `<span aria-hidden="true">${safe(p.icon || cat.icon || '💻')}</span>`;
@@ -466,9 +474,14 @@ function printFullCatalog(){
   let products = [];
   try { products = JSON.parse(source.textContent || '[]'); } catch (error) { console.error('Confira o JSON CompraÊ Achou!.', error); }
   if (!Array.isArray(products) || products.length === 0) { empty.hidden = false; return; }
-  empty.hidden = true;
   const safeText = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  grid.innerHTML = products.map(product => {
+  const searchInput = document.getElementById('aprovouSearch');
+  let searchTerm = '';
+  function renderProducts(){
+  const visible = products.filter(product => !searchTerm || [product.name, product.description, product.recommendation].some(value => String(value || '').toLocaleLowerCase('pt-BR').includes(searchTerm)));
+  empty.hidden = visible.length > 0;
+  if (!visible.length) { empty.querySelector('strong').textContent = searchTerm ? 'Nenhum produto encontrado.' : 'Estamos garimpando bons achadinhos!'; empty.querySelector('p').textContent = 'Tente outro nome ou termo de busca.'; }
+  grid.innerHTML = visible.map(product => {
     const image = safeText(product.image || '');
     const name = safeText(product.name || 'Achadinho CompraÊ');
     const description = safeText(product.description || 'Produto selecionado pela CompraÊ.');
@@ -490,6 +503,9 @@ function printFullCatalog(){
     const recommendationHtml = recommendation ? `<p><strong>${recommendation}</strong></p>` : '';
     return `<article class="aprovou-card"><div class="aprovou-card-image">${image ? `<img src="${image}" alt="${name}" loading="lazy">` : '<span aria-hidden="true">🛍️</span>'}</div>${videoHtml}<div class="aprovou-card-body">${testedBadge}<h4>${name}</h4><p>${description}</p>${priceHtml}${recommendationHtml}${addButton}${action}</div></article>`;
   }).join('');
+  }
+  searchInput?.addEventListener('input', () => { searchTerm = searchInput.value.trim().toLocaleLowerCase('pt-BR'); renderProducts(); });
+  renderProducts();
 })();
 
 const menuToggle=document.getElementById("menuToggle");
