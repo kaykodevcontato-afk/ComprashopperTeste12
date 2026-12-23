@@ -79,3 +79,70 @@ PAGAMENTO PIX
 - O checkout exibe o QR Code Pix e o código copia e cola quando o cliente seleciona Pix.
 - O código Pix informado pela equipe CompraÊ é incluído na mensagem do pedido por e-mail/Instagram quando Pix é a forma escolhida.
 - O QR Code está em assets/payment/comprae-pix-qr.webp.
+
+
+COMPRAÊ v1.0.25 — VÍDEO OPCIONAL EM COMPRAÊ ACHOU!
+
+COMO CADASTRAR ACHADINHOS DA INTERNET
+1. Abra index.html e procure “CATÁLOGO COMPRAÊ ACHOU! — EDITE AQUI!”.
+2. No bloco com id="comprae-aprovou-products", substitua [] por uma lista JSON.
+3. Cada produto pode ter: id, name, description, price, image, tested, recommendation, productUrl e video.
+4. O campo price é opcional; informe somente número, por exemplo 49.90.
+5. O campo video é opcional: use um link direto terminado em .mp4 ou .webm, ou um link de vídeo do YouTube. Se não houver vídeo, omita o campo ou deixe "video": "".
+6. O campo image é a foto principal. O vídeo aparece abaixo da foto quando houver um link válido.
+7. tested deve ser true somente se a CompraÊ realmente testou o produto; caso contrário use false.
+
+EXEMPLO (SUBSTITUA PELOS DADOS REAIS):
+[
+  {
+    "id": 1,
+    "name": "Nome do produto",
+    "description": "Descrição curta do achadinho",
+    "price": 49.90,
+    "image": "assets/products/achou/produto.webp",
+    "tested": false,
+    "recommendation": "Selecionado pela CompraÊ",
+    "productUrl": "https://loja.example/produto",
+    "video": "https://www.youtube.com/watch?v=XXXXXXXXXXX"
+  }
+]
+
+A vitrine exibe foto, nome, descrição, preço quando informado e vídeo quando cadastrado. O link do produto aparece como botão “Ver produto”. Não publique preço ou afirmação de teste sem confirmação.
+
+Atualização: v1.0.25, baseada na v1.0.24.
+
+
+Quando ativado, o tema correspondente à época do ano é aplicado automaticamente.
+Quando desativado, o site mantém o visual padrão. A preferência fica salva no navegador
+utilizado (localStorage), portanto cada navegador/dispositivo controla sua própria opção.
+
+
+Cada tema possui decoração visual própria: cores, faixas decorativas, símbolos e detalhes no banner e nas seções. Configure tema e período no próprio index.html.
+
+
+
+
+VERSÃO 1.0.31 — CAMPANHAS VISUAIS
+
+
+VERSÃO 1.0.39 — MENU E RODAPÉ
+- Navegação principal reunida em menu hambúrguer em computador, tablet e celular.
+- Menu fecha ao selecionar um link, clicar fora ou pressionar Esc.
+- Rodapé contém links para todas as seções de navegação, incluindo DropAtacado, CompraÊ Achou!, CompraÊ GEEK e Contato.
+- Âncoras Categorias e Contato adicionadas.
+
+ATUALIZAÇÃO v1.0.45 — ORGANIZAÇÃO DOS CARRINHOS
+- Produtos (Mercado, Pet Shop e Frutas/Hortifruti): usa o carrinho principal CompraÊ.
+- DropAtacado: mantém carrinho/lista de orçamento independente.
+- CompraÊ Achou! e CompraÊ GEEK: compartilham um terceiro carrinho exclusivo entre essas duas sessões.
+- Os pedidos Achou! + GEEK incluem produtos, sessão, quantidade, preços, subtotal, comissão, entrega, total e dados de contato/entrega do cliente.
+- O formulário DropAtacado inclui nome, telefone, WhatsApp, e-mail, Instagram opcional, CEP, endereço, número, bairro, referência e observações. A mensagem enviada à equipe inclui também preços de referência e links de fornecedor cadastrados.
+- Os três fluxos permanecem separados; esvaziar um carrinho não altera os outros.
+
+
+ATUALIZAÇÃO v1.0.50 — ORGANIZAÇÃO VERTICAL DAS SEÇÕES
+- Isolamento das seções principais para impedir que caixas e blocos invadam a área de outras seções.
+- Removidos deslocamentos verticais que faziam cartões subirem sobre outros elementos.
+- Removida margem negativa do texto de unidade dos produtos.
+- Grades configuradas para manter os cartões alinhados e com altura própria.
+- Mantidas as funcionalidades e a identidade visual existentes.

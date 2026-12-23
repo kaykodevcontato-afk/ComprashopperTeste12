@@ -101,11 +101,14 @@
       const item = items.find(product => String(product.id) === String(row.id));
       return `${item.name} | Quantidade: ${row.quantity} | Origem: ${item.store || 'Não informada'} | Preço de referência: ${money(item.price)} | Link: ${item.sourceUrl || 'Não informado'}`;
     });
-    const subject = `Solicitação de orçamento CompraÊ DropAtacado - ${quoteCart.length} produto(s)`;
+    const subject = `Solicitação de orçamento CompraÊ DropAtacado - ${data.get('nome')} - ${quoteCart.length} produto(s)`;
     const body = [
       'SOLICITAÇÃO DE ORÇAMENTO — COMPRAÊ DROPATACADO', '', 'PRODUTOS SOLICITADOS', ...productLines, '',
-      'DADOS DO CLIENTE', `Nome: ${data.get('nome')}`, `WhatsApp: ${data.get('telefone')}`, `CEP: ${data.get('cep')}`,
-      `Endereço de entrega: ${data.get('endereco')}`, `Observações: ${data.get('observacoes') || 'Nenhuma'}`,
+      'DADOS DO CLIENTE', `Nome: ${data.get('nome')}`, `Telefone: ${data.get('telefone')}`,
+      `WhatsApp: ${data.get('temWhatsapp')}`, `E-mail: ${data.get('email')}`, `Instagram: ${data.get('instagram') || 'Não informado'}`,
+      `CEP: ${data.get('cep')}`, `Endereço: ${data.get('endereco')}, Nº ${data.get('numero')}`,
+      `Bairro: ${data.get('bairro')}`, `Ponto de referência: ${data.get('referencia') || 'Não informado'}`,
+      `Observações: ${data.get('observacoes') || 'Nenhuma'}`,
       '', 'INFORMAÇÕES INTERNAS PARA A EQUIPE COMPRAÊ', ...internalLines, '',
       'Solicito orçamento dos produtos e quantidades acima, incluindo preço, disponibilidade, quantidade mínima e condições de entrega.',
       'Esta mensagem é apenas uma solicitação de orçamento. Não confirma compra nem gera cobrança.'

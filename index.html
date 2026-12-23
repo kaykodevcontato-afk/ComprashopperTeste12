@@ -12,24 +12,34 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="top-strip">Compras práticas, sem sair de casa <span>•</span> Arcoverde - PE</div>
+  <div class="top-strip"><span class="top-strip-message">Compras práticas, sem sair de casa <span>•</span> Arcoverde - PE</span></div>
 
   <header class="site-header">
     <a class="brand" href="#inicio" aria-label="CompraÊ início"><img class="brand-logo" src="assets/logo/logo-comprae-transparente.webp" alt="CompraÊ — Compras &amp; Entregas"></a>
 
-    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
-    <nav class="main-nav" id="mainNav">
+    <nav class="quick-nav" aria-label="Acesso rápido aos catálogos">
+      <a class="quick-products" href="#produtos">Produtos</a>
+      <a class="quick-drop" href="#encomendas">✦ DropAtacado <span>ATACADO</span></a>
+      <a class="quick-achou" href="#comprae-aprovou">✓ CompraÊ Achou!</a>
+      <a class="quick-geek" href="#comprae-geek">✦ CompraÊ GEEK</a>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-controls="mainNav" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="mainNav" aria-label="Navegação principal">
       <a href="#inicio">Início</a>
-      <a href="#inicio">Categorias</a>
+      <a href="#categorias">Categorias</a>
       <a href="#como-funciona">Como funciona</a>
-      <a href="#produtos">Produtos</a>
+      <a href="#produtos" class="nav-products-highlight">Produtos</a>
       <a href="#encomendas" class="nav-droppromo"><span class="drop-promo-dot">✦</span> DropAtacado <span class="drop-promo-tag">ATACADO</span></a>
+      <a href="#comprae-aprovou" class="nav-aprovou">✓ CompraÊ Achou!</a>
+      <a href="#comprae-geek" class="nav-geek">✦ CompraÊ GEEK</a>
       <a href="#seja-parceiro">Seja parceiro</a>
+      <a href="#contato">Contato</a>
     </nav>
     <button class="cart-button" id="openCart" aria-label="Abrir carrinho">
       <span class="cart-icon">🛒</span> Carrinho <b id="cartCount">0</b>
     </button>
   </header>
+
 
   <main>
     <section class="category-section section-wrap" id="inicio">
@@ -37,7 +47,7 @@
         <div><span class="eyebrow">ESCOLHA POR CATEGORIA</span><h2>O que você está procurando?</h2></div>
         <p>Encontre tudo com praticidade.</p>
       </div>
-      <div class="category-grid">
+      <div class="category-grid" id="categorias">
         <button class="category-bubble market" data-category="Mercado"><span class="bubble-icon">🛒</span><strong>Mercado</strong><small>Itens para o dia a dia</small></button>
         <button class="category-bubble stores is-coming-soon" type="button" aria-disabled="true"><span class="bubble-icon">🏬</span><strong>Lojas em breve</strong><small>Novas lojas chegando</small><span class="coming-soon-tag">EM BREVE</span></button>
         <button class="category-bubble pet" data-category="Pet Shop"><span class="bubble-icon">🐾</span><strong>Pet Shop</strong><small>Carinho para seu pet</small></button>
@@ -48,9 +58,13 @@
     <section class="products-section" id="produtos">
       <div class="section-wrap">
         <div class="section-heading products-heading">
-          <div><span class="eyebrow">VITRINE COMPRAÊ</span><h2>Produtos em destaque</h2><p class="muted">Uma seleção para começar suas compras.</p></div>
-          <label class="search-box"><span>⌕</span><input id="productSearch" type="search" placeholder="Buscar produto..." aria-label="Buscar produto"></label>
+          <div><h2>Todos os produtos</h2><p class="muted">Confira os produtos disponíveis no CompraÊ e escolha o que deseja comprar.</p></div>
+          <div class="products-heading-actions">
+            <label class="search-box" id="productSearchBox"><span>⌕</span><input id="productSearch" type="search" placeholder="Buscar produto..." aria-label="Buscar produto"></label>
+            <button class="button button-secondary" id="toggleProducts" type="button" aria-expanded="true" aria-controls="productCatalogContent">Ocultar produtos</button>
+          </div>
         </div>
+        <div id="productCatalogContent">
         <div class="filter-row" id="filterRow">
           <button class="filter-chip active" data-filter="Todos">Todos</button>
           <button class="filter-chip" data-filter="Mercado">Mercado</button>
@@ -59,7 +73,8 @@
           <button class="filter-chip" data-filter="Frutas e Hortifruti">Frutas e Hortifruti</button>
         </div>
         <div class="product-grid" id="productGrid"></div>
-        <p class="catalog-note">* Produtos e preços ilustrativos para demonstração. Consulte disponibilidade e valores no atendimento.</p>
+        <div class="show-more-wrap" id="showMoreWrap" hidden><button class="button button-secondary" id="showMoreProducts" type="button">Mostrar mais produtos</button></div>
+        </div>
       </div>
     </section>
 
@@ -75,7 +90,7 @@
       <div class="encomendas-benefits">
         <span>🔎 Produtos selecionados</span><span>📋 Preços de atacado sob consulta</span><span>🚚 Entrega a combinar</span>
       </div>
-      <div class="encomendas-heading"><div><h3>Vitrine DropAtacado</h3><p>Consulte valores, quantidade mínima e condições de entrega para seu pedido no atacado.</p></div><div class="encomendas-heading-actions"><span class="droppromo-highlight">✦ COMPRA EM ATACADO</span><button class="button button-primary quote-cart-open" id="openQuoteCart" type="button">📋 Minha solicitação de orçamento <span id="quoteCartCount">0</span></button></div></div>
+      <div class="encomendas-heading"><div><h3>DropAtacado</h3><p>Consulte valores, quantidade mínima e condições de entrega para seu pedido no atacado.</p></div><div class="encomendas-heading-actions"><span class="droppromo-highlight">✦ COMPRA EM ATACADO</span><button class="button button-primary quote-cart-open" id="openQuoteCart" type="button">📋 Minha solicitação de orçamento <span id="quoteCartCount">0</span></button></div></div>
       <div class="encomenda-grid" id="encomendaGrid"></div>
       <div class="encomendas-empty" id="encomendasEmpty"><span>🛍️</span><strong>Novas encomendas em breve!</strong><p>Estamos preparando uma seleção especial de produtos para você encomendar.</p></div>
       <p class="encomendas-disclaimer">A solicitação de orçamento não confirma uma compra nem gera cobrança. A equipe CompraÊ retornará com preços, disponibilidade, quantidade mínima e condições de entrega.</p>
@@ -90,9 +105,15 @@
         <form id="encomendaForm">
           <div class="form-grid">
             <label>Nome completo<input name="nome" required placeholder="Seu nome"></label>
-            <label>WhatsApp<input name="telefone" type="tel" required placeholder="(87) 99999-9999"></label>
+            <label>Telefone / WhatsApp<input name="telefone" type="tel" required placeholder="(87) 99999-9999"></label>
+            <label>Esse número tem WhatsApp?<select name="temWhatsapp" required><option value="" selected disabled>Selecione</option><option>Sim</option><option>Não</option></select></label>
+            <label class="span-two">E-mail<input name="email" type="email" required placeholder="voce@email.com"></label>
+            <label class="span-two">Instagram (opcional)<input name="instagram" placeholder="@seuusuario"></label>
             <label>CEP<input name="cep" inputmode="numeric" required placeholder="00000-000"></label>
-            <label class="span-two">Endereço de entrega<input name="endereco" required placeholder="Rua, número, bairro e cidade"></label>
+            <label>Número<input name="numero" required placeholder="Nº"></label>
+            <label class="span-two">Endereço de entrega<input name="endereco" required placeholder="Rua, avenida..."></label>
+            <label>Bairro<input name="bairro" required placeholder="Seu bairro"></label>
+            <label class="span-two">Ponto de referência<input name="referencia" placeholder="Próximo a..."></label>
             <label class="span-two">Observações (opcional)<textarea name="observacoes" rows="2" placeholder="Cor, tamanho, modelo ou detalhes desejados"></textarea></label>
           </div>
           <p class="form-disclaimer">Ao enviar, você solicitará uma cotação para compra no atacado. A equipe CompraÊ confirmará preços, disponibilidade, quantidade mínima e entrega. Não haverá cobrança nem compra automática neste momento.</p>
@@ -100,6 +121,41 @@
         </form>
       </section>
     </div>
+
+    <section class="aprovou-section section-wrap" id="comprae-aprovou">
+      <div class="aprovou-intro">
+        <div class="aprovou-copy">
+          <span class="eyebrow aprovou-eyebrow">✦ ACHADINHOS DA INTERNET</span>
+          <h2>CompraÊ <span>Achou!</span></h2>
+          <p>Descubra produtos interessantes encontrados pela CompraÊ.</p>
+          <div class="aprovou-steps"><span>✦ Encontramos</span><span>✓ Selecionamos</span><span>★ Recomendamos</span></div>
+        </div>
+        <div class="aprovou-seal" aria-label="CompraÊ Achou!"><span>✦</span><strong>COMPRAÊ<br>ACHOU!</strong><small>ACHADOS ESPECIAIS</small></div>
+      </div>
+      <div class="catalog-cart-action"><button class="button button-primary" type="button" data-open-achou-geek-cart>🛒 Carrinho Achou! + GEEK <b data-achou-geek-count>0</b></button></div>
+      <div class="aprovou-heading"><div><h3>Achadinhos encontrados</h3><p>Descubra nossas recomendações.</p></div><span class="aprovou-tag">⭐ ESCOLHIDOS PELA COMPRAÊ</span></div>
+      <div class="aprovou-grid" id="aprovouGrid"></div>
+      <div class="aprovou-empty" id="aprovouEmpty"><span>🔎</span><strong>Estamos garimpando bons achadinhos!</strong><p>Em breve, você encontrará aqui produtos selecionados e recomendados pela CompraÊ.</p></div>
+    </section>
+
+    <section class="geek-section section-wrap" id="comprae-geek" aria-labelledby="geekTitle">
+      <div class="geek-intro">
+        <div class="geek-copy">
+          <span class="eyebrow geek-eyebrow">✦ UNIVERSO DA TECNOLOGIA</span>
+          <h2 id="geekTitle">CompraÊ <span>GEEK</span></h2>
+          <p>Explore computadores, hardware, games, acessórios, inteligência artificial e tudo do universo geek.</p>
+          <div class="geek-topics" aria-label="Categorias do CompraÊ GEEK">
+            <span>🖥️ Computadores</span><span>⚙️ Hardware</span><span>🎮 PC Gamer</span><span>⌨️ Periféricos</span><span>🕹️ Games</span><span>🤓 Geek</span><span>🌐 Tecnologia</span><span>🤖 Inteligência Artificial</span><span>📱 Mobile</span><span>🔌 Componentes</span><span>🥽 Realidade Virtual</span>
+          </div>
+        </div>
+        <div class="geek-symbol" aria-hidden="true"><span>AI</span><i>✦</i><b>GEEK</b></div>
+      </div>
+      <div class="catalog-cart-action"><button class="button button-primary" type="button" data-open-achou-geek-cart>🛒 Carrinho Achou! + GEEK <b data-achou-geek-count>0</b></button></div>
+      <div class="geek-catalog-heading"><div><h3>Explore por categoria</h3><p>Encontre produtos de tecnologia e do universo geek.</p></div></div>
+      <div class="geek-category-filters" id="geekCategoryFilters" aria-label="Filtrar produtos por categoria"></div>
+      <div class="geek-product-grid" id="geekProductGrid"></div>
+      <div class="geek-empty" id="geekEmpty" hidden><span aria-hidden="true">🔎</span><strong>Nenhum produto nesta categoria.</strong><p>Novidades em breve.</p></div>
+    </section>
 
     <section class="how-section section-wrap" id="como-funciona">
       <div class="section-heading centered"><span class="eyebrow">É SIMPLES ASSIM</span><h2>Como funciona?</h2><p>Do seu pedido até a sua porta, sem complicação.</p></div>
@@ -196,19 +252,38 @@
       <p class="partner-disclaimer">Planos, valores, disponibilidade de destaque e condições comerciais serão apresentados pela equipe CompraÊ após o contato. O envio do e-mail não confirma contratação.</p>
     </section>
 
-    <section class="cta-section">
-      <div><span class="eyebrow">COMPRAÊ — COMPRAS & ENTREGAS</span><h2>Seu tempo vale muito.<br><span>Deixe as compras com a gente!</span></h2><p>Monte seu carrinho e envie seu pedido em poucos passos.</p></div>
-      <a href="#produtos" class="button button-white">Ver produtos <span>→</span></a>
+    <section class="cta-section" id="contato">
+      <div><span class="eyebrow">COMPRAÊ — COMPRAS & ENTREGAS</span><h2>Seu tempo vale muito.<br><span>Deixe as compras com a gente!</span></h2><p>Monte seu carrinho e envie seu pedido em poucos passos.</p>
+        <div class="contact-links" aria-label="Canais de contato CompraÊ">
+          <a class="contact-link contact-instagram" href="https://www.instagram.com/comprae.arcoverde/?hl=pt-br" target="_blank" rel="noopener noreferrer" aria-label="Instagram CompraÊ"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.7" cy="6.8" r="1"></circle></svg><span>Instagram</span></a>
+          <a class="contact-link contact-email" href="mailto:comprae.shopper@gmail.com" aria-label="Enviar e-mail para CompraÊ"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2"></rect><path d="m3.5 6 8.5 7 8.5-7"></path></svg><span>E-mail</span></a>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <a class="brand footer-brand" href="#inicio" aria-label="CompraÊ início"><img class="brand-logo" src="assets/logo/logo-comprae-transparente.webp" alt="CompraÊ — Compras &amp; Entregas"></a>
     <p>Você escolhe. Nós compramos. Você recebe!</p>
-    <div class="footer-tools"><button type="button" id="printCatalogButton" class="footer-print-button" aria-label="Imprimir todos os produtos cadastrados">⎙ Imprimir catálogo de produtos</button></div>
-    <div class="footer-bottom"><span>© <span id="year"></span> CompraÊ. Todos os direitos reservados.</span><span class="dev-credit">Desenvolvido por <strong>Dev.Okyak</strong></span></div>
+    <nav class="footer-nav" aria-label="Navegação do rodapé">
+      <a href="#inicio">Início</a>
+      <a href="#categorias">Categorias</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#produtos" class="nav-products-highlight">Produtos</a>
+      <a href="#encomendas">DropAtacado</a>
+      <a href="#comprae-aprovou">CompraÊ Achou!</a>
+      <a href="#comprae-geek">CompraÊ GEEK</a>
+      <a href="#seja-parceiro">Seja parceiro</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <div class="footer-bottom"><span class="copyright-line">© <span id="year"></span> <button type="button" id="printCatalogButton" class="footer-print-icon" aria-label="Imprimir catálogo completo de produtos" title="Imprimir catálogo completo" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg></button> CompraÊ. Todos os direitos reservados.</span><span class="dev-credit">Desenvolvido por <strong>Dev.Okyak</strong></span></div>
   </footer>
 
+  <!-- Carrinho compartilhado CompraÊ Achou! + CompraÊ GEEK (separado do carrinho principal) -->
+  <div class="cart-overlay" id="achouGeekCartOverlay"></div>
+  <aside class="cart-drawer" id="achouGeekCartDrawer" aria-label="Carrinho CompraÊ Achou e GEEK" aria-hidden="true"><div class="drawer-header"><div><span class="eyebrow">ACHOU! + GEEK</span><h2>Meu carrinho</h2></div><button id="closeAchouGeekCart" class="close-button" aria-label="Fechar carrinho">×</button></div><div class="cart-items" id="achouGeekCartItems"></div><div class="cart-summary"><div><span>Produtos</span><strong id="agSubtotal">R$ 0,00</strong></div><div><span>Comissão CompraÊ</span><strong id="agCommission">R$ 0,00</strong></div><div><span>Entrega</span><strong id="agDelivery">R$ 0,00</strong></div><div class="cart-grand-total"><span>Total do pedido</span><strong id="agTotal">R$ 0,00</strong></div><button id="agCheckoutButton" class="button button-primary full-button" disabled>Finalizar pedido <span>→</span></button></div></aside>
+  <div class="modal-backdrop" id="agCheckoutModal"><section class="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="agCheckoutTitle"><button class="close-button modal-close" id="closeAgCheckout" aria-label="Fechar">×</button><span class="eyebrow">ACHOU! + GEEK</span><h2 id="agCheckoutTitle">Finalizar pedido</h2><p class="muted">Informe seus dados para organizar o pedido.</p><form id="agCheckoutForm"><div class="form-grid"><label>Nome completo<input name="nome" required placeholder="Seu nome"></label><label>Telefone para contato<input name="telefone" required type="tel" placeholder="(87) 99999-9999"></label><label>Esse número tem WhatsApp?<select name="temWhatsapp" required><option value="" selected disabled>Selecione</option><option>Sim</option><option>Não</option></select></label><label class="span-two">E-mail<input name="email" required type="email" placeholder="voce@email.com"></label><label class="span-two">Instagram (opcional)<input name="instagram" placeholder="@seuusuario"></label><label class="span-two">Endereço<input name="endereco" required placeholder="Rua, avenida..."></label><label>Número<input name="numero" required placeholder="Nº"></label><label>Bairro<input name="bairro" required placeholder="Seu bairro"></label><label>CEP<input name="cep" required inputmode="numeric" placeholder="00000-000"></label><label class="span-two">Ponto de referência<input name="referencia" placeholder="Próximo a..."></label><label class="span-two">Observações<textarea name="observacoes" rows="3"></textarea></label><label class="span-two">Forma de pagamento<select name="pagamento" required><option value="Pix" selected>Pix</option></select></label></div><div class="checkout-breakdown"><div><span>Produtos</span><strong id="agCheckoutSubtotal">R$ 0,00</strong></div><div><span>Comissão CompraÊ</span><strong id="agCheckoutCommission">R$ 0,00</strong></div><div><span>Entrega</span><strong id="agCheckoutDelivery">R$ 0,00</strong></div><div class="checkout-total"><span>Total</span><strong id="agCheckoutTotal">R$ 0,00</strong></div></div><button class="button button-primary full-button" type="submit">Continuar <span>→</span></button></form></section></div>
+  <div class="modal-backdrop" id="agSendModal"><section class="checkout-modal send-choice-modal" role="dialog" aria-modal="true" aria-labelledby="agSendTitle"><button class="close-button modal-close" id="closeAgSend" aria-label="Fechar">×</button><span class="eyebrow">ACHOU! + GEEK</span><h2 id="agSendTitle">Como deseja enviar o pedido?</h2><p class="muted" id="agSendFeedback">Escolha o canal para encaminhar o pedido completo.</p><div class="send-choice-actions"><button class="send-channel-option send-channel-email" id="agSendEmail" type="button"><span class="send-channel-copy"><strong>Enviar por e-mail</strong><small>Abrir o aplicativo de e-mail com o pedido organizado</small></span><span>›</span></button><button class="send-channel-option send-channel-instagram" id="agSendInstagram" type="button"><span class="send-channel-copy"><strong>Enviar pelo Instagram</strong><small>Copiar o pedido e abrir nosso perfil</small></span><span>›</span></button></div><button class="button button-secondary full-button" id="agClearAfterSend" type="button" hidden>Concluir e limpar carrinho</button></section></div>
   <div class="cart-overlay" id="cartOverlay"></div>
   <aside class="cart-drawer" id="cartDrawer" aria-label="Carrinho de compras" aria-hidden="true">
     <div class="drawer-header"><div><span class="eyebrow">SEU PEDIDO</span><h2>Meu carrinho</h2></div><button id="closeCart" class="close-button" aria-label="Fechar carrinho">×</button></div>
@@ -244,6 +319,7 @@
           <label class="span-two">Endereço<input name="endereco" required placeholder="Rua, avenida..."></label>
           <label>Número<input name="numero" required placeholder="Nº"></label>
           <label>Bairro<input name="bairro" required placeholder="Seu bairro"></label>
+          <label>CEP<input name="cep" required inputmode="numeric" placeholder="00000-000"></label>
           <label class="span-two">Ponto de referência<input name="referencia" placeholder="Próximo a..."></label>
           <label class="span-two">Observações<textarea name="observacoes" rows="3" placeholder="Alguma orientação para seu pedido?"></textarea></label>
           <label class="span-two">Forma de pagamento<select name="pagamento" required><option value="Pix" selected>Pix</option></select></label>
@@ -291,7 +367,7 @@
     </section>
   </div>
 
-  <a class="whatsapp-float" id="whatsappHelp" href="#" target="_blank" rel="noopener" aria-label="Atendimento pelo WhatsApp">◔</a>
+  <button class="back-to-top" id="backToTop" type="button" aria-label="Voltar ao topo" title="Voltar ao topo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
   <!-- ============================================================
        CADASTRO DE PRODUTOS — COMPRAÊ DROPATACADO
        Para publicar produtos na vitrine DropPromo, cadastre-os neste bloco.
@@ -319,26 +395,215 @@
 
        Exemplo com DOIS produtos: [ { objeto 1 }, { objeto 2 } ].
        Confira preço, disponibilidade, imagem e prazo antes de publicar.
-       Não cadastre produtos fictícios. Use [] quando a vitrine estiver vazia.
+       Para demonstração, há produtos de exemplo abaixo. Substitua/remova antes de publicar.
        ============================================================ -->
-  <script type="application/json" id="encomenda-products">
-    
-    [
-      
-      {
-         "id": 1,
-         "name": "Chiclete Bump Peccin 40 Unidades",
-         "description": "Chiclete Bump Peccin com recheio líquido e sabor marcante. Embalagem com 40 unidades. ",
-         "price": 26.80,
-         "store": "Loja de origem (Shopee)",
-         "sourceUrl": "https://shopee.com.br/Chiclete-Bump-Peccin-40-Unidades-i.1916262372.58216843059?rModelId=109730274808&vItemId=58268805946&vModelId=228813046558&vShopId=1665239494&xptdk=b2193f8a-a8a2-499e-8dd3-bc81ebc7f8cf",
-         "image": "assets/products/Produto-Atacado/site-shopee/chiclete-bump-peccin-uva.webp",
-         "deliveryEstimate": "12 a 20 dias úteis"
-       }
+  <script type="application/json" id="encomenda-products">[
+    {
+      "id": "drop-exemplo-01",
+      "name": "Kit ferramentas domésticas 129 peças",
+      "description": "Jogo de ferramentas para manutenção e pequenos reparos.",
+      "price": 149.90,
+      "store": "Fornecedor de exemplo (uso interno)",
+      "sourceUrl": "",
+      "image": "",
+      "deliveryEstimate": "Prazo a confirmar no orçamento",
+      "example": true
+    },
+    {
+      "id": "drop-exemplo-02",
+      "name": "Cadeira de escritório ergonômica",
+      "description": "Cadeira ajustável para escritório e home office.",
+      "price": 399.90,
+      "store": "Fornecedor de exemplo (uso interno)",
+      "sourceUrl": "",
+      "image": "",
+      "deliveryEstimate": "Prazo a confirmar no orçamento",
+      "example": true
+    }
+  ]</script>
 
+  <!-- ============================================================
+       CATÁLOGO COMPRAÊ ACHOU! — EDITE AQUI!
+       Cadastre somente produtos selecionados. Use tested: true apenas quando
+       o produto tiver sido realmente testado pela CompraÊ.
+       Campos: id, name, description, price (opcional), image,
+       tested (true/false), recommendation (texto curto), productUrl (opcional), video (opcional: URL MP4/WebM ou YouTube).
+       video = URL opcional de YouTube (link normal ou youtu.be), MP4 ou WebM.
+       Use "" quando o produto não tiver vídeo. Exemplos abaixo são ilustrativos.
+       Não inclua links de fornecedor que devam permanecer internos.
+       ============================================================ -->
+  <script type="application/json" id="comprae-aprovou-products">[
+    {
+      "id": "achou-exemplo-01",
+      "name": "Mini aspirador portátil USB",
+      "description": "Acessório compacto para limpeza de teclado, carro e pequenos espaços.",
+      "price": 59.90,
+      "image": "",
+      "tested": false,
+      "recommendation": "",
+      "productUrl": "",
+      "video": "",
+      "example": true
+    },
+    {
+      "id": "achou-exemplo-02",
+      "name": "Luminária LED articulada",
+      "description": "Luminária de mesa com braço ajustável para estudo e trabalho.",
+      "price": 44.90,
+      "image": "",
+      "tested": false,
+      "recommendation": "",
+      "productUrl": "",
+      "video": "",
+      "example": true
+    }
+  ]</script>
 
-    ]
-  </script>
+  <!-- ============================================================
+       CATÁLOGO COMPRAÊ GEEK — EDITE AQUI!
+       Há um produto ilustrativo por categoria. Substitua os exemplos
+       por produtos reais antes de publicar. Preços são apenas exemplos.
+       Campos: id, category, name, description, price, image, icon, productUrl, video.
+       image: caminho relativo (ex.: assets/products/geek/notebook.webp) ou URL https.
+       price: número em reais. productUrl: link público do produto (opcional).
+       video: URL opcional de YouTube (youtube.com ou youtu.be), MP4 ou WebM.
+       Use "" quando não houver vídeo. O vídeo aparece somente se houver URL válida.
+       Para cadastrar outro produto, copie um objeto do array.
+       ============================================================ -->
+  <script type="application/json" id="comprae-geek-products">[
+  {
+    "id": "geek-computadores",
+    "category": "Computadores",
+    "name": "Notebook IdeaPad 15",
+    "description": "PCs, notebooks e desktops",
+    "price": 2899.9,
+    "image": "",
+    "icon": "🖥️",
+    "example": true,
+    "productUrl": "",
+    "video": ""
+  },
+  {
+    "id": "geek-hardware",
+    "category": "Hardware",
+    "name": "SSD NVMe 1 TB",
+    "description": "Processadores, placas-mãe, memória RAM e SSD",
+    "price": 449.9,
+    "image": "",
+    "icon": "⚙️",
+    "example": true,
+    "productUrl": "",
+    "video": ""
+  },
+  {
+    "id": "geek-pc-gamer",
+    "category": "PC Gamer",
+    "name": "PC Gamer Ryzen 5",
+    "description": "Computadores e configurações gamer",
+    "price": 3899.9,
+    "image": "",
+    "icon": "🎮",
+    "example": true,
+    "productUrl": "",
+    "video": ""
+  },
+  {
+    "id": "geek-perifericos",
+    "category": "Periféricos",
+    "name": "Kit teclado e mouse gamer",
+    "description": "Teclados, mouses, headsets e monitores",
+    "price": 159.9,
+    "image": "",
+    "icon": "⌨️",
+    "example": true,
+    "productUrl": "",
+    "video": ""
+  },
+  {
+    "id": "geek-games",
+    "category": "Games",
+    "name": "Controle sem fio para PC",
+    "description": "Jogos, consoles e acessórios",
+    "price": 219.9,
+    "image": "",
+    "icon": "🕹️",
+    "example": true,
+    "productUrl": "",
+    "video": ""
+  },
+  {
+    "id": "geek-geek",
+    "category": "Geek",
+    "name": "Luminária temática geek",
+    "description": "Gadgets, colecionáveis e produtos geek",
+    "price": 89.9,
+    "image": "",
+    "icon": "🤓",
+    "example": true,
+    "productUrl": "",
+    "video": ""
+  },
+  {
+    "id": "geek-tecnologia",
+    "category": "Tecnologia",
+    "name": "Smart speaker Wi-Fi",
+    "description": "Novidades e dispositivos tecnológicos",
+    "price": 299.9,
+    "image": "",
+    "icon": "🌐",
+    "example": true,
+    "productUrl": "",
+    "video": ""
+  },
+  {
+    "id": "geek-inteligencia-artificial",
+    "category": "Inteligência Artificial",
+    "name": "Webcam com enquadramento inteligente",
+    "description": "Ferramentas e produtos de IA",
+    "price": 349.9,
+    "image": "",
+    "icon": "🤖",
+    "example": true,
+    "productUrl": "",
+    "video": ""
+  },
+  {
+    "id": "geek-mobile",
+    "category": "Mobile",
+    "name": "Carregador USB-C 30 W",
+    "description": "Celulares, tablets e smartwatches",
+    "price": 79.9,
+    "image": "",
+    "icon": "📱",
+    "example": true,
+    "productUrl": "",
+    "video": ""
+  },
+  {
+    "id": "geek-componentes",
+    "category": "Componentes",
+    "name": "Hub USB-C 6 em 1",
+    "description": "Cabos, fontes, adaptadores e conectividade",
+    "price": 139.9,
+    "image": "",
+    "icon": "🔌",
+    "example": true,
+    "productUrl": "",
+    "video": ""
+  },
+  {
+    "id": "geek-realidade-virtual",
+    "category": "Realidade Virtual",
+    "name": "Óculos de realidade virtual",
+    "description": "Óculos VR e acessórios",
+    "price": 1799.9,
+    "image": "",
+    "icon": "🥽",
+    "example": true,
+    "productUrl": "",
+    "video": ""
+  }
+]</script>
 
   <!-- ============================================================
        CATÁLOGO DE PRODUTOS — EDITE AQUI!
@@ -755,6 +1020,29 @@
 
 
   <script src="js/app.js"></script>
+  <script src="js/achou-geek-cart.js"></script>
   <script src="js/encomendas.js"></script>
+<script>
+(() => {
+  const toggle = document.getElementById("toggleProducts");
+  const content = document.getElementById("productCatalogContent");
+  const search = document.getElementById("productSearchBox");
+  if (!toggle || !content) return;
+  const storageKey = "comprae_products_visible";
+  let visible = localStorage.getItem(storageKey) !== "false";
+  const render = () => {
+    content.hidden = !visible;
+    if (search) search.hidden = !visible;
+    toggle.textContent = visible ? "Ocultar produtos" : "Mostrar produtos";
+    toggle.setAttribute("aria-expanded", String(visible));
+  };
+  toggle.addEventListener("click", () => {
+    visible = !visible;
+    localStorage.setItem(storageKey, String(visible));
+    render();
+  });
+  render();
+})();
+</script>
 </body>
 </html>
