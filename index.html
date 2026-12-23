@@ -18,8 +18,8 @@
     <a class="brand" href="#inicio" aria-label="CompraÊ início"><img class="brand-logo" src="assets/logo/logo-comprae-transparente.webp" alt="CompraÊ — Compras &amp; Entregas"></a>
 
     <nav class="quick-nav" aria-label="Acesso rápido aos catálogos">
-      <a class="quick-products" href="#produtos">Produtos</a>
-      <a class="quick-drop" href="#encomendas">✦ DropAtacado <span>ATACADO</span></a>
+      <a class="quick-products" href="#produtos">CompraÊ Produtos</a>
+      <a class="quick-drop" href="#encomendas">✦ CompraÊ DropAtacado <span>ATACADO</span></a>
       <a class="quick-achou" href="#comprae-aprovou">✓ CompraÊ Achou!</a>
       <a class="quick-geek" href="#comprae-geek">✦ CompraÊ GEEK</a>
     </nav>
@@ -28,8 +28,8 @@
       <a href="#inicio">Início</a>
       <a href="#categorias">Categorias</a>
       <a href="#como-funciona">Como funciona</a>
-      <a href="#produtos" class="nav-products-highlight">Produtos</a>
-      <a href="#encomendas" class="nav-droppromo"><span class="drop-promo-dot">✦</span> DropAtacado <span class="drop-promo-tag">ATACADO</span></a>
+      <a href="#produtos" class="nav-products-highlight">CompraÊ Produtos</a>
+      <a href="#encomendas" class="nav-droppromo"><span class="drop-promo-dot">✦</span> CompraÊ DropAtacado <span class="drop-promo-tag">ATACADO</span></a>
       <a href="#comprae-aprovou" class="nav-aprovou">✓ CompraÊ Achou!</a>
       <a href="#comprae-geek" class="nav-geek">✦ CompraÊ GEEK</a>
       <a href="#contato">Contato</a>
@@ -57,7 +57,7 @@
     <section class="products-section" id="produtos">
       <div class="section-wrap">
         <div class="section-heading products-heading">
-          <div><h2>Todos os produtos</h2><p class="muted">Confira os produtos disponíveis no CompraÊ e escolha o que deseja comprar.</p></div>
+          <div><h2>CompraÊ Produtos</h2><p class="muted">Confira os produtos disponíveis no CompraÊ e escolha o que deseja comprar.</p></div>
           <div class="products-heading-actions">
             <label class="search-box" id="productSearchBox"><span>⌕</span><input id="productSearch" type="search" placeholder="Buscar produto..." aria-label="Buscar produto"></label>
             <button class="button button-secondary" id="toggleProducts" type="button" aria-expanded="true" aria-controls="productCatalogContent">Ocultar produtos</button>
@@ -81,7 +81,7 @@
       <div class="encomendas-intro">
         <div>
           <span class="eyebrow droppromo-eyebrow">COMPRAÊ DROPATACADO</span>
-          <h2>DropAtacado: compre em quantidade com condições sob consulta!</h2>
+          <h2>CompraÊ DropAtacado: compre em quantidade com condições sob consulta!</h2>
           <p>Produtos selecionados pela equipe CompraÊ para compras em quantidade. Escolha os itens, informe a quantidade desejada e solicite uma cotação de atacado.</p>
         </div>
         <div class="encomendas-stamp"><span>📦</span><strong>Atacado<br>sob consulta</strong></div>
@@ -89,10 +89,10 @@
       <div class="encomendas-benefits">
         <span>🔎 Produtos selecionados</span><span>📋 Preços de atacado sob consulta</span><span>🚚 Entrega a combinar</span>
       </div>
-      <div class="encomendas-heading"><div><h3>DropAtacado</h3><p>Consulte valores, quantidade mínima e condições de entrega para seu pedido no atacado.</p></div><div class="encomendas-heading-actions"><label class="search-box catalog-search"><span>⌕</span><input id="encomendaSearch" type="search" placeholder="Buscar no DropAtacado..." aria-label="Buscar produtos no DropAtacado"></label><span class="droppromo-highlight">✦ COMPRA EM ATACADO</span><button class="button button-primary quote-cart-open" id="openQuoteCart" type="button">📋 Minha solicitação de orçamento <span id="quoteCartCount">0</span></button></div></div>
-      <div class="encomenda-grid" id="encomendaGrid"></div>
+      <div class="encomendas-heading"><div><h3>CompraÊ DropAtacado</h3><p>Consulte valores, quantidade mínima e condições de entrega para seu pedido no atacado.</p></div><div class="encomendas-heading-actions"><label class="search-box catalog-search"><span>⌕</span><input id="encomendaSearch" type="search" placeholder="Buscar no DropAtacado..." aria-label="Buscar produtos no DropAtacado"></label><span class="droppromo-highlight">✦ COMPRA EM ATACADO</span><button class="button button-primary quote-cart-open" id="openQuoteCart" type="button">📋 Minha solicitação de orçamento <span id="quoteCartCount">0</span></button><button class="button button-secondary section-toggle" type="button" data-toggle-section="dropatacado" aria-expanded="true" aria-controls="dropatacadoContent">Ocultar produtos</button></div></div>
+      <div id="dropatacadoContent"><div class="encomenda-grid" id="encomendaGrid"></div>
       <div class="encomendas-empty" id="encomendasEmpty"><span>🛍️</span><strong>Novas encomendas em breve!</strong><p>Estamos preparando uma seleção especial de produtos para você encomendar.</p></div>
-      <p class="encomendas-disclaimer">A solicitação de orçamento não confirma uma compra nem gera cobrança. A equipe CompraÊ retornará com preços, disponibilidade, quantidade mínima e condições de entrega.</p>
+      <p class="encomendas-disclaimer">A solicitação de orçamento não confirma uma compra nem gera cobrança. A equipe CompraÊ retornará com preços, disponibilidade, quantidade mínima e condições de entrega.</p></div>
     </section>
 
     <div class="modal-backdrop" id="encomendaModal">
@@ -132,9 +132,10 @@
         <div class="aprovou-seal" aria-label="CompraÊ Achou!"><span>✦</span><strong>COMPRAÊ<br>ACHOU!</strong><small>ACHADOS ESPECIAIS</small></div>
       </div>
       <div class="catalog-cart-action"><button class="button button-primary" type="button" data-open-achou-geek-cart>🛒 Carrinho Achou! + GEEK <b data-achou-geek-count>0</b></button></div>
-      <div class="aprovou-heading"><div><h3>Achadinhos encontrados</h3><p>Descubra nossas recomendações.</p></div><div class="catalog-heading-tools"><label class="search-box catalog-search"><span>⌕</span><input id="aprovouSearch" type="search" placeholder="Buscar achadinho..." aria-label="Buscar produtos CompraÊ Achou!"></label><span class="aprovou-tag">⭐ ESCOLHIDOS PELA COMPRAÊ</span></div></div>
+      <div class="section-toggle-row"><button class="button button-secondary section-toggle" type="button" data-toggle-section="achou" aria-expanded="true" aria-controls="achouProductsContent">Ocultar produtos</button></div>
+      <div id="achouProductsContent"><div class="aprovou-heading"><div><h3>Achadinhos encontrados</h3><p>Descubra nossas recomendações.</p></div><div class="catalog-heading-tools"><label class="search-box catalog-search"><span>⌕</span><input id="aprovouSearch" type="search" placeholder="Buscar achadinho..." aria-label="Buscar produtos CompraÊ Achou!"></label><span class="aprovou-tag">⭐ ESCOLHIDOS PELA COMPRAÊ</span></div></div>
       <div class="aprovou-grid" id="aprovouGrid"></div>
-      <div class="aprovou-empty" id="aprovouEmpty"><span>🔎</span><strong>Estamos garimpando bons achadinhos!</strong><p>Em breve, você encontrará aqui produtos selecionados e recomendados pela CompraÊ.</p></div>
+      <div class="aprovou-empty" id="aprovouEmpty"><span>🔎</span><strong>Estamos garimpando bons achadinhos!</strong><p>Em breve, você encontrará aqui produtos selecionados e recomendados pela CompraÊ.</p></div></div>
     </section>
 
     <section class="geek-section section-wrap" id="comprae-geek" aria-labelledby="geekTitle">
@@ -150,10 +151,11 @@
         <div class="geek-symbol" aria-hidden="true"><span>AI</span><i>✦</i><b>GEEK</b></div>
       </div>
       <div class="catalog-cart-action"><button class="button button-primary" type="button" data-open-achou-geek-cart>🛒 Carrinho Achou! + GEEK <b data-achou-geek-count>0</b></button></div>
-      <div class="geek-catalog-heading"><div><h3>Explore por categoria</h3><p>Encontre produtos de tecnologia e do universo geek.</p></div><label class="search-box catalog-search"><span>⌕</span><input id="geekSearch" type="search" placeholder="Buscar produto GEEK..." aria-label="Buscar produtos CompraÊ GEEK"></label></div>
+      <div class="section-toggle-row"><button class="button button-secondary section-toggle" type="button" data-toggle-section="geek" aria-expanded="true" aria-controls="geekProductsContent">Ocultar produtos</button></div>
+      <div id="geekProductsContent"><div class="geek-catalog-heading"><div><h3>Explore por categoria</h3><p>Encontre produtos de tecnologia e do universo geek.</p></div><label class="search-box catalog-search"><span>⌕</span><input id="geekSearch" type="search" placeholder="Buscar produto GEEK..." aria-label="Buscar produtos CompraÊ GEEK"></label></div>
       <div class="geek-category-filters" id="geekCategoryFilters" aria-label="Filtrar produtos por categoria"></div>
       <div class="geek-product-grid" id="geekProductGrid"></div>
-      <div class="geek-empty" id="geekEmpty" hidden><span aria-hidden="true">🔎</span><strong>Nenhum produto nesta categoria.</strong><p>Novidades em breve.</p></div>
+      <div class="geek-empty" id="geekEmpty" hidden><span aria-hidden="true">🔎</span><strong>Nenhum produto nesta categoria.</strong><p>Novidades em breve.</p></div></div>
     </section>
 
     <section class="how-section section-wrap" id="como-funciona">
@@ -181,8 +183,8 @@
       <a href="#inicio">Início</a>
       <a href="#categorias">Categorias</a>
       <a href="#como-funciona">Como funciona</a>
-      <a href="#produtos" class="nav-products-highlight">Produtos</a>
-      <a href="#encomendas">DropAtacado</a>
+      <a href="#produtos" class="nav-products-highlight">CompraÊ Produtos</a>
+      <a href="#encomendas">CompraÊ DropAtacado</a>
       <a href="#comprae-aprovou">CompraÊ Achou!</a>
       <a href="#comprae-geek">CompraÊ GEEK</a>
       <a href="parceiros.html">Seja parceiro</a>
@@ -934,6 +936,28 @@
   <script src="js/app.js"></script>
   <script src="js/achou-geek-cart.js"></script>
   <script src="js/encomendas.js"></script>
+<script>
+(() => {
+  document.querySelectorAll("[data-toggle-section]").forEach((toggle) => {
+    const key = toggle.dataset.toggleSection;
+    const content = document.getElementById(toggle.getAttribute("aria-controls"));
+    if (!content) return;
+    const storageKey = `comprae_${key}_visible`;
+    let visible = localStorage.getItem(storageKey) !== "false";
+    const render = () => {
+      content.hidden = !visible;
+      toggle.textContent = visible ? "Ocultar produtos" : "Mostrar produtos";
+      toggle.setAttribute("aria-expanded", String(visible));
+    };
+    toggle.addEventListener("click", () => {
+      visible = !visible;
+      localStorage.setItem(storageKey, String(visible));
+      render();
+    });
+    render();
+  });
+})();
+</script>
 <script>
 (() => {
   const toggle = document.getElementById("toggleProducts");

@@ -881,3 +881,10 @@ input,select,textarea{max-width:100%;min-width:0}
 .partner-page-header .main-nav{display:flex;position:static;box-shadow:none;padding:0;flex-direction:row;align-items:center}
 .partner-page-header>.button{white-space:nowrap}
 @media(max-width:650px){.partner-page-header{flex-wrap:wrap;padding:12px 18px}.partner-page-header .main-nav{display:flex;order:3;width:100%;justify-content:center;gap:18px}.partner-page-header>.button{font-size:12px;padding:9px 12px}}
+
+/* Controles independentes para recolher/expandir vitrines de produtos */
+.section-toggle-row{display:flex;justify-content:flex-end;margin:18px 0 12px;}
+.section-toggle{white-space:nowrap;}
+#dropatacadoContent[hidden],#achouProductsContent[hidden],#geekProductsContent[hidden]{display:none!important;}
+.encomendas-heading-actions .section-toggle{flex:0 0 auto;}
+@media(max-width:760px){.encomendas-heading-actions .section-toggle{width:100%;}.section-toggle-row{margin:14px 0 10px;}}
