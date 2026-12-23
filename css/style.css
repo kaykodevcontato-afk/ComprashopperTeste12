@@ -875,3 +875,9 @@ input,select,textarea{max-width:100%;min-width:0}
 .encomendas-heading-actions .catalog-search{margin-right:auto}
 .geek-catalog-heading .catalog-search{flex:0 1 290px}
 @media(max-width:760px){.catalog-heading-tools{width:100%;justify-content:flex-start;margin-top:12px}.catalog-heading-tools .catalog-search{width:100%}.encomendas-heading-actions .catalog-search{width:100%;margin:0}.geek-catalog-heading .catalog-search{width:100%;flex:1 1 100%}}
+
+/* Página independente de cadastro de parceiros */
+.partner-page-header{position:relative;top:auto;display:flex;justify-content:space-between;gap:20px;padding:14px max(5vw,28px);min-height:82px;background:#fff;border-bottom:1px solid var(--line)}
+.partner-page-header .main-nav{display:flex;position:static;box-shadow:none;padding:0;flex-direction:row;align-items:center}
+.partner-page-header>.button{white-space:nowrap}
+@media(max-width:650px){.partner-page-header{flex-wrap:wrap;padding:12px 18px}.partner-page-header .main-nav{display:flex;order:3;width:100%;justify-content:center;gap:18px}.partner-page-header>.button{font-size:12px;padding:9px 12px}}
