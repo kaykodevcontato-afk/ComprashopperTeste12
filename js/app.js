@@ -25,17 +25,30 @@ const products = PRODUCT_CATALOG_IDS.flatMap(id => {
 const allCartProducts = [...products];
 const findProduct = id => allCartProducts.find(product => String(product.id) === String(id));
 
-let cart = JSON.parse(localStorage.getItem("comprae-cart") || "[]");
+// Carrinho salvo: se o localStorage estiver corrompido ou indisponível,
+// o site continua funcionando com carrinho vazio em vez de quebrar.
+function loadCart(){
+  try{
+    const saved=JSON.parse(localStorage.getItem("comprae-cart")||"[]");
+    if(!Array.isArray(saved))return [];
+    return saved.filter(item=>item&&findProduct(item.id)&&Number(item.qty)>0)
+      .map(item=>({...item,qty:Math.min(999,Math.max(1,Math.floor(Number(item.qty))||1))}));
+  }catch(error){console.warn("Carrinho salvo ilegível; começando vazio.",error);return [];}
+}
+let cart = loadCart();
+const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const safeImage=value=>typeof value==="string"&&(/^(assets\/|https:\/\/)/.test(value.trim()))?value.trim():"";
+const normalizeText=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 let activeFilter = "Todos";
 
 const money = value => Number(value || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const productGrid = document.getElementById("productGrid");
 let productsDisplayLimit = 20;
 
-function saveCart(){ localStorage.setItem("comprae-cart",JSON.stringify(cart)); }
+function saveCart(){ try{localStorage.setItem("comprae-cart",JSON.stringify(cart));}catch(error){console.warn("Não foi possível salvar o carrinho.",error);} }
 function renderProducts(){
-  const term = document.getElementById("productSearch").value.trim().toLowerCase();
-  const filteredProducts = products.filter(p => (activeFilter==="Todos" || p.category===activeFilter) && (p.name.toLowerCase().includes(term) || p.category.toLowerCase().includes(term)));
+  const term = normalizeText(document.getElementById("productSearch").value.trim());
+  const filteredProducts = products.filter(p => (activeFilter==="Todos" || p.category===activeFilter) && (!term || normalizeText(`${p.name||""} ${p.category||""} ${p.description||""}`).includes(term)));
   const visible = filteredProducts.slice(0, productsDisplayLimit);
   const showMoreWrap = document.getElementById("showMoreWrap");
   if (showMoreWrap) showMoreWrap.hidden = filteredProducts.length <= productsDisplayLimit;
@@ -46,10 +59,10 @@ function renderProducts(){
     const shownPrice = options.length || isWeight ? null : p.price;
     return `
     <article class="product-card">
-      <div class="product-visual"><span class="product-category">${p.category}</span>${p.image ? `<img src="${p.image}" alt="${p.name}" loading="lazy">` : p.icon || ""}</div>
-      <div class="product-info"><h3>${p.name}</h3><p>${p.description}</p>
-        ${isWeight ? `<label class="sale-option-label" for="weight-mode-${p.id}">Como deseja comprar?</label><select class="sale-option-select" id="weight-mode-${p.id}" data-weight-mode="${p.id}" required><option value="" selected disabled>Selecione uma opção</option><option value="100">100 g</option><option value="1000">1 kg</option><option value="livre">Livre — escolha a partir de 40 g</option></select><input class="sale-option-select weight-grams-input" id="grams-${p.id}" data-weight-grams="${p.id}" type="number" min="${p.weightPricing.minGrams}" max="${p.weightPricing.maxGrams}" step="${p.weightPricing.stepGrams}" value="${p.weightPricing.minGrams}" inputmode="numeric" hidden><small class="product-unit" data-weight-help="${p.id}">Preço por kg: ${money(p.price)}. Selecione uma opção.</small>` : options.length ? `<label class="sale-option-label" for="sale-${p.id}">Como deseja comprar?</label><select class="sale-option-select" id="sale-${p.id}" data-sale-option="${p.id}" required><option value="" selected disabled>Selecione uma opção</option>${options.map(o=>`<option value="${o.id}">${o.label} — ${o.price == null ? "Consulte preço" : money(o.price)}</option>`).join("")}</select><small class="product-unit">Escolha uma modalidade para continuar.</small>` : `<small class="product-unit">${p.weight || ""}${p.unit ? ` · Venda por ${p.unit}` : ""}</small>`}
-        <div class="product-bottom"><strong class="product-price">${isWeight ? "Selecione o peso" : shownPrice == null ? "Consulte" : money(shownPrice)}${isWeight ? "" : options.length ? `<small> / ${firstOption.unit}</small>` : ""}</strong><button class="add-button" data-add="${p.id}" data-option="" ${options.length || isWeight ? "disabled" : ""} aria-label="Adicionar ${p.name}" title="${options.length || isWeight ? "Selecione como deseja comprar" : "Adicionar ao carrinho"}">+</button></div>
+      <div class="product-visual"><span class="product-category">${escapeHtml(p.category)}</span>${safeImage(p.image) ? `<img src="${escapeHtml(safeImage(p.image))}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">` : escapeHtml(p.icon || "")}</div>
+      <div class="product-info"><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||"")}</p>
+        ${isWeight ? `<label class="sale-option-label" for="weight-mode-${p.id}">Como deseja comprar?</label><select class="sale-option-select" id="weight-mode-${p.id}" data-weight-mode="${p.id}" required><option value="" selected disabled>Selecione uma opção</option><option value="100">100 g</option><option value="1000">1 kg</option><option value="livre">Livre — escolha a partir de 40 g</option></select><input class="sale-option-select weight-grams-input" id="grams-${p.id}" data-weight-grams="${p.id}" type="number" min="${p.weightPricing.minGrams}" max="${p.weightPricing.maxGrams}" step="${p.weightPricing.stepGrams}" value="${p.weightPricing.minGrams}" inputmode="numeric" hidden><small class="product-unit" data-weight-help="${p.id}">Preço por kg: ${money(p.price)}. Selecione uma opção.</small>` : options.length ? `<label class="sale-option-label" for="sale-${p.id}">Como deseja comprar?</label><select class="sale-option-select" id="sale-${p.id}" data-sale-option="${p.id}" required><option value="" selected disabled>Selecione uma opção</option>${options.map(o=>`<option value="${escapeHtml(o.id)}">${escapeHtml(o.label)} — ${o.price == null ? "Consulte preço" : money(o.price)}</option>`).join("")}</select><small class="product-unit">Escolha uma modalidade para continuar.</small>` : `<small class="product-unit">${escapeHtml(p.weight || "")}${p.unit ? ` · Venda por ${escapeHtml(p.unit)}` : ""}</small>`}
+        <div class="product-bottom"><strong class="product-price">${isWeight ? "Selecione o peso" : shownPrice == null ? "Consulte" : money(shownPrice)}${isWeight ? "" : options.length ? `<small> / ${escapeHtml(firstOption.unit)}</small>` : ""}</strong><button class="add-button" data-add="${p.id}" data-option="" ${options.length || isWeight ? "disabled" : ""} aria-label="Adicionar ${escapeHtml(p.name)} ao carrinho" title="${options.length || isWeight ? "Selecione como deseja comprar" : "Adicionar ao carrinho"}">+</button></div>
       </div>
     </article>`;
   }).join("") : `<p class="muted">Nenhum produto encontrado.</p>`;
@@ -72,12 +85,12 @@ function addToCart(id, optionId="", grams=null){
   }
   const key=p && p.weightPricing ? `g${grams}` : option ? option.id : "default";
   const found=cart.find(item=>String(item.id)===String(id) && (item.optionId || "default")===key);
-  if(found) found.qty++; else cart.push({id,optionId:key,grams: p && p.weightPricing ? grams : null,qty:1});
+  if(found) found.qty=Math.min(999,found.qty+1); else cart.push({id,optionId:key,grams: p && p.weightPricing ? grams : null,qty:1});
   saveCart(); renderCart();
 }
 function changeQty(id,delta,optionId="default"){
   const item=cart.find(i=>String(i.id)===String(id) && (i.optionId || "default")===optionId); if(!item)return;
-  item.qty+=delta; if(item.qty<=0) cart=cart.filter(i=>!(String(i.id)===String(id) && (i.optionId || "default")===optionId));
+  item.qty=Math.min(999,item.qty+delta); if(item.qty<=0) cart=cart.filter(i=>!(String(i.id)===String(id) && (i.optionId || "default")===optionId));
   saveCart(); renderCart();
 }
 function getItemPrice(p,item){
@@ -125,7 +138,7 @@ function renderCart(){
     const p=findProduct(item.id); if(!p)return "";
     const price=getItemPrice(p,item), unit=getItemUnit(p,item), detail=getItemDescription(p,item);
     const optionKey=item.optionId || "default";
-    return `<div class="cart-line"><div class="cart-line-icon">🛒</div><div><strong>${p.name}</strong><small>${detail} · ${price == null ? "Preço a confirmar" : `${money(price)} / ${unit}`}</small><div class="qty-controls"><button data-qty="${p.id}" data-option="${optionKey}" data-delta="-1">−</button><b>${item.qty}</b><button data-qty="${p.id}" data-option="${optionKey}" data-delta="1">+</button></div></div><strong class="cart-line-total">${price == null ? "A confirmar" : money(price*item.qty)}</strong></div>`;
+    return `<div class="cart-line"><div class="cart-line-icon">🛒</div><div><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(detail)} · ${price == null ? "Preço a confirmar" : `${money(price)} / ${escapeHtml(unit)}`}</small><div class="qty-controls"><button type="button" data-qty="${p.id}" data-option="${escapeHtml(optionKey)}" data-delta="-1" aria-label="Diminuir quantidade de ${escapeHtml(p.name)}">−</button><b aria-label="Quantidade">${item.qty}</b><button type="button" data-qty="${p.id}" data-option="${escapeHtml(optionKey)}" data-delta="1" aria-label="Aumentar quantidade de ${escapeHtml(p.name)}">+</button></div></div><strong class="cart-line-total">${price == null ? "A confirmar" : money(price*item.qty)}</strong></div>`;
   }).join("");
 }
 function openCart(){document.getElementById("cartDrawer").classList.add("open");document.getElementById("cartOverlay").classList.add("show");document.getElementById("cartDrawer").setAttribute("aria-hidden","false")}
@@ -245,7 +258,7 @@ function buildApiOrder(data) {
 
 function updateWeightPrice(productId, grams){const p=findProduct(productId);const select=document.querySelector(`[data-weight-mode="${productId}"]`);const card=select?.closest(".product-info");if(!p||!card)return;const price=card.querySelector(".product-price");const help=card.querySelector(`[data-weight-help="${productId}"]`);if(Number.isInteger(grams)&&grams>=p.weightPricing.minGrams&&grams<=p.weightPricing.maxGrams){price.innerHTML=`${money(p.price*grams/1000)}<small> / ${grams} g</small>`;if(help)help.textContent=`${grams} g · ${money(p.price)} por kg`; }else{price.textContent="Peso inválido";}}
 productGrid.addEventListener("input",e=>{const input=e.target.closest("[data-weight-grams]");if(!input)return;const grams=Number(input.value);const p=findProduct(input.dataset.weightGrams);if(!p)return;if(Number.isInteger(grams)&&grams>=p.weightPricing.minGrams&&grams<=p.weightPricing.maxGrams){input.setCustomValidity("");updateWeightPrice(input.dataset.weightGrams,grams);}else{input.setCustomValidity(`Escolha de ${p.weightPricing.minGrams} g a ${p.weightPricing.maxGrams} g.`);input.closest(".product-info").querySelector(".product-price").textContent="Peso inválido";}});
-productGrid.addEventListener("change",e=>{const weightSelect=e.target.closest("[data-weight-mode]");if(weightSelect){const id=weightSelect.dataset.weightMode;const input=document.querySelector(`[data-weight-grams="${id}"]`);const button=weightSelect.closest(".product-info").querySelector("[data-add]");if(weightSelect.value==="livre"){input.hidden=false;input.value=40;updateWeightPrice(id,40);}else{input.hidden=true;input.value=weightSelect.value;updateWeightPrice(id,Number(weightSelect.value));}button.disabled=false;button.title="Adicionar ao carrinho";return;}const select=e.target.closest("[data-sale-option]");if(!select)return;const p=findProduct(select.dataset.saleOption);const option=p.salesOptions.find(o=>o.id===select.value);const card=select.closest(".product-info");const button=card.querySelector("[data-add]");if(!option){button.disabled=true;button.dataset.option="";return;}card.querySelector(".product-unit").textContent=option.detail || option.label;card.querySelector(".product-price").innerHTML=`${option.price == null ? "Consulte" : money(option.price)}<small> / ${option.unit}</small>`;button.dataset.option=option.id;button.disabled=false;button.title="Adicionar ao carrinho";});
+productGrid.addEventListener("change",e=>{const weightSelect=e.target.closest("[data-weight-mode]");if(weightSelect){const id=weightSelect.dataset.weightMode;const input=document.querySelector(`[data-weight-grams="${id}"]`);const button=weightSelect.closest(".product-info").querySelector("[data-add]");if(weightSelect.value==="livre"){input.hidden=false;input.value=40;updateWeightPrice(id,40);}else{input.hidden=true;input.value=weightSelect.value;updateWeightPrice(id,Number(weightSelect.value));}button.disabled=false;button.title="Adicionar ao carrinho";return;}const select=e.target.closest("[data-sale-option]");if(!select)return;const p=findProduct(select.dataset.saleOption);const option=p.salesOptions.find(o=>o.id===select.value);const card=select.closest(".product-info");const button=card.querySelector("[data-add]");if(!option){button.disabled=true;button.dataset.option="";return;}card.querySelector(".product-unit").textContent=option.detail || option.label;card.querySelector(".product-price").innerHTML=`${option.price == null ? "Consulte" : money(option.price)}<small> / ${escapeHtml(option.unit)}</small>`;button.dataset.option=option.id;button.disabled=false;button.title="Adicionar ao carrinho";});
 productGrid.addEventListener("click",e=>{const btn=e.target.closest("[data-add]");if(btn && !btn.disabled){addToCart(btn.dataset.add,btn.dataset.option || "");btn.textContent="✓";setTimeout(()=>btn.textContent="+",700)}});
 document.getElementById("filterRow").addEventListener("click",e=>{const btn=e.target.closest("[data-filter]");if(!btn)return;activeFilter=btn.dataset.filter;productsDisplayLimit=20;document.querySelectorAll(".filter-chip").forEach(b=>b.classList.toggle("active",b===btn));renderProducts()});
 document.getElementById("productSearch").addEventListener("input",()=>{productsDisplayLimit=20;renderProducts()});
@@ -307,8 +320,13 @@ document.getElementById("checkoutForm").addEventListener("submit", e => {
   const form = e.currentTarget;
   if (!form.reportValidity()) return;
   pendingOrderData = Object.fromEntries(new FormData(form).entries());
-  const nextOrder = Number(localStorage.getItem("compraeLastOrderNumber") || 124) + 1;
-  localStorage.setItem("compraeLastOrderNumber", String(nextOrder));
+  const phoneDigits=String(pendingOrderData.telefone||"").replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,"");
+  const cepDigits=String(pendingOrderData.cep||"").replace(/\D/g,"");
+  if(phoneDigits.length<10||phoneDigits.length>11){alert("Confira o telefone: informe DDD + número (10 ou 11 dígitos).");return;}
+  if(cepDigits.length!==8){alert("Confira o CEP: ele deve ter 8 dígitos.");return;}
+  pendingOrderData.cep=cepDigits.replace(/^(\d{5})(\d{3})$/,"$1-$2");
+  let nextOrder = 125;
+  try{ nextOrder = (Number(localStorage.getItem("compraeLastOrderNumber")) || 124) + 1; localStorage.setItem("compraeLastOrderNumber", String(nextOrder)); }catch(_){}
   pendingOrderNumber = String(nextOrder).padStart(6, "0");
   checkoutModal.classList.remove("show");
   sendChoiceModal.classList.add("show");
@@ -383,11 +401,11 @@ function printFullCatalog(){
   ["Mercado", "Pet Shop", "Frutas e Hortifruti", "Farmácia"].forEach(category => addSection(category, "", products.filter(product => product.category === category)));
 
   let wholesaleItems=[];
-  try { const node=document.getElementById("encomenda-products"); const parsed=node?JSON.parse(node.textContent||"[]"):[]; wholesaleItems=Array.isArray(parsed)?parsed:[]; }
+  try { const node=document.getElementById("encomenda-products"); const parsed=node?JSON.parse(node.textContent||"[]"):[]; wholesaleItems=Array.isArray(parsed)?parsed.filter(i=>i&&i.example!==true):[]; }
   catch(error){ console.error("Não foi possível ler o catálogo DropAtacado.",error); }
   addSection("DropAtacado", "Preços de referência internos. Confirmar valor final, disponibilidade, quantidade mínima e prazo com o fornecedor.", wholesaleItems, {price:item => `${moneyOrPending(item.price)}<br><small>Preço de referência — confirmar</small>`});
 
-  const readJsonCatalog = id => { try { const node=document.getElementById(id); const value=node?JSON.parse(node.textContent||"[]"):[]; return Array.isArray(value)?value:[]; } catch(error){ console.error(`Não foi possível ler ${id}.`,error); return []; } };
+  const readJsonCatalog = id => { try { const node=document.getElementById(id); const value=node?JSON.parse(node.textContent||"[]"):[]; return Array.isArray(value)?value.filter(i=>i&&i.example!==true):[]; } catch(error){ console.error(`Não foi possível ler ${id}.`,error); return []; } };
   const achouItems=readJsonCatalog("comprae-aprovou-products");
   addSection("CompraÊ Achou!", "Produtos selecionados e recomendados pela CompraÊ.", achouItems, {price:item => moneyOrPending(item.price)});
   const geekItems=readJsonCatalog("comprae-geek-products");
@@ -425,6 +443,7 @@ function printFullCatalog(){
   let products = [];
   try { products = JSON.parse(source.textContent || '[]'); } catch (error) { console.error('Confira o JSON CompraÊ GEEK.', error); }
   if (!Array.isArray(products)) products = [];
+  products = products.filter(p => p && p.example !== true); // exemplos não vão para a vitrine
   let active = 'Todas';
   let searchTerm = '';
   const searchInput = document.getElementById('geekSearch');
@@ -473,7 +492,9 @@ function printFullCatalog(){
   if (!grid || !empty || !source) return;
   let products = [];
   try { products = JSON.parse(source.textContent || '[]'); } catch (error) { console.error('Confira o JSON CompraÊ Achou!.', error); }
-  if (!Array.isArray(products) || products.length === 0) { empty.hidden = false; return; }
+  if (!Array.isArray(products)) products = [];
+  products = products.filter(p => p && p.example !== true); // exemplos não vão para a vitrine
+  if (products.length === 0) { empty.hidden = false; return; }
   const safeText = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const searchInput = document.getElementById('aprovouSearch');
   let searchTerm = '';

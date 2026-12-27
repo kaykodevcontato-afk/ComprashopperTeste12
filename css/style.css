@@ -888,3 +888,10 @@ input,select,textarea{max-width:100%;min-width:0}
 #dropatacadoContent[hidden],#achouProductsContent[hidden],#geekProductsContent[hidden]{display:none!important;}
 .encomendas-heading-actions .section-toggle{flex:0 0 auto;}
 @media(max-width:760px){.encomendas-heading-actions .section-toggle{width:100%;}.section-toggle-row{margin:14px 0 10px;}}
+
+/* Melhorias de acessibilidade e mobile */
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--navy);color:#fff;padding:10px 16px;border-radius:0 0 12px 0;z-index:100;font-weight:800}
+.skip-link:focus{left:0}
+:focus-visible{outline:3px solid rgba(8,116,199,.55);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (max-width:650px){.form-grid input,.form-grid textarea,.form-grid select{font-size:16px}}

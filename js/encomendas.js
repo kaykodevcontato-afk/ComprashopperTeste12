@@ -21,7 +21,7 @@
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
   try {
     const parsed = JSON.parse(catalogNode.textContent || '[]');
-    items = Array.isArray(parsed) ? parsed.filter(item => item && item.name && item.price != null) : [];
+    items = Array.isArray(parsed) ? parsed.filter(item => item && item.name && item.price != null && item.example !== true) : []; // exemplos fora da vitrine
   } catch (error) { console.error('Confira o JSON de produtos do CompraÊ DropAtacado.', error); }
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -99,6 +99,10 @@
     event.preventDefault();
     if (!quoteCart.length) { alert('Adicione pelo menos um produto à sua solicitação de orçamento.'); return; }
     const data = new FormData(form);
+    const phoneDigits=String(data.get('telefone')||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');
+    const cepDigits=String(data.get('cep')||'').replace(/\D/g,'');
+    if(phoneDigits.length<10||phoneDigits.length>11){alert('Confira o telefone: informe DDD + número (10 ou 11 dígitos).');return;}
+    if(cepDigits.length!==8){alert('Confira o CEP: ele deve ter 8 dígitos.');return;}
     const productLines = quoteCart.map((row, index) => {
       const item = items.find(product => String(product.id) === String(row.id));
       return `${index + 1}. ${item.name}\n   Quantidade: ${row.quantity}\n   Prazo estimado: ${item.deliveryEstimate || 'A confirmar'}`;
@@ -119,8 +123,16 @@
       'Solicito orçamento dos produtos e quantidades acima, incluindo preço, disponibilidade, quantidade mínima e condições de entrega.',
       'Esta mensagem é apenas uma solicitação de orçamento. Não confirma compra nem gera cobrança.'
     ].join('\n');
+    // Não apaga a lista aqui: o site não sabe se o cliente tocou em Enviar
+    // no app de e-mail. A lista fica guardada e pode ser limpa no botão abaixo.
     window.location.href = `mailto:${RECEIVER}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    quoteCart = []; persist(); renderCart(); render(); closeCart(); form.reset();
+    const clearButton=document.getElementById('clearQuoteCart');
+    if(clearButton) clearButton.hidden=false;
+    alert('Confira a solicitação no seu aplicativo de e-mail e toque em Enviar. Sua lista continua guardada aqui até você limpar.');
+  });
+  document.getElementById('clearQuoteCart')?.addEventListener('click', () => {
+    quoteCart = []; persist(); renderCart(); render(); form.reset();
+    document.getElementById('clearQuoteCart').hidden = true; closeCart();
   });
   render();
 })();

@@ -18,11 +18,11 @@ A pasta `functions/api/order-email.js` é uma Cloudflare Pages Function. Ela **n
 2. No painel do Cloudflare Pages, abra o projeto e vá em **Settings → Variables and Secrets**.
 3. Cadastre `RESEND_API_KEY` com a chave secreta do Resend.
 4. Cadastre `EMAIL_FROM` com o remetente validado no Resend, por exemplo `CompraÊ <pedidos@seudominio.com>`.
-5. Opcionalmente, cadastre `ALLOWED_ORIGIN` com o domínio do site.
+5. Cadastre `ALLOWED_ORIGIN` com o domínio do site (ex.: `https://seudominio.com`). Sem ele, a função só aceita pedidos vindos do próprio domínio onde está hospedada.
 6. Faça novo deploy incluindo a pasta `functions`.
 7. Teste um pedido real e confirme o recebimento dos dois PDFs.
 
-O site chama a rota `/api/order-email`. No GitHub Pages puro, essa rota não existe; nesse caso o envio automático com anexos não funcionará. É necessário hospedar a aplicação no Cloudflare Pages (ou configurar um backend equivalente).
+ATENÇÃO: hoje o site NÃO chama a rota `/api/order-email` — o pedido é enviado pelo aplicativo de e-mail do cliente (mailto) ou copiado para o Instagram. A função está pronta e testada, mas para o envio automático funcionar é preciso ligar o checkout do `js/app.js` nela. No GitHub Pages puro, essa rota não existe; nesse caso o envio automático com anexos não funcionará. É necessário hospedar a aplicação no Cloudflare Pages (ou configurar um backend equivalente).
 
 ## Impressão em impressora térmica 58 mm
 

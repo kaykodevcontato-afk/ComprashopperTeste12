@@ -146,3 +146,35 @@ ATUALIZAÇÃO v1.0.50 — ORGANIZAÇÃO VERTICAL DAS SEÇÕES
 - Removida margem negativa do texto de unidade dos produtos.
 - Grades configuradas para manter os cartões alinhados e com altura própria.
 - Mantidas as funcionalidades e a identidade visual existentes.
+
+
+MELHORIAS — REVISÃO DE 27/12/2026
+- Produtos marcados com "example": true NÃO aparecem mais na vitrine
+  (DropAtacado, Achou! e GEEK). Para publicar um produto real, cadastre-o
+  sem o campo example (ou com "example": false) e confira o preço.
+  Enquanto só houver exemplos, essas seções mostram o aviso de "em breve".
+- Carrinho principal protegido: se o localStorage estiver corrompido ou
+  indisponível (ex.: navegação privada), o site abre com carrinho vazio
+  em vez de quebrar. Quantidades têm teto de 999.
+- DropAtacado não apaga mais a lista ao abrir o e-mail: a lista fica
+  guardada e o cliente limpa no botão "Já enviei — limpar minha lista".
+- Validação de telefone (DDD + 10/11 dígitos) e CEP (8 dígitos) nos três
+  formulários; campos com autocomplete e limite de tamanho.
+- Busca de produtos ignora acento (buscar "feijao" acha "Feijão") e
+  também procura na descrição.
+- Campos do catálogo escapados no HTML (proteção contra XSS se algum
+  cadastro vier com código malicioso); imagens só de assets/ ou https://.
+- Acessibilidade: link "Pular para os produtos", foco visível no teclado,
+  respeito a "reduzir movimento", botões de quantidade com rótulo, e
+  campos de formulário com 16px no celular (evita zoom automático no iPhone).
+- Favicon e etiquetas de compartilhamento (Open Graph) adicionados.
+- functions/api/order-email.js: corrigido para o formato do Cloudflare
+  Pages (onRequest), CORS restrito ao domínio do site/ALLOWED_ORIGIN,
+  validação de tamanho/formato dos campos, erro do Resend sem vazar
+  detalhe, e PDFs com várias páginas quando o pedido é grande.
+  ATENÇÃO: a função continua NÃO sendo chamada pelo site (o pedido vai
+  por mailto/Instagram). Para usar o envio automático, é preciso ligar
+  o checkout nela e configurar RESEND_API_KEY, EMAIL_FROM e
+  ALLOWED_ORIGIN no Cloudflare Pages (ver docs/CONFIGURAR-EMAIL.md).
+  Os preços enviados a essa função vêm do navegador do cliente: confira
+  sempre o total antes de confirmar o pedido.

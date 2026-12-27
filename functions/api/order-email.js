@@ -24,21 +24,28 @@ function wrap(value, max) {
   if(line) lines.push(line); return lines;
 }
 function makePdf(lines, pageWidth, pageHeight, fontSize, margin, lineGap) {
-  let content="BT\n/F1 "+fontSize+" Tf\n";
-  let y=pageHeight-margin;
-  for(const line of lines){
-    content+="1 0 0 1 "+margin+" "+y+" Tm ("+ascii(line)+") Tj\n";
-    y-=lineGap;
-  }
-  content+="ET";
-  const stream=content;
+  // Quebra em várias páginas quando as linhas não cabem (antes o excedente sumia).
+  const perPage=Math.max(1,Math.floor((pageHeight-margin*2)/lineGap));
+  const pages=[];
+  for(let i=0;i<lines.length;i+=perPage) pages.push(lines.slice(i,i+perPage));
+  if(!pages.length) pages.push([]);
   const objects=[
     "<< /Type /Catalog /Pages 2 0 R >>",
-    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>`,
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`
+    `<< /Type /Pages /Kids [${pages.map((_,i)=>`${3+i*2} 0 R`).join(" ")}] /Count ${pages.length} >>`
   ];
+  const fontId=3+pages.length*2;
+  pages.forEach((pageLines,i)=>{
+    let content="BT\n/F1 "+fontSize+" Tf\n";
+    let y=pageHeight-margin;
+    for(const line of pageLines){
+      content+="1 0 0 1 "+margin+" "+y+" Tm ("+ascii(line)+") Tj\n";
+      y-=lineGap;
+    }
+    content+="ET";
+    objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 ${fontId} 0 R >> >> /Contents ${4+i*2} 0 R >>`);
+    objects.push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+  });
+  objects.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
   let pdf="%PDF-1.4\n%COMPRAE\n"; const offsets=[0];
   objects.forEach((obj,i)=>{offsets.push(pdf.length);pdf+=(i+1)+" 0 obj\n"+obj+"\nendobj\n";});
   const xref=pdf.length; pdf+="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";
@@ -111,17 +118,28 @@ function buildOrderPdfs(order, orderId, items, subtotal) {
   ];
 }
 
-export default {
-  async fetch(request, env) {
-    const origin=env.ALLOWED_ORIGIN||"*";
+async function handleOrderEmail(request, env) {
+    // CORS: só o domínio do site (ALLOWED_ORIGIN) ou a própria origem.
+    const reqOrigin=request.headers.get("Origin")||"";
+    const allowed=env.ALLOWED_ORIGIN||"";
+    let corsOrigin="";
+    if(allowed){ if(reqOrigin===allowed) corsOrigin=allowed; }
+    else if(reqOrigin){ try{ if(new URL(reqOrigin).host===new URL(request.url).host) corsOrigin=reqOrigin; }catch(_){} }
+    if(reqOrigin && !corsOrigin) return json({error:"Origem nao permitida."},403);
     if(request.method==="OPTIONS") return new Response(null,{status:204,headers:{
-      "Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"POST, OPTIONS",
-      "Access-Control-Allow-Headers":"Content-Type"}});
+      ...(corsOrigin?{"Access-Control-Allow-Origin":corsOrigin}:{}),"Access-Control-Allow-Methods":"POST, OPTIONS",
+      "Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"}});
     if(request.method!=="POST") return json({error:"Metodo nao permitido."},405);
     if(!env.RESEND_API_KEY||!env.EMAIL_FROM) return json({error:"Servico de e-mail ainda nao configurado."},503);
     let order; try{order=await request.json();}catch{return json({error:"Dados do pedido invalidos."},400);}
     const required=["nome","telefone","endereco","numero","bairro","pagamento"];
     if(required.some(k=>!String(order[k]||"").trim())) return json({error:"Preencha os campos obrigatorios."},400);
+    // Limites de tamanho e formatos básicos (evita abuso/spam gigante).
+    const limits={nome:80,telefone:20,email:120,endereco:120,numero:12,bairro:60,referencia:120,observacoes:500,pagamento:40,cep:9,instagram:40};
+    for(const [k,max] of Object.entries(limits)) if(order[k]!=null) order[k]=String(order[k]).slice(0,max);
+    if(order.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(order.email)) return json({error:"E-mail invalido."},400);
+    const phoneDigits=String(order.telefone).replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,"");
+    if(phoneDigits.length<10||phoneDigits.length>11) return json({error:"Telefone invalido."},400);
     if(!Array.isArray(order.items)||order.items.length<1||order.items.length>50) return json({error:"Carrinho invalido."},400);
     const items=order.items.map(item=>({
       name:String(item.name||"Produto").slice(0,120),
@@ -139,7 +157,11 @@ export default {
     const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{
       "Authorization":`Bearer ${env.RESEND_API_KEY}`,"Content-Type":"application/json"},
       body:JSON.stringify({from:env.EMAIL_FROM,to:[DESTINATION],subject:`Pedido ${orderId} — CompraÊ`,html,attachments})});
-    if(!response.ok){const detail=await response.text();return json({error:"Falha ao enviar o e-mail.",detail:detail.slice(0,400)},502);}
-    return json({success:true,orderId,sentTo:DESTINATION,attachments:["A4","58mm"]});
-  }
-};
+    if(!response.ok){console.error("Resend recusou o envio:",response.status);return json({error:"Falha ao enviar o e-mail."},502);}
+    return json({success:true,orderId,attachments:["A4","58mm"]});
+}
+
+// Cloudflare Pages Functions chamam onRequest; o export default mantém
+// compatibilidade se o arquivo for usado como Worker.
+export async function onRequest(context){ return handleOrderEmail(context.request, context.env); }
+export default { fetch: handleOrderEmail };

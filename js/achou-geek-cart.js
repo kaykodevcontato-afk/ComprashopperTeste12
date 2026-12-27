@@ -9,7 +9,7 @@
   const readCatalog = (id, section) => {
     try {
       const parsed = JSON.parse($(id)?.textContent || '[]');
-      return Array.isArray(parsed) ? parsed.map(product => ({ ...product, section })) : [];
+      return Array.isArray(parsed) ? parsed.filter(p=>p&&p.example!==true).map(product => ({ ...product, section })) : [];
     } catch (error) { console.error(`Erro ao ler catálogo ${section}.`, error); return []; }
   };
   const products = [
@@ -79,7 +79,7 @@
       const key = `${section}::${button.dataset.addCatalog}`;
       if (!findProduct(key)) { console.error('Produto não encontrado no catálogo do carrinho:', key); return; }
       const existing = cart.find(row => row.key === key);
-      if (existing) existing.qty += 1; else cart.push({ key, qty: 1 });
+      if (existing) existing.qty = Math.min(999, existing.qty + 1); else cart.push({ key, qty: 1 });
       persist(); render();
       const original = button.textContent; button.textContent = '✓ Adicionado'; button.disabled = true;
       setTimeout(() => { button.textContent = original; button.disabled = false; }, 850);
@@ -88,7 +88,7 @@
   list.addEventListener('click', event => {
     const button = event.target.closest('[data-ag-qty]'); if (!button) return;
     const row = cart.find(item => item.key === button.dataset.agQty); if (!row) return;
-    row.qty += Number(button.dataset.delta);
+    row.qty = Math.min(999, row.qty + Number(button.dataset.delta));
     if (row.qty <= 0) cart = cart.filter(item => item !== row);
     persist(); render();
   });
@@ -99,8 +99,13 @@
     event.preventDefault();
     if (!cart.length || !event.currentTarget.reportValidity()) return;
     customer = Object.fromEntries(new FormData(event.currentTarget).entries());
-    const next = Number(localStorage.getItem('compraeAgLastOrder') || 0) + 1;
-    localStorage.setItem('compraeAgLastOrder', String(next));
+    const phoneDigits=String(customer.telefone||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');
+    const cepDigits=String(customer.cep||'').replace(/\D/g,'');
+    if(phoneDigits.length<10||phoneDigits.length>11){alert('Confira o telefone: informe DDD + número (10 ou 11 dígitos).');return;}
+    if(cepDigits.length!==8){alert('Confira o CEP: ele deve ter 8 dígitos.');return;}
+    customer.cep=cepDigits.replace(/^(\d{5})(\d{3})$/,'$1-$2');
+    let next = 1;
+    try{ next = (Number(localStorage.getItem('compraeAgLastOrder')) || 0) + 1; localStorage.setItem('compraeAgLastOrder', String(next)); }catch(_){}
     orderNumber = String(next).padStart(6, '0');
     checkoutModal.classList.remove('show'); sendModal.classList.add('show');
   });
