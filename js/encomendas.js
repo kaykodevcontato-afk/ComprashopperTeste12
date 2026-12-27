@@ -107,10 +107,6 @@
       const item = items.find(product => String(product.id) === String(row.id));
       return `${index + 1}. ${item.name}\n   Quantidade: ${row.quantity}\n   Prazo estimado: ${item.deliveryEstimate || 'A confirmar'}`;
     });
-    const internalLines = quoteCart.map(row => {
-      const item = items.find(product => String(product.id) === String(row.id));
-      return `${item.name} | Quantidade: ${row.quantity} | Origem: ${item.store || 'Não informada'} | Preço de referência: ${money(item.price)} | Link: ${item.sourceUrl || 'Não informado'}`;
-    });
     const subject = `Solicitação de orçamento CompraÊ DropAtacado - ${data.get('nome')} - ${quoteCart.length} produto(s)`;
     const body = [
       'SOLICITAÇÃO DE ORÇAMENTO — COMPRAÊ DROPATACADO', '', 'PRODUTOS SOLICITADOS', ...productLines, '',
@@ -119,7 +115,7 @@
       `CEP: ${data.get('cep')}`, `Endereço: ${data.get('endereco')}, Nº ${data.get('numero')}`,
       `Bairro: ${data.get('bairro')}`, `Ponto de referência: ${data.get('referencia') || 'Não informado'}`,
       `Observações: ${data.get('observacoes') || 'Nenhuma'}`,
-      '', 'INFORMAÇÕES INTERNAS PARA A EQUIPE COMPRAÊ', ...internalLines, '',
+      '',
       'Solicito orçamento dos produtos e quantidades acima, incluindo preço, disponibilidade, quantidade mínima e condições de entrega.',
       'Esta mensagem é apenas uma solicitação de orçamento. Não confirma compra nem gera cobrança.'
     ].join('\n');

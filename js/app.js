@@ -392,11 +392,10 @@ function printFullCatalog(){
     if(!items.length) return;
     const rows = items.map(product => {
       const supplier = product.store || product.supplier || product.vendor || product.supplierName || "";
-      const supplierLink = product.sourceUrl || product.supplierUrl || product.vendorUrl || product.productUrl || "";
       const price = options.price ? options.price(product) : priceFor(product);
-      return `<tr><td><strong>${safe(product.name)}</strong>${supplier ? `<br><small>Fornecedor: ${safe(supplier)}</small>` : ""}</td><td>${safe(product.description || product.recommendation || "—")}</td><td>${price}</td><td>${safe(product.unit || product.weight || product.modality || "unidade")}</td><td>${safe(stockValue(product))}</td><td>${linkCell(supplierLink)}</td></tr>`;
+      return `<tr><td><strong>${safe(product.name)}</strong>${supplier ? `<br><small>Fornecedor: ${safe(supplier)}</small>` : ""}</td><td>${safe(product.description || product.recommendation || "—")}</td><td>${price}</td><td>${safe(product.unit || product.weight || product.modality || "unidade")}</td><td>${safe(stockValue(product))}</td></tr>`;
     }).join("");
-    sections.push(`<section><h2>${safe(title)} <small>(${items.length} produtos)</small></h2>${subtitle ? `<p class="note">${safe(subtitle)}</p>` : ""}<table><thead><tr><th>Produto / fornecedor</th><th>Descrição</th><th>Preço</th><th>Unidade</th><th>Estoque</th><th>Link fornecedor/produto</th></tr></thead><tbody>${rows}</tbody></table></section>`);
+    sections.push(`<section><h2>${safe(title)} <small>(${items.length} produtos)</small></h2>${subtitle ? `<p class="note">${safe(subtitle)}</p>` : ""}<table><thead><tr><th>Produto / fornecedor</th><th>Descrição</th><th>Preço</th><th>Unidade</th><th>Estoque</th></tr></thead><tbody>${rows}</tbody></table></section>`);
   };
   ["Mercado", "Pet Shop", "Frutas e Hortifruti", "Farmácia"].forEach(category => addSection(category, "", products.filter(product => product.category === category)));
 
