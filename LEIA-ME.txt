@@ -291,3 +291,27 @@ ATUALIZAÇÃO v1.8.1 — TAXA DE SERVIÇO 5% (28/12/2026)
   ao entregador.
 - Exemplo: produtos R$ 54,60 + serviço R$ 2,73 + entrega R$ 8,00
   = total R$ 65,33.
+
+
+ATUALIZAÇÃO v1.9.0 — PREÇOS EM MASSA POR LOJA (28/12/2026)
+- Painel ganhou a seção 4: atualizar preços de uma loja de uma vez.
+- Informe nome da loja, escolha o index.html atual e cole lista
+  ID; nome; novo preço (ou nome; preço, ou ID; preço), inclusive
+  colando do Excel/planilha.
+- Alternativa: ajuste percentual em todos os produtos da loja.
+- Painel mostra relatório antes/depois, itens não encontrados e
+  produtos com variações para conferir, e baixa o index.html novo.
+- Produtos novos de loja parceira passam a gravar storeName junto
+  do pickupName para ligar todos os produtos à loja.
+
+
+ATUALIZAÇÃO v1.9.1 — ESCOLHER PRODUTOS PARA ALTERAR (28/12/2026)
+- Seção 4 do painel agora carrega os produtos da loja e permite
+  marcar só os produtos que serão alterados.
+- Plano define o teto: Vitrine 10, Destaque 30, Parceiro+ 60
+  alterações/mês; campo de quantidade permite escolher menos,
+  por exemplo 20 produtos.
+- Busca por nome/ID, botão selecionar quantidade escolhida,
+  limpar seleção e contador de selecionados.
+- Lista colada marca automaticamente os encontrados respeitando
+  o limite; percentual vale só para os selecionados.

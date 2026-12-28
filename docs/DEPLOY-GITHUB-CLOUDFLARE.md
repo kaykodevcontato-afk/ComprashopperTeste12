@@ -1,10 +1,10 @@
-# CompraÊ — GitHub + Cloudflare Worker (v1.8.1)
+# CompraÊ — GitHub + Cloudflare Worker (v1.9.1)
 
 O projeto continua no **GitHub** (`kaykodevcontato-afk/ComprashopperTeste12`). O **Cloudflare Worker** `comprashopperteste12` publica o site a partir do repositório, serve os arquivos estáticos de `dist/` e roda `/api/order-email` com os segredos escondidos no servidor.
 
 ## Antes de clicar em Deploy
 
-Suba a **v1.8.1** no GitHub. Na raiz do repositório precisam estar:
+Suba a **v1.9.1** no GitHub. Na raiz do repositório precisam estar:
 
 ```text
 index.html
@@ -70,7 +70,7 @@ Depois de cadastrar ou trocar segredo, faça novo deploy: envie um commit pequen
 4. Adicione um produto do CompraÊ Produtos ao carrinho.
 5. No carrinho e no checkout, confira a **entrega fixa de R$ 8,00** já incluída no total.
 6. Confira taxa e distância. Exemplo: rota total de 3,4 km = **R$ 7,00**.
-7. Se a entrega não aparecer como R$ 8,00, confira se a v1.8.1 está no GitHub e se houve novo deploy.
+7. Se a entrega não aparecer como R$ 8,00, confira se a v1.9.1 está no GitHub e se houve novo deploy.
 
 ## Domínio próprio
 
@@ -78,4 +78,4 @@ Quando tiver domínio, adicione o domínio ao Worker e atualize `ALLOWED_ORIGIN`
 
 ## Atualizações futuras
 
-Cada push na branch de produção do GitHub gera novo deploy automático. Continue versionando os zips entregues, por exemplo `Comprashopper-melhorado-v1.8.1.zip`, mas a fonte oficial do projeto é o repositório.
+Cada push na branch de produção do GitHub gera novo deploy automático. Continue versionando os zips entregues, por exemplo `Comprashopper-melhorado-v1.9.1.zip`, mas a fonte oficial do projeto é o repositório.

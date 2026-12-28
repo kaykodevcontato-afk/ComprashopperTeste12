@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel de cadastro — CompraÊ v1.0.0</title>
+<title>Painel de cadastro — CompraÊ v1.9.1</title>
 <style>
 :root{--navy:#071b3a;--blue:#087fbd;--cyan:#19c2e6;--orange:#ff7a1a;--bg:#eef7fc;--card:#fff;--text:#10233f;--muted:#5b6b82;--ok:#0a7a42}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -17,6 +17,11 @@ pre{white-space:pre-wrap;word-break:break-word;background:#071b3a;color:#eaf7ff;
 button{border:0;border-radius:11px;padding:13px 16px;font:inherit;font-weight:750;cursor:pointer;background:var(--blue);color:#fff}button.orange{background:var(--orange)}button:active{transform:scale(.99)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.msg{font-weight:700;color:var(--ok);min-height:20px}.warn{color:#b42318}
 ol{line-height:1.6;margin:8px 0 0;padding-left:22px}
+.bulk-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}.bulk-count{font-weight:800;color:var(--blue)}
+.bulk-list{display:grid;gap:8px;max-height:460px;overflow:auto;padding-right:4px}
+.bulk-item{display:grid;grid-template-columns:auto 1fr 130px;gap:10px;align-items:center;border:1.5px solid #d7e6f2;border-radius:12px;padding:10px;background:#f8fcff}
+.bulk-item input[type=checkbox]{width:22px;height:22px}.bulk-item small{display:block;color:var(--muted);font-weight:500;margin-top:2px}
+.bulk-item input[type=text]{padding:10px}@media(max-width:640px){.bulk-item{grid-template-columns:auto 1fr}.bulk-item input[type=text]{grid-column:2}}
 </style>
 </head>
 <body>
@@ -46,7 +51,7 @@ ol{line-height:1.6;margin:8px 0 0;padding-left:22px}
 </div>
 <label style="margin-top:12px">Descrição<textarea id="description" placeholder="Descrição curta e verdadeira do produto"></textarea></label>
 <h2 style="margin-top:18px">Loja local de coleta <span class="badge">CompraÊ Produtos</span></h2>
-<p class="hint">Opcional. Preencha para produtos de loja parceira: a entrega soma <strong>base CompraÊ → loja → cliente</strong>. Sem preencher, a coleta é considerada na base (Rua Artur Lício, 97, Centro). Use só endereço público da loja parceira — fornecedor de dropshipping continua na parte privada abaixo.</p>
+<p class="hint">Preencha para produtos de loja parceira. O nome da loja liga todos os produtos dela e permite atualizar os preços em massa na seção 4. Use só endereço público da loja parceira — fornecedor de dropshipping continua na parte privada abaixo.</p>
 <div class="grid">
 <label>Nome da loja parceira<input id="pickupName" placeholder="Ex.: Mercado Parceiro"></label>
 <label>Endereço da loja<input id="pickupAddress" placeholder="Rua, número, bairro, Arcoverde-PE"></label>
@@ -78,6 +83,38 @@ ol{line-height:1.6;margin:8px 0 0;padding-left:22px}
 <li>Cola a linha do fornecedor só na sua planilha. Nunca publique a planilha junto com o site.</li>
 </ol>
 </section>
+
+<section class="card">
+<h2>4. Atualizar preços de uma loja de uma vez</h2>
+<p class="hint">Escolha a loja e o plano, carregue os produtos dela e <strong>marque só os produtos que quer alterar</strong>. O painel respeita a quantidade de alterações do plano: Vitrine até 10, Destaque até 30 e Parceiro+ até 60 por mês. Você também pode escolher uma quantidade menor, por exemplo 20 no Destaque ou Parceiro+.</p>
+<div class="grid">
+<label>Nome da loja cadastrada<input id="bulkStore" placeholder="Ex.: Mercado Parceiro"></label>
+<label>Arquivo index.html atual<input id="bulkIndexFile" type="file" accept=".html,text/html"></label>
+<label>Plano da loja
+<select id="bulkPlan">
+<option value="10">Vitrine — até 10 alterações/mês</option>
+<option value="30" selected>Destaque — até 30 alterações/mês</option>
+<option value="60">Parceiro+ — até 60 alterações/mês</option>
+</select></label>
+<label>Quantidade que quer alterar agora<input id="bulkQty" type="number" min="1" max="30" value="20" inputmode="numeric"></label>
+<label>Ajuste percentual nos selecionados (opcional)<input id="bulkPercent" inputmode="decimal" placeholder="Ex.: 10 para +10% ou -5 para -5%"></label>
+<label>Buscar produto da loja<input id="bulkSearch" placeholder="Digite parte do nome"></label>
+</div>
+<div class="bulk-tools">
+<button id="bulkLoad" type="button">Carregar produtos da loja</button>
+<button id="bulkSelectQty" type="button">Selecionar quantidade escolhida</button>
+<button id="bulkClear" type="button">Limpar seleção</button>
+<span class="bulk-count" id="bulkCount">0 selecionado(s)</span>
+</div>
+<div class="bulk-list" id="bulkList"><p class="hint">Carregue os produtos para escolher quais preços serão alterados.</p></div>
+<label style="margin-top:14px">Lista de preços novos (opcional)<textarea id="bulkPrices" style="min-height:120px" placeholder="Cole a lista da loja. O painel marca automaticamente os produtos encontrados, respeitando a quantidade escolhida.
+Ex.:
+101; Leite integral; 6,49
+102; Arroz 5 kg; 27,90"></textarea></label>
+<p class="hint">Você pode digitar o preço novo direto na lista de produtos, colar a lista da loja ou usar o ajuste percentual. Só produto marcado entra na atualização.</p>
+<div class="row"><button id="bulkPreview" type="button">Conferir atualização</button><button id="bulkDownload" class="orange" type="button" disabled>Baixar index.html atualizado</button><span class="msg" id="bulkMsg"></span></div>
+<pre id="bulkReport">Nenhuma atualização conferida ainda.</pre>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -94,7 +131,7 @@ function render(){
   if($('unit').value.trim())product.unit=$('unit').value.trim();
   product.image=$('image').value.trim();
   if($('delivery').value.trim())product.deliveryEstimate=$('delivery').value.trim();
-  if($('pickupName').value.trim())product.pickupName=$('pickupName').value.trim();
+  if($('pickupName').value.trim()){product.pickupName=$('pickupName').value.trim();product.storeName=$('pickupName').value.trim();}
   if($('pickupAddress').value.trim())product.pickupAddress=$('pickupAddress').value.trim();
   const pickupLat=Number($('pickupLat').value.trim().replace(',','.'));
   const pickupLng=Number($('pickupLng').value.trim().replace(',','.'));
@@ -113,6 +150,221 @@ async function copyText(text,msg){
 fields.forEach(id=>$(id).addEventListener('input',render));
 $('copyProduct').onclick=()=>copyText($('productOut').textContent,'msg1');
 $('copySheet').onclick=()=>copyText($('sheetOut').textContent,'msg2');
+
+
+const normalizeName=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const parseMoney=value=>{const raw=String(value||'').replace(/R\$/gi,'').trim().replace(/\./g,'').replace(',','.');const n=Number(raw);return Number.isFinite(n)&&n>0?Math.round(n*100)/100:null};
+const moneyBR=value=>Number(value).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+let bulkUpdatedHtml='';
+let bulkCatalogs=[];
+let bulkProducts=[];
+let bulkState=new Map();
+function bulkLimit(){
+  const planMax=Number($('bulkPlan').value)||10;
+  const qty=Math.floor(Number($('bulkQty').value)||planMax);
+  return Math.max(1,Math.min(planMax,qty));
+}
+function syncBulkQty(){
+  const planMax=Number($('bulkPlan').value)||10;
+  $('bulkQty').max=planMax;
+  if(Number($('bulkQty').value)>planMax)$('bulkQty').value=planMax;
+  if(Number($('bulkQty').value)<1)$('bulkQty').value=1;
+  updateBulkCount();
+}
+function saveBulkState(){
+  document.querySelectorAll('.bulk-item').forEach(row=>{
+    const key=row.dataset.key;
+    const box=row.querySelector('.bulk-check');
+    const input=row.querySelector('.bulk-new-price');
+    bulkState.set(key,{checked:Boolean(box?.checked),value:input?.value||'',manual:input?.dataset.manual||''});
+  });
+}
+function selectedBulkItems(){saveBulkState();return [...bulkState.entries()].filter(([,state])=>state.checked).map(([key])=>({dataset:{key}}));}
+function updateBulkCount(){
+  const selected=selectedBulkItems().length;
+  $('bulkCount').textContent=`${selected} de ${bulkLimit()} selecionado(s)`;
+  document.querySelectorAll('.bulk-check:not(:checked)').forEach(box=>box.disabled=selected>=bulkLimit());
+  saveBulkState();
+}
+function parseBulkList(text){
+  const rows=[];const errors=[];
+  String(text||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean).forEach((line,index)=>{
+    const parts=line.split(/\t|;|\|/).map(part=>part.trim()).filter(Boolean);
+    if(parts.length<2){errors.push(`Linha ${index+1}: formato não reconhecido (${line})`);return;}
+    const price=parseMoney(parts[parts.length-1]);
+    if(price===null){errors.push(`Linha ${index+1}: preço inválido (${line})`);return;}
+    let id='';let name='';
+    if(parts.length>=3){id=parts[0];name=parts.slice(1,-1).join(' ');}
+    else if(/^\d+$/.test(parts[0]))id=parts[0];
+    else name=parts[0];
+    rows.push({id,name,price,line:index+1});
+  });
+  return {rows,errors};
+}
+async function loadBulkProducts(){
+  const store=$('bulkStore').value.trim();
+  const file=$('bulkIndexFile').files[0];
+  if(!store)throw new Error('Informe o nome da loja cadastrada.');
+  if(!file)throw new Error('Escolha o arquivo index.html atual.');
+  const html=await file.text();
+  bulkCatalogs=[];bulkProducts=[];
+  const blockPattern=/(<script\s+type="application\/json"\s+id="([^"]+)">)([\s\S]*?)(<\/script>)/g;
+  let match;
+  while((match=blockPattern.exec(html))){
+    let products;
+    try{products=JSON.parse(match[3]);}catch(e){continue;}
+    if(!Array.isArray(products))continue;
+    const catalog={id:match[2],open:match[1],close:match[4],products};
+    bulkCatalogs.push(catalog);
+    products.forEach((product,index)=>{
+      const productStore=product.storeName||product.pickupName||product.partnerStore||'';
+      if(normalizeName(productStore)===normalizeName(store)){
+        bulkProducts.push({key:`${catalog.id}:${index}`,catalogId:catalog.id,index,product});
+      }
+    });
+  }
+  if(!bulkCatalogs.length)throw new Error('Não encontrei catálogos JSON nesse arquivo. Confira se escolheu o index.html certo.');
+  if(!bulkProducts.length)throw new Error(`Nenhum produto encontrado para a loja “${store}”. Confira se o nome está igual ao cadastro (storeName/pickupName).`);
+  bulkProducts.sort((a,b)=>String(a.product.name).localeCompare(String(b.product.name),'pt-BR'));
+  renderBulkList();
+  applyBulkListToSelection(false);
+  $('bulkReport').textContent=`Loja: ${store}\nProdutos encontrados: ${bulkProducts.length}\nLimite desta atualização: ${bulkLimit()} produto(s)\n\nMarque os produtos, confira os preços novos e clique em Conferir atualização.`;
+  return html;
+}
+function renderBulkList(){
+  saveBulkState();
+  const search=normalizeName($('bulkSearch').value);
+  const visible=bulkProducts.filter(item=>!search||normalizeName(item.product.name).includes(search)||String(item.product.id).includes(search));
+  $('bulkList').innerHTML=visible.length?visible.map(item=>{
+    const p=item.product;
+    const price=Number(p.price);
+    const state=bulkState.get(item.key)||{};
+    const value=state.value||(Number.isFinite(price)?price.toFixed(2).replace('.',','):'');
+    return `<div class="bulk-item" data-key="${escapeHtml(item.key)}">
+      <input class="bulk-check" type="checkbox" data-key="${escapeHtml(item.key)}" ${state.checked?'checked':''} aria-label="Selecionar ${escapeHtml(p.name)}">
+      <label>${escapeHtml(p.name)}<small>ID ${escapeHtml(p.id)} · ${escapeHtml(item.catalogId)} · atual: ${Number.isFinite(price)?moneyBR(price):'sem preço'}</small></label>
+      <input class="bulk-new-price" type="text" inputmode="decimal" data-key="${escapeHtml(item.key)}" data-manual="${escapeHtml(state.manual||'')}" value="${escapeHtml(value)}" aria-label="Preço novo de ${escapeHtml(p.name)}">
+    </div>`;
+  }).join(''):'<p class="hint">Nenhum produto encontrado nessa busca.</p>';
+  document.querySelectorAll('.bulk-check').forEach(box=>box.addEventListener('change',()=>{
+    if(selectedBulkItems().length>bulkLimit()){box.checked=false;$('bulkMsg').textContent=`Limite de ${bulkLimit()} alterações nesta atualização.`;}
+    updateBulkCount();
+  }));
+  document.querySelectorAll('.bulk-new-price').forEach(input=>input.addEventListener('input',()=>{
+    input.dataset.manual='1';
+    const box=document.querySelector(`.bulk-check[data-key="${CSS.escape(input.dataset.key)}"]`);
+    if(box&&!box.checked&&selectedBulkItems().length<bulkLimit())box.checked=true;
+    updateBulkCount();
+  }));
+  updateBulkCount();
+}
+function applyBulkListToSelection(showMessage=true){
+  if(!bulkProducts.length)return;
+  const {rows,errors}=parseBulkList($('bulkPrices').value);
+  if(!rows.length)return;
+  const byId=new Map();const byName=new Map();
+  rows.forEach(row=>{if(row.id)byId.set(String(row.id),row);if(row.name)byName.set(normalizeName(row.name),row);});
+  let marked=0;let skipped=0;const used=new Set();
+  bulkState.forEach(state=>state.checked=false);
+  document.querySelectorAll('.bulk-check').forEach(box=>box.checked=false);
+  bulkProducts.forEach(item=>{
+    const row=byId.get(String(item.product.id))||byName.get(normalizeName(item.product.name));
+    if(!row)return;
+    used.add(row);
+    const input=document.querySelector(`.bulk-new-price[data-key="${CSS.escape(item.key)}"]`);
+    const box=document.querySelector(`.bulk-check[data-key="${CSS.escape(item.key)}"]`);
+    const state=bulkState.get(item.key)||{};
+    state.value=row.price.toFixed(2).replace('.',',');state.manual='1';
+    if(marked<bulkLimit()){state.checked=true;marked++;}
+    else{state.checked=false;skipped++;}
+    bulkState.set(item.key,state);
+    if(input){input.value=state.value;input.dataset.manual='1';}
+    if(box)box.checked=state.checked;
+  });
+  const notFound=rows.filter(row=>!used.has(row));
+  updateBulkCount();
+  if(showMessage){
+    const parts=[`${marked} produto(s) marcado(s) pela lista.`];
+    if(skipped)parts.push(`${skipped} ficou(aram) fora pelo limite de ${bulkLimit()}.`);
+    if(notFound.length)parts.push(`${notFound.length} item(ns) da lista não encontrado(s) na loja.`);
+    if(errors.length)parts.push(errors.join(' '));
+    $('bulkMsg').textContent=parts.join(' ');
+  }
+}
+async function buildBulkUpdate(){
+  if(!bulkProducts.length)await loadBulkProducts();
+  const store=$('bulkStore').value.trim();
+  const selectedKeys=new Set(selectedBulkItems().map(box=>box.dataset.key));
+  if(!selectedKeys.size)throw new Error('Marque pelo menos um produto para alterar.');
+  if(selectedKeys.size>bulkLimit())throw new Error(`Você selecionou ${selectedKeys.size}, mas o limite escolhido é ${bulkLimit()}.`);
+  const percentRaw=$('bulkPercent').value.trim().replace(',','.');
+  const percent=percentRaw?Number(percentRaw):0;
+  if(percentRaw&&!Number.isFinite(percent))throw new Error('Ajuste percentual inválido.');
+  const changes=[];const warnings=[];
+  bulkProducts.forEach(item=>{
+    if(!selectedKeys.has(item.key))return;
+    const p=item.product;
+    const state=bulkState.get(item.key)||{};
+    const oldPrice=Number(p.price);
+    let newPrice=parseMoney(state.value);
+    if(percent!==0&&state.manual!=='1'){
+      if(!Number.isFinite(oldPrice)||oldPrice<=0){warnings.push(`${p.name}: sem preço atual válido para aplicar percentual.`);return;}
+      newPrice=Math.round(oldPrice*(1+percent/100)*100)/100;
+    }
+    if(newPrice===null){warnings.push(`${p.name}: preço novo inválido.`);return;}
+    if(Array.isArray(p.salesOptions)&&p.salesOptions.length)warnings.push(`${p.name}: tem variações/opções de venda; confira os preços das opções manualmente.`);
+    if(oldPrice===newPrice){changes.push(`= ${p.name}: continua ${moneyBR(newPrice)}`);return;}
+    p.price=newPrice;
+    changes.push(`✓ ${p.name}: ${Number.isFinite(oldPrice)?moneyBR(oldPrice):'sem preço'} → ${moneyBR(newPrice)}`);
+  });
+  const file=$('bulkIndexFile').files[0];
+  let html=await file.text();
+  bulkCatalogs.forEach(catalog=>{
+    const pattern=new RegExp(`(<script\\s+type="application/json"\\s+id="${catalog.id}">)([\\s\\S]*?)(</script>)`);
+    html=html.replace(pattern,`${catalog.open}\n${JSON.stringify(catalog.products,null,2)}\n${catalog.close}`);
+  });
+  const report=[`Loja: ${store}`,`Plano/limite: até ${Number($('bulkPlan').value)} alterações por mês`,`Quantidade escolhida: ${bulkLimit()}`,`Produtos selecionados: ${selectedKeys.size}`,'','ALTERAÇÕES',...(changes.length?changes:['Nenhum preço mudou.'])];
+  if(warnings.length)report.push('','CONFERIR',...warnings);
+  return {html,report:report.join('\n'),changed:changes.some(line=>line.startsWith('✓'))};
+}
+$('bulkPlan').addEventListener('change',syncBulkQty);
+$('bulkQty').addEventListener('input',syncBulkQty);
+$('bulkSearch').addEventListener('input',()=>{if(bulkProducts.length)renderBulkList();});
+$('bulkPrices').addEventListener('input',()=>applyBulkListToSelection(true));
+$('bulkLoad').onclick=async()=>{
+  $('bulkMsg').textContent='Carregando...';$('bulkDownload').disabled=true;bulkUpdatedHtml='';
+  try{await loadBulkProducts();$('bulkMsg').textContent='Produtos carregados ✅';}
+  catch(error){$('bulkReport').textContent=error.message;$('bulkMsg').textContent='';}
+};
+$('bulkSelectQty').onclick=()=>{
+  let count=0;
+  document.querySelectorAll('.bulk-check').forEach(box=>{
+    box.checked=count<bulkLimit();
+    if(box.checked)count++;
+  });
+  saveBulkState();
+  updateBulkCount();
+  $('bulkMsg').textContent=`${count} produto(s) selecionado(s).`;
+};
+$('bulkClear').onclick=()=>{
+  bulkState.forEach(state=>state.checked=false);
+  bulkState.forEach(state=>state.checked=false);
+  document.querySelectorAll('.bulk-check').forEach(box=>box.checked=false);
+  updateBulkCount();$('bulkMsg').textContent='Seleção limpa.';
+};
+$('bulkPreview').onclick=async()=>{
+  $('bulkMsg').textContent='Conferindo...';$('bulkDownload').disabled=true;bulkUpdatedHtml='';
+  try{const result=await buildBulkUpdate();bulkUpdatedHtml=result.html;$('bulkReport').textContent=result.report;$('bulkDownload').disabled=!result.changed;$('bulkMsg').textContent=result.changed?'Confira e baixe ✅':'Nada para baixar';}
+  catch(error){$('bulkReport').textContent=error.message;$('bulkMsg').textContent='';}
+};
+$('bulkDownload').onclick=()=>{
+  if(!bulkUpdatedHtml)return;
+  const blob=new Blob([bulkUpdatedHtml],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('bulkMsg').textContent='Baixado ✅ Suba esse index.html no GitHub.';
+};
+syncBulkQty();
 render();
 </script>
 </body>

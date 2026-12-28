@@ -1,4 +1,4 @@
-# CompraÊ — entrega fixa (v1.8.1)
+# CompraÊ — entrega fixa (v1.9.1)
 
 A taxa de entrega do **CompraÊ Produtos** é fixa: **R$ 8,00** por pedido.
 
