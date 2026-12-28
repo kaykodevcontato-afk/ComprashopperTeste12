@@ -315,3 +315,26 @@ ATUALIZAÇÃO v1.9.1 — ESCOLHER PRODUTOS PARA ALTERAR (28/12/2026)
   limpar seleção e contador de selecionados.
 - Lista colada marca automaticamente os encontrados respeitando
   o limite; percentual vale só para os selecionados.
+
+
+ATUALIZAÇÃO v1.9.2 — MODELO DOS PLANOS (28/12/2026)
+- Novo arquivo modelo.html, apenas demonstrativo e fora do deploy.
+- Mostra três lojas fictícias já contratadas e ativas, uma em cada
+  plano: Vitrine, Destaque e Parceiro+.
+- Compara posição, banner, selos, tamanho dos cards, limites de
+  produtos/alterações e apresentação dos produtos.
+- Carrinho interativo calcula taxa de serviço de 5% (mín. R$ 2,
+  máx. R$ 8), entrega fixa de R$ 8 e, nos bastidores, a
+  porcentagem do plano de cada loja.
+- Lojas, produtos e preços do modelo são fictícios e não devem
+  ser publicados como ofertas reais.
+
+
+ATUALIZAÇÃO v1.9.3 — EXEMPLO NA PÁGINA SEJA PARCEIRO (28/12/2026)
+- A página parceiros.html ganhou a seção “Exemplo dos planos”,
+  depois dos cartões Vitrine, Destaque e Parceiro+.
+- A seção mostra uma loja fictícia ativa em cada plano e como o
+  produto é apresentado em cada apresentação.
+- Botão “Abrir modelo completo dos planos” abre modelo.html.
+- modelo.html agora entra no deploy como demonstração pública,
+  com aviso de lojas, produtos e preços fictícios.

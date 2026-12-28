@@ -7,10 +7,12 @@ const dist = join(root, "dist");
 
 // Somente arquivos públicos do site entram no deploy.
 // painel-cadastro.html, docs, LEIA-ME, scripts e planilhas ficam fora.
+// modelo.html é demonstração pública ligada na página Seja parceiro.
 // src/worker.js e functions/ rodam no Cloudflare Worker e não vão em dist/.
 const publicEntries = [
   "index.html",
   "parceiros.html",
+  "modelo.html",
   "assets",
   "css",
   "js",
@@ -43,4 +45,4 @@ for (const entry of forbidden) {
   }
 }
 
-console.log("Build Cloudflare pronto em dist/ (painel e arquivos internos fora do deploy).");
+console.log("Build Cloudflare pronto em dist/ (painel e arquivos internos fora do deploy; modelo público incluído).");

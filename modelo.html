@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo CompraÊ — lojas com os 3 planos ativos</title>
+<meta name="description" content="Demonstração visual de como lojas Vitrine, Destaque e Parceiro+ aparecem no CompraÊ.">
+<style>
+:root{--navy:#082f68;--blue:#0754a6;--cyan:#087fc5;--orange:#ff8517;--ink:#17324f;--muted:#64798d;--line:#d7e6f2;--bg:#f4f9fd;--card:#fff;--green:#14804a;--gold:#f59e0b}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer}.wrap{width:min(1180px,calc(100% - 28px));margin:auto}
+.demo{background:#fff3d6;color:#7a4b00;text-align:center;font-weight:800;padding:10px 14px;border-bottom:1px solid #ffe0a3}
+header{background:linear-gradient(135deg,var(--navy),var(--blue) 58%,var(--cyan));color:#fff;padding:24px 0 30px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px}.logo{height:58px;max-width:260px;object-fit:contain;background:#fff;border-radius:16px;padding:7px 12px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:#ffffff22;border:1px solid #ffffff55;border-radius:999px;padding:7px 11px;font-weight:800;font-size:.86rem}
+h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.02;margin:28px 0 10px;max-width:780px}.lead{font-size:1.08rem;line-height:1.55;max-width:780px;color:#e8f5ff;margin:0}
+.toolbar{position:sticky;top:0;z-index:20;background:#fffffff2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 0}
+.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:2px}.tab{border:1.5px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:10px 15px;font-weight:850;white-space:nowrap}.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start;padding:24px 0 44px}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}.plan-card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 8px 24px #0754a612}
+.plan-card.featured{border-color:var(--orange);box-shadow:0 12px 30px #ff851724}.plan-card.premium{background:linear-gradient(150deg,#082f68,#0754a6);color:#fff;border-color:var(--navy)}
+.plan-card h2{margin:8px 0 4px;font-size:1.35rem}.price{font-size:1.55rem;font-weight:950}.price small{font-size:.9rem;font-weight:750}.muted{color:var(--muted)}.premium .muted{color:#d9edff}
+.status{display:inline-flex;background:#e8f7ef;color:var(--green);border-radius:999px;padding:5px 9px;font-size:.78rem;font-weight:900}.premium .status{background:#ffffff22;color:#fff}
+.plan-card ul{padding-left:19px;line-height:1.55;margin:12px 0 0}.usage{height:8px;background:#e6eef6;border-radius:999px;overflow:hidden;margin-top:8px}.usage span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--orange));border-radius:999px}
+.store{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:20px;margin:0 0 20px;box-shadow:0 10px 28px #0754a610}.store.destaque{border:2px solid #ffb15e}.store.parceiro{border:2px solid var(--navy);padding:0;overflow:hidden}
+.campaign{background:linear-gradient(120deg,var(--navy),var(--blue),var(--orange));color:#fff;padding:22px}.campaign h2{font-size:1.8rem;margin:8px 0 4px}.store-body{padding:20px}
+.store-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.store h2{margin:6px 0 4px}.store-meta{color:var(--muted);line-height:1.5}.badges{display:flex;gap:7px;flex-wrap:wrap}.badge{border-radius:999px;padding:6px 10px;font-size:.78rem;font-weight:900;background:#eaf5ff;color:var(--blue)}.badge.orange{background:#fff0df;color:#b45309}.badge.navy{background:var(--navy);color:#fff}.badge.green{background:#e8f7ef;color:var(--green)}
+.explain{background:#f7fbff;border:1px dashed #b9d6ec;border-radius:16px;padding:13px 15px;line-height:1.55;margin:16px 0}.destaque .explain{background:#fff8ef;border-color:#ffd2a1}.parceiro .explain{background:#eef6ff}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.destaque .products{grid-template-columns:repeat(3,1fr)}.parceiro .products{grid-template-columns:repeat(4,1fr)}
+.product{border:1.5px solid var(--line);border-radius:18px;padding:12px;background:#fff;display:flex;flex-direction:column;min-height:100%}.destaque .product{border-color:#ffc58a;box-shadow:0 8px 20px #ff85171c}.parceiro .product{border-color:#b9d6ec;box-shadow:0 8px 20px #0754a614}
+.product-img{height:132px;border-radius:14px;background:#f8fcff;display:grid;place-items:center;overflow:hidden;position:relative}.destaque .product-img,.parceiro .product-img{height:154px}.product-img img{width:100%;height:100%;object-fit:contain;padding:10px}
+.tag{position:absolute;top:9px;left:9px;background:var(--orange);color:#fff;border-radius:999px;padding:5px 8px;font-size:.72rem;font-weight:950}.tag.navy{background:var(--navy)}
+.product h3{font-size:1rem;line-height:1.3;margin:12px 0 5px}.desc{color:var(--muted);font-size:.9rem;line-height:1.45;margin:0 0 12px}.old{color:#94a3b8;text-decoration:line-through;font-size:.88rem}.value{font-size:1.28rem;font-weight:950;color:var(--navy)}.unit{color:var(--muted);font-size:.82rem}
+.add{margin-top:auto;width:100%;border:0;border-radius:12px;background:var(--orange);color:#fff;font-weight:950;padding:11px}.add:hover{filter:brightness(.96)}.vitrine .add{background:var(--blue)}
+.cart{position:sticky;top:76px;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:19px;box-shadow:0 14px 34px #0754a618}.cart h2{margin:0 0 6px}.cart-item{display:grid;grid-template-columns:1fr auto;gap:8px;padding:11px 0;border-bottom:1px solid #edf3f8}.qty{display:flex;align-items:center;gap:7px}.qty button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:950}
+.totals{line-height:1.9;margin-top:14px}.totals div{display:flex;justify-content:space-between;gap:12px}.grand{font-size:1.25rem;font-weight:950;color:var(--navy);border-top:2px solid var(--line);padding-top:8px;margin-top:8px}
+.backstage{background:#f7fbff;border-radius:16px;padding:13px;margin-top:16px;line-height:1.65;font-size:.92rem}.backstage strong{color:var(--navy)}
+.empty{color:var(--muted);line-height:1.55}.note{font-size:.86rem;color:var(--muted);line-height:1.55}.hidden{display:none!important}
+footer{background:var(--navy);color:#d9edff;padding:26px 0}.footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.cart{position:static}.plan-grid{grid-template-columns:1fr}.products,.destaque .products,.parceiro .products{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.top{align-items:flex-start;flex-direction:column}.logo{height:50px}.products,.destaque .products,.parceiro .products{grid-template-columns:1fr 1fr;gap:9px}.product{padding:9px}.product-img,.destaque .product-img,.parceiro .product-img{height:108px}.store{padding:14px}.parceiro{padding:0}.store-body,.campaign{padding:16px}.value{font-size:1.08rem}}
+</style>
+</head>
+<body>
+<div class="demo">DEMONSTRAÇÃO — lojas, produtos e preços fictícios, só para mostrar como os planos aparecem.</div>
+<header>
+  <div class="wrap">
+    <div class="top"><img class="logo" src="assets/logo/logo-comprae-horizontal.png" alt="CompraÊ"><span class="pill">● 3 lojas contratadas e ativas</span><a class="pill" href="parceiros.html#exemplo-planos" style="color:#fff;text-decoration:none">← Voltar para Seja parceiro</a></div>
+    <h1>Como fica o CompraÊ com os planos funcionando</h1>
+    <p class="lead">Uma loja em cada plano, já contratada e ativa. Compare a posição, o tamanho do card, os selos e os benefícios que o cliente enxerga em cada apresentação.</p>
+  </div>
+</header>
+<nav class="toolbar"><div class="wrap tabs" aria-label="Filtrar planos">
+  <button class="tab active" data-filter="todos">Ver os 3 planos</button>
+  <button class="tab" data-filter="vitrine">Vitrine</button>
+  <button class="tab" data-filter="destaque">Destaque</button>
+  <button class="tab" data-filter="parceiro">Parceiro+</button>
+</div></nav>
+<main class="wrap layout">
+<section>
+  <div class="plan-grid" id="planGrid"></div>
+  <div id="stores"></div>
+</section>
+<aside class="cart" aria-label="Carrinho de demonstração">
+  <h2>🛒 Carrinho do cliente</h2>
+  <p class="note">Adicione produtos de qualquer loja do modelo para ver a taxa de serviço e a entrega funcionando.</p>
+  <div id="cartItems"><p class="empty">Carrinho vazio. Toque em “Adicionar” em um produto.</p></div>
+  <div class="totals" id="totals"></div>
+  <div class="backstage" id="backstage"></div>
+  <p class="note">No site real, o cliente vê produtos, taxa de serviço, entrega e total. Plano mensal e porcentagem da loja ficam nos bastidores.</p>
+</aside>
+</main>
+<footer><div class="wrap footer"><span><strong>CompraÊ</strong> · modelo visual dos planos</span><span>Vitrine · Destaque · Parceiro+</span></div></footer>
+<script>
+const plans={
+  vitrine:{name:'Vitrine',monthly:29.90,percent:5,normal:'R$ 39,90/mês + 6%',products:20,changes:10,usedProducts:16,usedChanges:4,benefits:['Até 20 produtos ativos','10 alterações por mês','Card padrão na categoria','Primeiro mês sem mensalidade']},
+  destaque:{name:'Destaque',monthly:59.90,percent:4,normal:'R$ 79,90/mês + 5%',products:60,changes:30,usedProducts:43,usedChanges:17,benefits:['Até 60 produtos ativos','30 alterações por mês','Área de destaque e selo de oferta','50% de desconto na primeira mensalidade']},
+  parceiro:{name:'Parceiro+',monthly:89.90,percent:3,normal:'R$ 119,90/mês + 4%',products:150,changes:60,usedProducts:112,usedChanges:38,benefits:['Até 150 produtos ativos','60 alterações por mês','Campanha, banner e prioridade máxima','50% de desconto na primeira mensalidade']}
+};
+const stores=[
+ {id:'parceiro',plan:'parceiro',name:'Mercado Central — Exemplo',category:'Mercado · Centro, Arcoverde-PE',explain:'<strong>Apresentação Parceiro+:</strong> aparece primeiro, com banner de campanha, selo premium, produtos maiores e espaço para divulgar ofertas sazonais.',products:[
+  ['Arroz parboilizado 1 kg','assets/products/mercado/arroz-cacarola-parboilizado-1kg.webp',6.49,7.29,'Campanha'],
+  ['Feijão carioca 1 kg','assets/products/mercado/feijao-carioca-kicaldo-1kg.webp',8.99,10.49,'Parceiro+'],
+  ['Leite integral 1 L','assets/products/mercado/leite-integral-betania-1l.webp',5.79,6.49,'Oferta'],
+  ['Óleo de soja 900 ml','assets/products/mercado/oleo-de-soja-soya-900ml.webp',7.49,8.99,'Campanha'],
+  ['Café torrado 250 g','assets/products/mercado/cafe-ouro-verde-250g.webp',11.99,13.99,'Parceiro+'],
+  ['Banana prata','assets/products/frutas-hortifruti/banana-prata.webp',4.99,null,'Hortifruti'],
+  ['Tomate fresco','assets/products/frutas-hortifruti/tomate-fresco.webp',6.99,null,'Hortifruti'],
+  ['Maçã nacional','assets/products/frutas-hortifruti/maca-nacional.webp',9.99,null,'Hortifruti']
+ ]},
+ {id:'destaque',plan:'destaque',name:'Super Arcoverde — Exemplo',category:'Mercado · São Miguel, Arcoverde-PE',explain:'<strong>Apresentação Destaque:</strong> card maior, borda laranja, selo “Destaque/Oferta”, preço antigo riscado e posição antes das lojas Vitrine.',products:[
+  ['Açúcar cristal 1 kg','assets/products/mercado/acucar-cristal-petribu-1kg.webp',4.79,5.49,'Oferta'],
+  ['Macarrão espaguete 400 g','assets/products/mercado/macarrao-alianca-espaguete-400g.webp',3.99,4.79,'Destaque'],
+  ['Flocão de milho 400 g','assets/products/mercado/flocao-de-milho-flokao-pacote-400g.webp',2.99,3.59,'Oferta'],
+  ['Extrato de tomate 130 g','assets/products/mercado/extrato-de-tomate-quero-130g.webp',3.49,null,'Destaque'],
+  ['Farinha de trigo 1 kg','assets/products/mercado/farinha-de-trigo-tradicional-dona-benta-1kg.webp',5.99,6.99,'Oferta'],
+  ['Sal refinado 1 kg','assets/products/mercado/sal-refinado-lebre-1kg.webp',2.49,null,'Destaque']
+ ]},
+ {id:'vitrine',plan:'vitrine',name:'Mercadinho Boa Praça — Exemplo',category:'Mercado · Boa Vista, Arcoverde-PE',explain:'<strong>Apresentação Vitrine:</strong> loja e produtos aparecem normalmente na categoria, com card padrão, sem banner de campanha e sem selo de destaque.',products:[
+  ['Leite integral 1 L','assets/products/mercado/leite-integral-betania-1l.webp',5.99,null,''],
+  ['Arroz parboilizado 1 kg','assets/products/mercado/arroz-cacarola-parboilizado-1kg.webp',6.99,null,''],
+  ['Feijão carioca 1 kg','assets/products/mercado/feijao-carioca-kicaldo-1kg.webp',9.49,null,''],
+  ['Óleo de soja 900 ml','assets/products/mercado/oleo-de-soja-liza-900ml.webp',7.99,null,'']
+ ]}
+];
+const money=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const cart=new Map();
+function planCard(key){
+ const p=plans[key];const cls=key==='destaque'?'featured':key==='parceiro'?'premium':'';
+ return `<article class="plan-card ${cls}" data-plan-card="${key}"><span class="status">● Plano ativo e contratado</span><h2>${p.name}</h2><div class="price">${money(p.monthly)}<small>/mês + ${p.percent}%</small></div><div class="muted">Lançamento por 1 mês · depois ${p.normal}</div><ul>${p.benefits.map(b=>`<li>${b}</li>`).join('')}</ul><p class="muted"><strong>${p.usedProducts} de ${p.products}</strong> produtos usados</p><div class="usage"><span style="width:${p.usedProducts/p.products*100}%"></span></div><p class="muted"><strong>${p.usedChanges} de ${p.changes}</strong> alterações usadas no mês</p><div class="usage"><span style="width:${p.usedChanges/p.changes*100}%"></span></div></article>`;
+}
+document.querySelector('#planGrid').innerHTML=['vitrine','destaque','parceiro'].map(planCard).join('');
+function productCard(store,product,index){
+ const [name,img,price,old,tag]=product;const id=`${store.id}-${index}`;
+ return `<article class="product"><div class="product-img">${tag?`<span class="tag ${store.plan==='parceiro'?'navy':''}">${tag}</span>`:''}<img src="${img}" alt="${name}" loading="lazy"></div><h3>${name}</h3><p class="desc">Produto demonstrativo da loja ${store.name.replace(' — Exemplo','')}.</p>${old?`<div class="old">${money(old)}</div>`:''}<div class="value">${money(price)}</div><div class="unit">preço de demonstração</div><button class="add" data-add="${id}">Adicionar ao carrinho</button></article>`;
+}
+function storeSection(store){
+ const p=plans[store.plan];const products=store.products.map((product,i)=>productCard(store,product,i)).join('');
+ const head=`<div class="store-head"><div><div class="badges"><span class="badge ${store.plan==='parceiro'?'navy':store.plan==='destaque'?'orange':''}">${p.name}</span><span class="badge green">● Loja ativa</span>${store.plan!=='vitrine'?'<span class="badge orange">Ofertas em destaque</span>':''}</div><h2>${store.name}</h2><div class="store-meta">${store.category}<br>${p.usedProducts} produtos ativos de ${p.products} · ${p.usedChanges}/${p.changes} alterações usadas</div></div></div><div class="explain">${store.explain}</div><div class="products">${products}</div>`;
+ if(store.plan==='parceiro')return `<section class="store parceiro" data-store="${store.plan}"><div class="campaign"><span class="pill">⭐ Campanha Parceiro+</span><h2>Semana de ofertas do Mercado Central</h2><div>Banner promocional que só o plano Parceiro+ recebe nesta apresentação.</div></div><div class="store-body">${head}</div></section>`;
+ return `<section class="store ${store.plan}" data-store="${store.plan}">${head}</section>`;
+}
+document.querySelector('#stores').innerHTML=stores.map(storeSection).join('');
+const catalog=new Map();
+stores.forEach(store=>store.products.forEach((product,index)=>catalog.set(`${store.id}-${index}`,{store,name:product[0],price:product[2]})));
+function renderCart(){
+ const items=[...cart.entries()].filter(([,qty])=>qty>0);
+ const box=document.querySelector('#cartItems');
+ if(!items.length){box.innerHTML='<p class="empty">Carrinho vazio. Toque em “Adicionar” em um produto.</p>';}
+ else box.innerHTML=items.map(([id,qty])=>{const item=catalog.get(id);return `<div class="cart-item"><div><strong>${item.name}</strong><br><span class="note">${item.store.name} · ${plans[item.store.plan].name}</span><div class="qty"><button data-dec="${id}" aria-label="Diminuir">−</button><strong>${qty}</strong><button data-inc="${id}" aria-label="Aumentar">+</button></div></div><strong>${money(item.price*qty)}</strong></div>`}).join('');
+ const subtotal=items.reduce((sum,[id,qty])=>sum+catalog.get(id).price*qty,0);
+ const service=subtotal?Math.min(8,Math.max(2,subtotal*.05)):0;
+ const delivery=subtotal?8:0;
+ document.querySelector('#totals').innerHTML=`<div><span>Produtos</span><strong>${money(subtotal)}</strong></div><div><span>Taxa de serviço CompraÊ (5%)</span><strong>${money(service)}</strong></div><div><span>Entrega fixa</span><strong>${money(delivery)}</strong></div><div class="grand"><span>Total do cliente</span><span>${money(subtotal+service+delivery)}</span></div>`;
+ const byStore={};
+ items.forEach(([id,qty])=>{const item=catalog.get(id);byStore[item.store.id]=(byStore[item.store.id]||0)+item.price*qty;});
+ const lines=Object.entries(byStore).map(([storeId,value])=>{const store=stores.find(s=>s.id===storeId);const p=plans[store.plan];const fee=value*p.percent/100;return `${store.name}: vendeu ${money(value)} · porcentagem do plano ${p.percent}% = <strong>${money(fee)}</strong> · loja recebe ${money(value-fee)} dos produtos.`});
+ document.querySelector('#backstage').innerHTML=`<strong>Bastidores deste pedido</strong><br>${lines.length?lines.join('<br>'):'A porcentagem de cada loja aparece aqui quando houver produto no carrinho.'}<br>Taxa de serviço do cliente: <strong>${money(service)}</strong> para o CompraÊ.<br>Entrega: <strong>${money(delivery)}</strong> para o entregador.<br>Mensalidade do plano é cobrada separadamente da loja.`;
+ document.querySelectorAll('[data-inc]').forEach(btn=>btn.onclick=()=>{cart.set(btn.dataset.inc,(cart.get(btn.dataset.inc)||0)+1);renderCart();});
+ document.querySelectorAll('[data-dec]').forEach(btn=>btn.onclick=()=>{cart.set(btn.dataset.dec,Math.max(0,(cart.get(btn.dataset.dec)||0)-1));renderCart();});
+}
+document.querySelectorAll('[data-add]').forEach(btn=>btn.onclick=()=>{cart.set(btn.dataset.add,(cart.get(btn.dataset.add)||0)+1);renderCart();document.querySelector('.cart').scrollIntoView({behavior:'smooth',block:'nearest'});});
+document.querySelectorAll('.tab').forEach(tab=>tab.onclick=()=>{
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===tab));
+ const filter=tab.dataset.filter;
+ document.querySelectorAll('[data-store]').forEach(section=>section.classList.toggle('hidden',filter!=='todos'&&section.dataset.store!==filter));
+ document.querySelectorAll('[data-plan-card]').forEach(card=>card.classList.toggle('hidden',filter!=='todos'&&card.dataset.planCard!==filter));
+});
+renderCart();
+</script>
+</body>
+</html>
