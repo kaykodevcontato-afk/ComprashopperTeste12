@@ -1,4 +1,4 @@
-# CompraÊ — entrega por distância (v1.7.0)
+# CompraÊ — entrega por distância (v1.7.3)
 
 Publicação escolhida: código no GitHub, deploy pelo Cloudflare Worker `comprashopperteste12`. Passo a passo em `docs/DEPLOY-GITHUB-CLOUDFLARE.md`.
 

@@ -247,3 +247,29 @@ ATUALIZAÇÃO v1.7.0 — VALORES DOS PLANOS (28/12/2026)
 - Corrigidos os botões dos planos: cada botão ficou dentro do seu cartão,
   em vez de os três aparecerem juntos no cartão Vitrine.
 - Comparação dos planos ganhou mensalidade, porcentagem e primeiro mês.
+
+
+ATUALIZAÇÃO v1.7.1 — LIMITES DE PRODUTOS (28/12/2026)
+- Vitrine: até 30 produtos ativos e 10 alterações/mês.
+- Destaque: até 100 produtos ativos e 30 alterações/mês.
+- Parceiro+: até 300 produtos ativos e alterações ilimitadas no uso razoável.
+- Pacote extra escolhido por Kayko: +20 produtos por R$ 24,90/mês,
+  até 2 pacotes por loja; acima disso, subir de plano.
+- Produto pausado/sem estoque não conta; cada variação conta como produto.
+
+
+ATUALIZAÇÃO v1.7.2 — REVISÃO JUSTA + LANÇAMENTO E VALOR NORMAL (28/12/2026)
+- Limites revisados para cadastro manual: Vitrine 20 produtos/10 alterações;
+  Destaque 60/30; Parceiro+ 150/60 por mês.
+- Lançamento para as primeiras 10 lojas por 3 meses: Vitrine R$ 29,90 + 5%;
+  Destaque R$ 59,90 + 4%; Parceiro+ R$ 89,90 + 3%; extra +20 por R$ 24,90.
+- Valor normal: Vitrine R$ 39,90 + 6%; Destaque R$ 79,90 + 5%;
+  Parceiro+ R$ 119,90 + 4%; extra +20 por R$ 29,90.
+- Primeira mensalidade: Vitrine grátis; Destaque e Parceiro+ com 50% off.
+- Loja envia foto, nome, preço e categoria organizados; fotografar, editar
+  foto ou montar lista do zero é serviço à parte.
+
+
+ATUALIZAÇÃO v1.7.3 — LANÇAMENTO POR 1 MÊS (28/12/2026)
+- A pedido de Kayko, os valores de lançamento das primeiras 10 lojas
+  valem por 1 mês só, em vez de 3 meses. Depois valem os valores normais.
