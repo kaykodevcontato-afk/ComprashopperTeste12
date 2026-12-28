@@ -35,7 +35,7 @@ function deliveryBand(totalKm) {
 
 function corsOrigin(request, env) {
   const reqOrigin = request.headers.get("Origin") || "";
-  const allowed = env.ALLOWED_ORIGIN || "";
+  const allowed = String(env.ALLOWED_ORIGIN || "").trim().replace(/\/$/, "");
   if (allowed) return reqOrigin === allowed ? allowed : "";
   if (!reqOrigin) return "";
   try {
@@ -120,7 +120,8 @@ async function handleDeliveryQuote(request, env) {
     });
   }
   if (request.method !== "POST") return json({ error: "Método não permitido.", code: "METHOD_NOT_ALLOWED" }, 405, origin);
-  if (!env.GOOGLE_MAPS_API_KEY) {
+  const googleMapsApiKey = String(env.GOOGLE_MAPS_API_KEY || "").trim();
+  if (!googleMapsApiKey) {
     return json({
       error: "Cálculo de entrega ainda não configurado.",
       code: "DELIVERY_NOT_CONFIGURED"
@@ -147,7 +148,7 @@ async function handleDeliveryQuote(request, env) {
         latLng: { latitude: DELIVERY_BASE.lat, longitude: DELIVERY_BASE.lng }
       }
     },
-    intermediates: pickupStops.map(waypointForStop),
+    ...(pickupStops.length ? { intermediates: pickupStops.map(waypointForStop) } : {}),
     destination: { address: clientAddress },
     travelMode: "DRIVE",
     routingPreference: "TRAFFIC_UNAWARE",
@@ -164,7 +165,7 @@ async function handleDeliveryQuote(request, env) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-Goog-Api-Key": env.GOOGLE_MAPS_API_KEY,
+        "X-Goog-Api-Key": googleMapsApiKey,
         "X-Goog-FieldMask": "routes.distanceMeters,routes.duration,routes.legs.distanceMeters,routes.legs.duration"
       },
       body: JSON.stringify(googlePayload),
@@ -180,7 +181,7 @@ async function handleDeliveryQuote(request, env) {
   const result = await googleResponse.json().catch(() => ({}));
   if (!googleResponse.ok) {
     const googleMessage = String(result?.error?.message || "");
-    console.error("Routes API recusou o cálculo:", googleResponse.status);
+    console.error("Routes API recusou o cálculo:", googleResponse.status, String(result?.error?.status || ""), googleMessage.slice(0, 240));
     const addressProblem = googleResponse.status === 400
       && /address|geocod|not found|waypoint|location/i.test(googleMessage);
     return json({

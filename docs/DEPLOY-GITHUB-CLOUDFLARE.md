@@ -1,10 +1,10 @@
-# CompraÊ — GitHub + Cloudflare Worker (v1.6.2)
+# CompraÊ — GitHub + Cloudflare Worker (v1.6.4)
 
 O projeto continua no **GitHub** (`kaykodevcontato-afk/ComprashopperTeste12`). O **Cloudflare Worker** `comprashopperteste12` publica o site a partir do repositório, serve os arquivos estáticos de `dist/` e roda `/api/delivery-quote` e `/api/order-email` com os segredos escondidos no servidor.
 
 ## Antes de clicar em Deploy
 
-Suba a **v1.6.2** no GitHub. Na raiz do repositório precisam estar:
+Suba a **v1.6.4** no GitHub. Na raiz do repositório precisam estar:
 
 ```text
 index.html
@@ -72,7 +72,7 @@ Depois de cadastrar ou trocar segredo, faça novo deploy: envie um commit pequen
 4. Adicione um produto do CompraÊ Produtos ao carrinho.
 5. No checkout, informe um endereço real de Arcoverde e clique em **Calcular entrega**.
 6. Confira taxa e distância. Exemplo: rota total de 3,4 km = **R$ 7,00**.
-7. Se aparecer “entrega a confirmar”, confira se a v1.6.2 está no GitHub, se `GOOGLE_MAPS_API_KEY` e `ALLOWED_ORIGIN` estão em Variables and Secrets e se houve novo deploy depois de cadastrar.
+7. Se aparecer “entrega a confirmar”, confira se a v1.6.4 está no GitHub, se `GOOGLE_MAPS_API_KEY` e `ALLOWED_ORIGIN` estão em Variables and Secrets e se houve novo deploy depois de cadastrar.
 
 ## Domínio próprio
 
@@ -80,4 +80,4 @@ Quando tiver domínio, adicione o domínio ao Worker e atualize `ALLOWED_ORIGIN`
 
 ## Atualizações futuras
 
-Cada push na branch de produção do GitHub gera novo deploy automático. Continue versionando os zips entregues, por exemplo `Comprashopper-melhorado-v1.6.2.zip`, mas a fonte oficial do projeto é o repositório.
+Cada push na branch de produção do GitHub gera novo deploy automático. Continue versionando os zips entregues, por exemplo `Comprashopper-melhorado-v1.6.4.zip`, mas a fonte oficial do projeto é o repositório.

@@ -11,9 +11,16 @@ directory = "./dist"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[vars]
+ALLOWED_ORIGIN = "https://comprashopperteste12.kayko-dev-contato.workers.dev"
+
 # Segredos NÃO vão neste arquivo nem no GitHub.
 # Cadastre depois do deploy em Settings > Variables and Secrets:
-# GOOGLE_MAPS_API_KEY, ALLOWED_ORIGIN e, se usar e-mail automático,
+# GOOGLE_MAPS_API_KEY e, se usar e-mail automático,
 # RESEND_API_KEY e EMAIL_FROM.
 # Não coloque a chave do Google nas variáveis de build da tela inicial:
 # variável de build não fica disponível para o site em execução.

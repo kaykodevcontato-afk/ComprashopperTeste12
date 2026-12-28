@@ -6,5 +6,5 @@
     "check": "node --check js/app.js && node --check js/achou-geek-cart.js && node --check js/encomendas.js && node --check src/worker.js && node --check functions/api/delivery-quote.js && node --check functions/api/order-email.js && node scripts/build-cloudflare.mjs"
   },
   "type": "module",
-  "version": "1.6.2"
+  "version": "1.6.4"
 }

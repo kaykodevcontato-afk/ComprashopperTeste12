@@ -228,3 +228,13 @@ ATUALIZAÇÃO v1.6.2 — CLOUDFLARE WORKER (27/12/2026)
   Access desligado para loja pública.
 - Não colocar GOOGLE_MAPS_API_KEY nas variáveis de build. Segredos vão
   depois do deploy em Settings > Variables and Secrets.
+
+
+ATUALIZAÇÃO v1.6.4 — DIAGNÓSTICO DA ENTREGA (28/12/2026)
+- ALLOWED_ORIGIN de produção também ficou no wrangler.toml para o deploy
+  pelo GitHub não apagar a variável cadastrada no painel.
+- A função ignora espaços/barra final acidentais nas variáveis, não envia
+  lista vazia de paradas ao Google e registra nos logs do Worker o status
+  e a mensagem curta de recusa da Routes API, sem registrar a chave.
+- GOOGLE_MAPS_API_KEY continua somente como segredo no Cloudflare.
+- Workers Observability/Logs ativado no wrangler.toml para diagnóstico.
