@@ -6,7 +6,7 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const dist = join(root, "dist");
 
 // Somente arquivos públicos do site entram no deploy.
-// painel-cadastro.html, docs, LEIA-ME, scripts e planilhas ficam fora.
+// painel-cadastro.html, relatorio.html, docs, LEIA-ME, scripts e planilhas ficam fora.
 // modelo.html é demonstração pública ligada na página Seja parceiro.
 // src/worker.js e functions/ rodam no Cloudflare Worker e não vão em dist/.
 const publicEntries = [
@@ -32,6 +32,7 @@ for (const entry of publicEntries) {
 
 const forbidden = [
   "painel-cadastro.html",
+  "relatorio.html",
   "CompraE-controle-fornecedores-v1.0.0.xlsx",
   "functions",
   "src",

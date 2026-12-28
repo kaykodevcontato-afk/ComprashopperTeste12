@@ -47,7 +47,7 @@ footer{background:var(--navy);color:#d9edff;padding:26px 0}.footer{display:flex;
   <div class="wrap">
     <div class="top"><img class="logo" src="assets/logo/logo-comprae-horizontal.png" alt="CompraÊ"><span class="pill">● 3 lojas contratadas e ativas</span><a class="pill" href="parceiros.html#exemplo-planos" style="color:#fff;text-decoration:none">← Voltar para Seja parceiro</a></div>
     <h1>Como fica o CompraÊ com os planos funcionando</h1>
-    <p class="lead">Uma loja em cada plano, já contratada e ativa. Compare a posição, o tamanho do card, os selos e os benefícios que o cliente enxerga em cada apresentação.</p>
+    <p class="lead">Compare como cada plano aparece no site.</p>
   </div>
 </header>
 <nav class="toolbar"><div class="wrap tabs" aria-label="Filtrar planos">
@@ -63,11 +63,9 @@ footer{background:var(--navy);color:#d9edff;padding:26px 0}.footer{display:flex;
 </section>
 <aside class="cart" aria-label="Carrinho de demonstração">
   <h2>🛒 Carrinho do cliente</h2>
-  <p class="note">Adicione produtos de qualquer loja do modelo para ver a taxa de serviço e a entrega funcionando.</p>
   <div id="cartItems"><p class="empty">Carrinho vazio. Toque em “Adicionar” em um produto.</p></div>
   <div class="totals" id="totals"></div>
   <div class="backstage" id="backstage"></div>
-  <p class="note">No site real, o cliente vê produtos, taxa de serviço, entrega e total. Plano mensal e porcentagem da loja ficam nos bastidores.</p>
 </aside>
 </main>
 <footer><div class="wrap footer"><span><strong>CompraÊ</strong> · modelo visual dos planos</span><span>Vitrine · Destaque · Parceiro+</span></div></footer>
@@ -135,7 +133,7 @@ function renderCart(){
  const byStore={};
  items.forEach(([id,qty])=>{const item=catalog.get(id);byStore[item.store.id]=(byStore[item.store.id]||0)+item.price*qty;});
  const lines=Object.entries(byStore).map(([storeId,value])=>{const store=stores.find(s=>s.id===storeId);const p=plans[store.plan];const fee=value*p.percent/100;return `${store.name}: vendeu ${money(value)} · porcentagem do plano ${p.percent}% = <strong>${money(fee)}</strong> · loja recebe ${money(value-fee)} dos produtos.`});
- document.querySelector('#backstage').innerHTML=`<strong>Bastidores deste pedido</strong><br>${lines.length?lines.join('<br>'):'A porcentagem de cada loja aparece aqui quando houver produto no carrinho.'}<br>Taxa de serviço do cliente: <strong>${money(service)}</strong> para o CompraÊ.<br>Entrega: <strong>${money(delivery)}</strong> para o entregador.<br>Mensalidade do plano é cobrada separadamente da loja.`;
+ document.querySelector('#backstage').innerHTML=`<strong>Porcentagem e repasse por loja</strong><br>${lines.length?lines.join('<br>'):'Adicione um produto para simular.'}`;
  document.querySelectorAll('[data-inc]').forEach(btn=>btn.onclick=()=>{cart.set(btn.dataset.inc,(cart.get(btn.dataset.inc)||0)+1);renderCart();});
  document.querySelectorAll('[data-dec]').forEach(btn=>btn.onclick=()=>{cart.set(btn.dataset.dec,Math.max(0,(cart.get(btn.dataset.dec)||0)-1));renderCart();});
 }

@@ -41,6 +41,8 @@ const safeImage=value=>typeof value==="string"&&(/^(assets\/|https:\/\/)/.test(v
 const normalizeText=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 let activeFilter = "Todos";
 
+const storePlanLabel=value=>({vitrine:"Vitrine",destaque:"Destaque",parceiro:"Parceiro+"}[String(value||"").toLowerCase()]||"");
+const productStoreName=p=>p.storeName||p.pickupName||p.partnerStore||"";
 const money = value => Number(value || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const productGrid = document.getElementById("productGrid");
 let productsDisplayLimit = 20;
@@ -48,7 +50,7 @@ let productsDisplayLimit = 20;
 function saveCart(){ try{localStorage.setItem("comprae-cart",JSON.stringify(cart));}catch(error){console.warn("Não foi possível salvar o carrinho.",error);} }
 function renderProducts(){
   const term = normalizeText(document.getElementById("productSearch").value.trim());
-  const filteredProducts = products.filter(p => (activeFilter==="Todos" || p.category===activeFilter) && (!term || normalizeText(`${p.name||""} ${p.category||""} ${p.description||""}`).includes(term)));
+  const filteredProducts = products.filter(p => (activeFilter==="Todos" || p.category===activeFilter) && (!term || normalizeText(`${p.name||""} ${p.category||""} ${p.description||""} ${productStoreName(p)} ${storePlanLabel(p.storePlan)}`).includes(term)));
   const visible = filteredProducts.slice(0, productsDisplayLimit);
   const showMoreWrap = document.getElementById("showMoreWrap");
   if (showMoreWrap) showMoreWrap.hidden = filteredProducts.length <= productsDisplayLimit;
@@ -60,7 +62,7 @@ function renderProducts(){
     return `
     <article class="product-card">
       <div class="product-visual"><span class="product-category">${escapeHtml(p.category)}</span>${safeImage(p.image) ? `<img src="${escapeHtml(safeImage(p.image))}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">` : escapeHtml(p.icon || "")}</div>
-      <div class="product-info"><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||"")}</p>
+      <div class="product-info"><h3>${escapeHtml(p.name)}</h3>${productStoreName(p)?`<div class="product-store">🏪 ${escapeHtml(productStoreName(p))}${storePlanLabel(p.storePlan)?` <span class="product-plan-badge plan-${escapeHtml(String(p.storePlan).toLowerCase())}">${escapeHtml(storePlanLabel(p.storePlan))}</span>`:""}</div>`:""}<p>${escapeHtml(p.description||"")}</p>
         ${isWeight ? `<label class="sale-option-label" for="weight-mode-${p.id}">Como deseja comprar?</label><select class="sale-option-select" id="weight-mode-${p.id}" data-weight-mode="${p.id}" required><option value="" selected disabled>Selecione uma opção</option><option value="100">100 g</option><option value="1000">1 kg</option><option value="livre">Livre — escolha a partir de 40 g</option></select><input class="sale-option-select weight-grams-input" id="grams-${p.id}" data-weight-grams="${p.id}" type="number" min="${p.weightPricing.minGrams}" max="${p.weightPricing.maxGrams}" step="${p.weightPricing.stepGrams}" value="${p.weightPricing.minGrams}" inputmode="numeric" hidden><small class="product-unit" data-weight-help="${p.id}">Preço por kg: ${money(p.price)}. Selecione uma opção.</small>` : options.length ? `<label class="sale-option-label" for="sale-${p.id}">Como deseja comprar?</label><select class="sale-option-select" id="sale-${p.id}" data-sale-option="${p.id}" required><option value="" selected disabled>Selecione uma opção</option>${options.map(o=>`<option value="${escapeHtml(o.id)}">${escapeHtml(o.label)} — ${o.price == null ? "Consulte preço" : money(o.price)}</option>`).join("")}</select><small class="product-unit">Escolha uma modalidade para continuar.</small>` : `<small class="product-unit">${escapeHtml(p.weight || "")}${p.unit ? ` · Venda por ${escapeHtml(p.unit)}` : ""}</small>`}
         <div class="product-bottom"><strong class="product-price">${isWeight ? "Selecione o peso" : shownPrice == null ? "Consulte" : money(shownPrice)}${isWeight ? "" : options.length ? `<small> / ${escapeHtml(firstOption.unit)}</small>` : ""}</strong><button class="add-button" data-add="${p.id}" data-option="" ${options.length || isWeight ? "disabled" : ""} aria-label="Adicionar ${escapeHtml(p.name)} ao carrinho" title="${options.length || isWeight ? "Selecione como deseja comprar" : "Adicionar ao carrinho"}">+</button></div>
       </div>
@@ -148,7 +150,7 @@ function renderCart(){
     const p=findProduct(item.id); if(!p)return "";
     const price=getItemPrice(p,item), unit=getItemUnit(p,item), detail=getItemDescription(p,item);
     const optionKey=item.optionId || "default";
-    return `<div class="cart-line"><div class="cart-line-icon">🛒</div><div><strong>${escapeHtml(p.name)}</strong><small>${escapeHtml(detail)} · ${price == null ? "Preço a confirmar" : `${money(price)} / ${escapeHtml(unit)}`}</small><div class="qty-controls"><button type="button" data-qty="${p.id}" data-option="${escapeHtml(optionKey)}" data-delta="-1" aria-label="Diminuir quantidade de ${escapeHtml(p.name)}">−</button><b aria-label="Quantidade">${item.qty}</b><button type="button" data-qty="${p.id}" data-option="${escapeHtml(optionKey)}" data-delta="1" aria-label="Aumentar quantidade de ${escapeHtml(p.name)}">+</button></div></div><strong class="cart-line-total">${price == null ? "A confirmar" : money(price*item.qty)}</strong></div>`;
+    return `<div class="cart-line"><div class="cart-line-icon">🛒</div><div><strong>${escapeHtml(p.name)}</strong><small>${productStoreName(p)?`${escapeHtml(productStoreName(p))}${storePlanLabel(p.storePlan)?` · Plano ${escapeHtml(storePlanLabel(p.storePlan))}`:""} · `:""}${escapeHtml(detail)} · ${price == null ? "Preço a confirmar" : `${money(price)} / ${escapeHtml(unit)}`}</small><div class="qty-controls"><button type="button" data-qty="${p.id}" data-option="${escapeHtml(optionKey)}" data-delta="-1" aria-label="Diminuir quantidade de ${escapeHtml(p.name)}">−</button><b aria-label="Quantidade">${item.qty}</b><button type="button" data-qty="${p.id}" data-option="${escapeHtml(optionKey)}" data-delta="1" aria-label="Aumentar quantidade de ${escapeHtml(p.name)}">+</button></div></div><strong class="cart-line-total">${price == null ? "A confirmar" : money(price*item.qty)}</strong></div>`;
   }).join("");
 }
 function openCart(){document.getElementById("cartDrawer").classList.add("open");document.getElementById("cartOverlay").classList.add("show");document.getElementById("cartDrawer").setAttribute("aria-hidden","false")}
@@ -173,7 +175,8 @@ function buildOrderMessage(data){
     const p=findProduct(item.id);
     if(!p) return "";
     const price=getItemPrice(p,item), unit=getItemUnit(p,item), detail=getItemDescription(p,item);
-    return price == null ? `- ${p.name} (${detail} / ${unit}) | Quantidade: ${item.qty} | Preço a confirmar` : `- ${p.name} (${detail} / ${unit}) | ${item.qty} x ${money(price)} = ${money(price*item.qty)}`;
+    const storeInfo=productStoreName(p)?` | Loja: ${productStoreName(p)}${storePlanLabel(p.storePlan)?` | Plano: ${storePlanLabel(p.storePlan)}`:""}`:"";
+    return price == null ? `- ${p.name} (${detail} / ${unit})${storeInfo} | Quantidade: ${item.qty} | Preço a confirmar` : `- ${p.name} (${detail} / ${unit})${storeInfo} | ${item.qty} x ${money(price)} = ${money(price*item.qty)}`;
   }).filter(Boolean).join("\n");
 
   return [
@@ -214,7 +217,8 @@ function buildOrderEmailMessage(data){
     if (!p) return "";
     const price = getItemPrice(p,item), unit = getItemUnit(p,item), detail = getItemDescription(p,item);
     const value = price == null ? "A confirmar" : money(price * item.qty);
-    return `${p.name} | ${detail} | Qtd.: ${item.qty} ${unit} | Unit.: ${price == null ? "A confirmar" : money(price)} | Total: ${value}`;
+    const storeInfo=productStoreName(p)?` | Loja: ${productStoreName(p)}${storePlanLabel(p.storePlan)?` | Plano: ${storePlanLabel(p.storePlan)}`:""}`:"";
+    return `${p.name}${storeInfo} | ${detail} | Qtd.: ${item.qty} ${unit} | Unit.: ${price == null ? "A confirmar" : money(price)} | Total: ${value}`;
   }).filter(Boolean);
   const customer = [
     `Cliente: ${data.nome}`, `Telefone: ${data.telefone}`,

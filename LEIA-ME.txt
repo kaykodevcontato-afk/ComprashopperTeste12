@@ -338,3 +338,33 @@ ATUALIZAÇÃO v1.9.3 — EXEMPLO NA PÁGINA SEJA PARCEIRO (28/12/2026)
 - Botão “Abrir modelo completo dos planos” abre modelo.html.
 - modelo.html agora entra no deploy como demonstração pública,
   com aviso de lojas, produtos e preços fictícios.
+
+
+ATUALIZAÇÃO v1.9.4 — LOJA E PLANO EM CADA PRODUTO (28/12/2026)
+- Painel de cadastro ganhou código da loja e plano contratado
+  (Vitrine, Destaque ou Parceiro+).
+- Produto gerado grava storeId, storeName, pickupName e
+  storePlan, ligando o produto à loja e ao plano dela.
+- Site mostra nome da loja e selo do plano no card do produto;
+  carrinho e pedido também identificam loja e plano.
+- Atualização de preços por loja identifica o plano gravado nos
+  produtos e já seleciona o limite de alterações correspondente;
+  avisa se houver planos diferentes ou plano não gravado.
+
+
+ATUALIZAÇÃO v1.9.5 — RELATÓRIO DE VENDAS (28/12/2026)
+- Novo relatorio.html de uso interno, fora do deploy público.
+- Registra venda colando o texto do pedido ou manualmente.
+- Separa pedido com produtos de lojas/planos diferentes.
+- Filtra por dia, mês, ano, período, loja, plano e status.
+- Mostra produtos, porcentagem do plano para o CompraÊ,
+  repasse da loja, taxa de serviço, entrega e total do cliente.
+- Resumo por loja/plano, impressão/PDF, CSV e backup JSON.
+- Dados ficam no navegador do computador; fazer backup.
+
+
+ATUALIZAÇÃO v1.9.6 — MODELO MAIS DIRETO (28/12/2026)
+- Removidas explicações irrelevantes do modelo dos planos,
+  incluindo o texto sobre o que fica nos bastidores.
+- Carrinho do modelo mostra só produtos, taxa de serviço,
+  entrega, total, porcentagem e repasse por loja.

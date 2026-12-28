@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Painel de cadastro — CompraÊ v1.9.3</title>
+<title>Painel de cadastro — CompraÊ v1.9.6</title>
 <style>
 :root{--navy:#071b3a;--blue:#087fbd;--cyan:#19c2e6;--orange:#ff7a1a;--bg:#eef7fc;--card:#fff;--text:#10233f;--muted:#5b6b82;--ok:#0a7a42}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -51,9 +51,11 @@ ol{line-height:1.6;margin:8px 0 0;padding-left:22px}
 </div>
 <label style="margin-top:12px">Descrição<textarea id="description" placeholder="Descrição curta e verdadeira do produto"></textarea></label>
 <h2 style="margin-top:18px">Loja local de coleta <span class="badge">CompraÊ Produtos</span></h2>
-<p class="hint">Preencha para produtos de loja parceira. O nome da loja liga todos os produtos dela e permite atualizar os preços em massa na seção 4. Use só endereço público da loja parceira — fornecedor de dropshipping continua na parte privada abaixo.</p>
+<p class="hint">Preencha para produtos de loja parceira. O nome, o código e o plano da loja ficam gravados em cada produto. Assim você sabe de qual loja e de qual plano cada produto é, e consegue atualizar os preços em massa na seção 4. Use só endereço público da loja parceira — fornecedor de dropshipping continua na parte privada abaixo.</p>
 <div class="grid">
 <label>Nome da loja parceira<input id="pickupName" placeholder="Ex.: Mercado Parceiro"></label>
+<label>Código da loja (opcional)<input id="storeId" placeholder="Ex.: mercado-parceiro"></label>
+<label>Plano contratado da loja<select id="storePlan"><option value="">Sem plano / não informar</option><option value="vitrine">Vitrine</option><option value="destaque">Destaque</option><option value="parceiro">Parceiro+</option></select></label>
 <label>Endereço da loja<input id="pickupAddress" placeholder="Rua, número, bairro, Arcoverde-PE"></label>
 <label>Latitude da loja (opcional)<input id="pickupLat" inputmode="decimal" placeholder="Ex.: -8.42109"></label>
 <label>Longitude da loja (opcional)<input id="pickupLng" inputmode="decimal" placeholder="Ex.: -37.05839"></label>
@@ -92,9 +94,9 @@ ol{line-height:1.6;margin:8px 0 0;padding-left:22px}
 <label>Arquivo index.html atual<input id="bulkIndexFile" type="file" accept=".html,text/html"></label>
 <label>Plano da loja
 <select id="bulkPlan">
-<option value="10">Vitrine — até 10 alterações/mês</option>
-<option value="30" selected>Destaque — até 30 alterações/mês</option>
-<option value="60">Parceiro+ — até 60 alterações/mês</option>
+<option value="10" data-plan="vitrine">Vitrine — até 10 alterações/mês</option>
+<option value="30" data-plan="destaque" selected>Destaque — até 30 alterações/mês</option>
+<option value="60" data-plan="parceiro">Parceiro+ — até 60 alterações/mês</option>
 </select></label>
 <label>Quantidade que quer alterar agora<input id="bulkQty" type="number" min="1" max="30" value="20" inputmode="numeric"></label>
 <label>Ajuste percentual nos selecionados (opcional)<input id="bulkPercent" inputmode="decimal" placeholder="Ex.: 10 para +10% ou -5 para -5%"></label>
@@ -118,7 +120,7 @@ Ex.:
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const fields=['catalog','pid','name','price','category','unit','image','delivery','description','pickupName','pickupAddress','pickupLat','pickupLng','store','source'];
+const fields=['catalog','pid','name','price','category','unit','image','delivery','description','pickupName','storeId','storePlan','pickupAddress','pickupLat','pickupLng','store','source'];
 function priceValue(){const raw=$('price').value.trim().replace(/\./g,'').replace(',','.');const n=Number(raw);return Number.isFinite(n)&&n>0?n:null}
 function render(){
   const idRaw=$('pid').value.trim();
@@ -131,7 +133,13 @@ function render(){
   if($('unit').value.trim())product.unit=$('unit').value.trim();
   product.image=$('image').value.trim();
   if($('delivery').value.trim())product.deliveryEstimate=$('delivery').value.trim();
-  if($('pickupName').value.trim()){product.pickupName=$('pickupName').value.trim();product.storeName=$('pickupName').value.trim();}
+  if($('pickupName').value.trim()){
+    const storeName=$('pickupName').value.trim();
+    product.pickupName=storeName;
+    product.storeName=storeName;
+    product.storeId=$('storeId').value.trim()||storeName.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    if($('storePlan').value)product.storePlan=$('storePlan').value;
+  }
   if($('pickupAddress').value.trim())product.pickupAddress=$('pickupAddress').value.trim();
   const pickupLat=Number($('pickupLat').value.trim().replace(',','.'));
   const pickupLng=Number($('pickupLng').value.trim().replace(',','.'));
@@ -219,7 +227,7 @@ async function loadBulkProducts(){
     bulkCatalogs.push(catalog);
     products.forEach((product,index)=>{
       const productStore=product.storeName||product.pickupName||product.partnerStore||'';
-      if(normalizeName(productStore)===normalizeName(store)){
+      if(normalizeName(productStore)===normalizeName(store)||normalizeName(product.storeId)===normalizeName(store)){
         bulkProducts.push({key:`${catalog.id}:${index}`,catalogId:catalog.id,index,product});
       }
     });
@@ -227,9 +235,19 @@ async function loadBulkProducts(){
   if(!bulkCatalogs.length)throw new Error('Não encontrei catálogos JSON nesse arquivo. Confira se escolheu o index.html certo.');
   if(!bulkProducts.length)throw new Error(`Nenhum produto encontrado para a loja “${store}”. Confira se o nome está igual ao cadastro (storeName/pickupName).`);
   bulkProducts.sort((a,b)=>String(a.product.name).localeCompare(String(b.product.name),'pt-BR'));
+  const detectedPlans=[...new Set(bulkProducts.map(item=>item.product.storePlan).filter(Boolean))];
+  let planNote='';
+  if(detectedPlans.length===1){
+    const option=[...$('bulkPlan').options].find(opt=>opt.dataset.plan===detectedPlans[0]);
+    if(option){$('bulkPlan').value=option.value;syncBulkQty();planNote=`Plano identificado nos produtos: ${option.textContent}.`;}
+  }else if(detectedPlans.length>1){
+    planNote=`Atenção: produtos com planos diferentes (${detectedPlans.join(', ')}). Confira o cadastro da loja.`;
+  }else{
+    planNote='Plano não gravado nos produtos antigos. Escolha o plano manualmente; produtos novos cadastrados pelo painel já gravam o plano.';
+  }
   renderBulkList();
   applyBulkListToSelection(false);
-  $('bulkReport').textContent=`Loja: ${store}\nProdutos encontrados: ${bulkProducts.length}\nLimite desta atualização: ${bulkLimit()} produto(s)\n\nMarque os produtos, confira os preços novos e clique em Conferir atualização.`;
+  $('bulkReport').textContent=`Loja: ${store}\nProdutos encontrados: ${bulkProducts.length}\nLimite desta atualização: ${bulkLimit()} produto(s)\n${planNote}\n\nMarque os produtos, confira os preços novos e clique em Conferir atualização.`;
   return html;
 }
 function renderBulkList(){
@@ -243,7 +261,7 @@ function renderBulkList(){
     const value=state.value||(Number.isFinite(price)?price.toFixed(2).replace('.',','):'');
     return `<div class="bulk-item" data-key="${escapeHtml(item.key)}">
       <input class="bulk-check" type="checkbox" data-key="${escapeHtml(item.key)}" ${state.checked?'checked':''} aria-label="Selecionar ${escapeHtml(p.name)}">
-      <label>${escapeHtml(p.name)}<small>ID ${escapeHtml(p.id)} · ${escapeHtml(item.catalogId)} · atual: ${Number.isFinite(price)?moneyBR(price):'sem preço'}</small></label>
+      <label>${escapeHtml(p.name)}<small>ID ${escapeHtml(p.id)} · ${escapeHtml(p.storeName||p.pickupName||'Loja não informada')}${p.storePlan?` · Plano ${escapeHtml(p.storePlan)}`:''} · ${escapeHtml(item.catalogId)} · atual: ${Number.isFinite(price)?moneyBR(price):'sem preço'}</small></label>
       <input class="bulk-new-price" type="text" inputmode="decimal" data-key="${escapeHtml(item.key)}" data-manual="${escapeHtml(state.manual||'')}" value="${escapeHtml(value)}" aria-label="Preço novo de ${escapeHtml(p.name)}">
     </div>`;
   }).join(''):'<p class="hint">Nenhum produto encontrado nessa busca.</p>';

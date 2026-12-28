@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório de vendas | CompraÊ</title>
+<style>
+:root{--navy:#082f68;--blue:#0877c9;--cyan:#17b6d9;--orange:#ff7a1a;--bg:#eef6fc;--card:#fff;--text:#10243e;--muted:#60758c;--border:#d7e6f3;--green:#087f5b;--red:#c92a2a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#e8f5ff,var(--bg));color:var(--text)}
+header{background:linear-gradient(120deg,var(--navy),var(--blue) 60%,var(--cyan));color:#fff;padding:26px 18px}header .wrap,main{max-width:1240px;margin:auto}h1{margin:0;font-size:clamp(28px,5vw,44px)}header p{margin:8px 0 0;color:#dff4ff}.badge{display:inline-block;background:var(--orange);padding:5px 10px;border-radius:999px;font-size:12px;font-weight:900;margin-bottom:10px}
+main{padding:18px}.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;margin:0 0 18px;box-shadow:0 10px 28px rgba(8,47,104,.08)}h2{margin:0 0 8px;color:var(--navy)}h3{color:var(--navy)}.hint{color:var(--muted);line-height:1.5}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:grid;gap:6px;font-size:13px;font-weight:800;color:#294866}input,select,textarea{width:100%;border:1px solid #bfd5e8;border-radius:12px;padding:11px 12px;font:inherit;background:#fff;color:var(--text)}textarea{min-height:150px;resize:vertical}button{border:0;border-radius:999px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:900;cursor:pointer}button.orange{background:var(--orange)}button.secondary{background:#eaf5ff;color:var(--navy)}button.danger{background:#fff0f0;color:var(--red)}button:hover{filter:brightness(.96)}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}.msg{font-weight:800;color:var(--green)}.warn{color:var(--red);font-weight:800}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{background:#f4faff;border:1px solid var(--border);border-radius:16px;padding:14px}.metric small{display:block;color:var(--muted);font-weight:800}.metric strong{display:block;font-size:24px;margin-top:5px;color:var(--navy)}.metric.green strong{color:var(--green)}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:16px}table{width:100%;border-collapse:collapse;min-width:980px;background:#fff}th,td{padding:11px;border-bottom:1px solid #e6f0f8;text-align:left;vertical-align:top}th{background:#eaf5ff;color:var(--navy);font-size:12px;text-transform:uppercase;letter-spacing:.03em}td.num,th.num{text-align:right;white-space:nowrap}.plan{font-weight:900}.status{font-weight:900}.empty{padding:22px;text-align:center;color:var(--muted)}details{margin-top:6px}summary{cursor:pointer;color:var(--blue);font-weight:800}.small{font-size:12px;color:var(--muted)}
+.print-head{display:none}.no-print{}@media(max-width:900px){.grid,.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}@media(max-width:560px){.grid,.summary{grid-template-columns:1fr}main{padding:10px}.card{padding:14px}}
+@media print{body{background:#fff}header,.no-print{display:none!important}main{max-width:none;padding:0}.card{box-shadow:none;border:0;border-radius:0;padding:0;margin:0 0 16px}.print-head{display:block;margin-bottom:14px}.print-head h1{font-size:26px;color:#000}.summary{grid-template-columns:repeat(4,1fr)}.metric{break-inside:avoid}table{min-width:0;font-size:11px}th,td{padding:7px}.table-wrap{overflow:visible;border:1px solid #bbb}button{display:none!important}@page{size:A4 landscape;margin:12mm}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="badge">Uso interno — não publicar</span><h1>Relatório de vendas CompraÊ</h1><p>Registre cada venda, filtre por dia, mês ou ano e imprima quanto ficou para o CompraÊ e quanto é o repasse de cada loja.</p></div></header>
+<main>
+<section class="card no-print">
+<h2>1. Registrar venda</h2>
+<p class="hint">Cole o texto do pedido recebido ou preencha manualmente. Os dados ficam salvos neste navegador/computador. Faça backup em JSON com frequência.</p>
+<label>Colar texto do pedido<textarea id="orderText" placeholder="Cole aqui o pedido completo recebido do site, WhatsApp, Instagram ou e-mail..."></textarea></label>
+<div class="grid" style="margin-top:12px">
+<label>Loja padrão se o pedido não informar<input id="defaultStore" placeholder="Ex.: Mercado Parceiro"></label>
+<label>Plano padrão<select id="defaultPlan"><option value="vitrine">Vitrine</option><option value="destaque" selected>Destaque</option><option value="parceiro">Parceiro+</option></select></label>
+<label>Percentual aplicado<select id="rateMode"><option value="launch" selected>Lançamento: 5% / 4% / 3%</option><option value="normal">Normal: 6% / 5% / 4%</option></select></label>
+<label>Status ao importar<select id="importStatus"><option value="concluida" selected>Concluída</option><option value="pendente">Pendente</option><option value="cancelada">Cancelada</option></select></label>
+</div>
+<div class="row"><button id="importOrder" type="button">Importar pedido colado</button><span class="msg" id="importMsg"></span></div>
+
+<h3 style="margin-top:24px">Ou lançar manualmente</h3>
+<input type="hidden" id="saleId">
+<div class="grid">
+<label>Data e hora<input id="saleDate" type="datetime-local"></label>
+<label>Nº do pedido<input id="orderNumber" placeholder="Ex.: 1001"></label>
+<label>Cliente<input id="customer" placeholder="Nome do cliente"></label>
+<label>Loja<input id="store" placeholder="Nome da loja"></label>
+<label>Plano contratado<select id="plan"><option value="vitrine">Vitrine</option><option value="destaque">Destaque</option><option value="parceiro">Parceiro+</option></select></label>
+<label>Percentual aplicado<select id="manualRateMode"><option value="launch">Lançamento</option><option value="normal">Normal</option></select></label>
+<label>Valor dos produtos (R$)<input id="productsTotal" inputmode="decimal" placeholder="Ex.: 100,00"></label>
+<label>Taxa de serviço cliente (R$)<input id="serviceFee" inputmode="decimal" placeholder="Automática se deixar vazio"></label>
+<label>Entrega (R$)<input id="deliveryFee" inputmode="decimal" value="8,00"></label>
+<label>Forma de pagamento<input id="payment" placeholder="Pix, dinheiro, cartão..."></label>
+<label>Status<select id="status"><option value="concluida">Concluída</option><option value="pendente">Pendente</option><option value="cancelada">Cancelada</option></select></label>
+<label>Produtos vendidos<input id="itemsText" placeholder="Ex.: Leite x2; Arroz x1"></label>
+</div>
+<div class="row"><button class="orange" id="saveSale" type="button">Salvar venda</button><button class="secondary" id="clearForm" type="button">Limpar formulário</button><span class="msg" id="saveMsg"></span></div>
+</section>
+
+<section class="card no-print">
+<h2>2. Filtrar relatório</h2>
+<div class="grid">
+<label>Período<select id="periodType"><option value="day">Dia</option><option value="month" selected>Mês</option><option value="year">Ano</option><option value="range">Período personalizado</option><option value="all">Tudo</option></select></label>
+<label>Dia<input id="filterDay" type="date"></label>
+<label>Mês<input id="filterMonth" type="month"></label>
+<label>Ano<input id="filterYear" type="number" min="2020" max="2100"></label>
+<label>De<input id="filterFrom" type="date"></label>
+<label>Até<input id="filterTo" type="date"></label>
+<label>Loja<select id="filterStore"><option value="">Todas as lojas</option></select></label>
+<label>Plano<select id="filterPlan"><option value="">Todos os planos</option><option value="vitrine">Vitrine</option><option value="destaque">Destaque</option><option value="parceiro">Parceiro+</option></select></label>
+<label>Status<select id="filterStatus"><option value="concluida" selected>Só concluídas</option><option value="">Todos</option><option value="pendente">Pendentes</option><option value="cancelada">Canceladas</option></select></label>
+<label>Buscar pedido/cliente/produto<input id="filterSearch" placeholder="Digite para buscar"></label>
+</div>
+<div class="row">
+<button id="printReport" type="button">Imprimir / salvar PDF</button>
+<button class="secondary" id="exportCsv" type="button">Baixar CSV</button>
+<button class="secondary" id="exportBackup" type="button">Backup JSON</button>
+<label style="display:inline-grid">Importar backup<input id="importBackup" type="file" accept=".json,application/json"></label>
+</div>
+<p class="hint">Para salvar em PDF, clique em imprimir e escolha “Salvar como PDF” na janela da impressora.</p>
+</section>
+
+<section class="card" id="report">
+<div class="print-head"><h1>CompraÊ — Relatório de vendas</h1><p id="printPeriod"></p></div>
+<h2>Resumo do período</h2>
+<p class="hint" id="periodLabel"></p>
+<div class="summary">
+<div class="metric"><small>Vendas</small><strong id="mSales">0</strong></div>
+<div class="metric"><small>Produtos vendidos</small><strong id="mProducts">R$ 0,00</strong></div>
+<div class="metric green"><small>% dos planos para CompraÊ</small><strong id="mPlanFee">R$ 0,00</strong></div>
+<div class="metric"><small>Repasse às lojas</small><strong id="mStorePayout">R$ 0,00</strong></div>
+<div class="metric green"><small>Taxa de serviço dos clientes</small><strong id="mService">R$ 0,00</strong></div>
+<div class="metric green"><small>Total CompraÊ (% + serviço)</small><strong id="mCompraeTotal">R$ 0,00</strong></div>
+<div class="metric"><small>Entrega para entregadores</small><strong id="mDelivery">R$ 0,00</strong></div>
+<div class="metric"><small>Total pago pelos clientes</small><strong id="mCustomerTotal">R$ 0,00</strong></div>
+</div>
+
+<h3 style="margin-top:24px">Resumo por loja e plano</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Loja</th><th>Plano</th><th class="num">Vendas</th><th class="num">Produtos</th><th class="num">% CompraÊ</th><th class="num">Repasse loja</th></tr></thead>
+<tbody id="storeSummaryBody"></tbody>
+</table></div>
+
+<h3 style="margin-top:24px">Vendas do período</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Data</th><th>Pedido / cliente</th><th>Loja / plano</th><th>Produtos</th><th class="num">Valor produtos</th><th class="num">% CompraÊ</th><th class="num">Repasse loja</th><th class="num">Serviço</th><th class="num">Entrega</th><th class="num">Total cliente</th><th>Status</th><th class="no-print">Ações</th></tr></thead>
+<tbody id="salesBody"></tbody>
+</table></div>
+<p class="small">Cálculo: porcentagem do plano sobre o valor dos produtos da loja. Repasse da loja = produtos − porcentagem do plano. Taxa de serviço e entrega são separadas.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='comprae-relatorio-vendas-v1';
+const PLAN_LABEL={vitrine:'Vitrine',destaque:'Destaque',parceiro:'Parceiro+'};
+const RATES={launch:{vitrine:5,destaque:4,parceiro:3},normal:{vitrine:6,destaque:5,parceiro:4}};
+let sales=load();
+function load(){try{const data=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(data)?data:[]}catch(e){return[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(sales))}
+function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function parseMoney(v){if(typeof v==='number')return v;const n=Number(String(v||'').replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(?:\D|$))/g,'').replace(',','.'));return Number.isFinite(n)?n:0}
+function round(v){return Math.round((Number(v)+Number.EPSILON)*100)/100}
+function serviceFor(products){return products>0?round(Math.min(8,Math.max(2,products*.05))):0}
+function rateFor(plan,mode){return RATES[mode]?.[plan]??RATES.launch[plan]??0}
+function calc(s){const products=round(s.productsTotal);const rate=Number(s.ratePercent??rateFor(s.plan,s.rateMode));const planFee=round(products*rate/100);const payout=round(products-planFee);const service=round(s.serviceFee??serviceFor(products));const delivery=round(s.deliveryFee??8);return{products,rate,planFee,payout,service,delivery,customerTotal:round(products+service+delivery),compraeTotal:round(planFee+service)}}
+function esc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function localInputValue(date=new Date()){const pad=n=>String(n).padStart(2,'0');return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`}
+function fmtDate(v){const d=new Date(v);return Number.isNaN(d)?esc(v):d.toLocaleString('pt-BR')}
+function normalize(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function planFromText(v){const n=normalize(v);if(n.includes('parceiro'))return'parceiro';if(n.includes('destaque'))return'destaque';return'vitrine'}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+
+function parseOrder(text){
+  const order=(text.match(/PEDIDO\s*N[º°]?\s*([^\n]+)/i)||[])[1]?.trim()||'';
+  const customer=(text.match(/^Cliente:\s*(.+)$/im)||[])[1]?.trim()||'';
+  const payment=(text.match(/^Forma de pagamento:\s*(.+)$/im)||[])[1]?.trim()||'';
+  const dateMatch=text.match(/Data:\s*(\d{2})\/(\d{2})\/(\d{4})(?:,?\s*(?:às\s*)?(\d{2}):(\d{2}))?/i);
+  const date=dateMatch?new Date(+dateMatch[3],+dateMatch[2]-1,+dateMatch[1],+(dateMatch[4]||12),+(dateMatch[5]||0)).toISOString():new Date().toISOString();
+  const service=parseMoney((text.match(/Taxa de serviço CompraÊ:\s*(R\$[^\n]+)/i)||[])[1]);
+  const delivery=parseMoney((text.match(/Taxa de entrega(?: fixa)?:\s*(R\$[^\n]+)/i)||[])[1])||8;
+  const groups=new Map();const allItems=[];
+  for(const rawLine of text.split(/\n/)){
+    const line=rawLine.trim();if(!line.startsWith('-'))continue;
+    const totalMatch=line.match(/=\s*(R\$[\d.]+,\d{2})\s*$/);if(!totalMatch)continue;
+    const store=(line.match(/\|\s*Loja:\s*([^|]+)/i)||[])[1]?.trim()||$('defaultStore').value.trim()||'Loja não informada';
+    const planText=(line.match(/\|\s*Plano:\s*([^|]+)/i)||[])[1]?.trim();
+    const plan=planText?planFromText(planText):$('defaultPlan').value;
+    const name=line.replace(/^-\s*/,'').split('|')[0].trim();
+    const qty=(line.match(/\|\s*(\d+)\s*x\s*R\$/i)||[])[1]||'1';
+    const total=parseMoney(totalMatch[1]);const key=normalize(store)+'|'+plan;
+    if(!groups.has(key))groups.set(key,{store,plan,productsTotal:0,items:[]});
+    const group=groups.get(key);group.productsTotal=round(group.productsTotal+total);group.items.push(`${name} x${qty} = ${money(total)}`);allItems.push(name);
+  }
+  if(!groups.size){
+    const products=parseMoney((text.match(/Valor dos produtos:\s*(R\$[^\n]+)/i)||[])[1]);
+    if(!products)throw new Error('Não encontrei produtos com valor no pedido. Confira o texto ou lance manualmente.');
+    groups.set('manual',{store:$('defaultStore').value.trim()||'Loja não informada',plan:$('defaultPlan').value,productsTotal:products,items:allItems});
+  }
+  const totalProducts=[...groups.values()].reduce((sum,g)=>sum+g.productsTotal,0);
+  return [...groups.values()].map((g,index)=>({
+    id:uid()+index,date,orderNumber:order,customer,store:g.store,plan:g.plan,rateMode:$('rateMode').value,
+    ratePercent:rateFor(g.plan,$('rateMode').value),productsTotal:g.productsTotal,
+    serviceFee:groups.size===1?(service||serviceFor(totalProducts)):round((service||serviceFor(totalProducts))*g.productsTotal/totalProducts),
+    deliveryFee:index===0?delivery:0,payment,status:$('importStatus').value,items:g.items.join('; ')
+  }));
+}
+
+function filteredSales(){
+  const type=$('periodType').value,store=$('filterStore').value,plan=$('filterPlan').value,status=$('filterStatus').value,search=normalize($('filterSearch').value);
+  return sales.filter(s=>{
+    const d=new Date(s.date);if(Number.isNaN(d))return false;
+    if(type==='day'&&$('filterDay').value&&d.toISOString().slice(0,10)!==$('filterDay').value)return false;
+    if(type==='month'&&$('filterMonth').value&&`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`!==$('filterMonth').value)return false;
+    if(type==='year'&&$('filterYear').value&&d.getFullYear()!==Number($('filterYear').value))return false;
+    if(type==='range'){
+      if($('filterFrom').value&&d<new Date($('filterFrom').value+'T00:00:00'))return false;
+      if($('filterTo').value&&d>new Date($('filterTo').value+'T23:59:59'))return false;
+    }
+    if(store&&s.store!==store)return false;
+    if(plan&&s.plan!==plan)return false;
+    if(status&&s.status!==status)return false;
+    if(search&&!normalize(`${s.orderNumber} ${s.customer} ${s.store} ${s.items}`).includes(search))return false;
+    return true;
+  }).sort((a,b)=>new Date(b.date)-new Date(a.date));
+}
+function periodText(){
+  const type=$('periodType').value;
+  if(type==='day')return 'Dia: '+($('filterDay').value?new Date($('filterDay').value+'T12:00:00').toLocaleDateString('pt-BR'):'todos');
+  if(type==='month')return 'Mês: '+($('filterMonth').value?new Date($('filterMonth').value+'-15T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'}):'todos');
+  if(type==='year')return 'Ano: '+($('filterYear').value||'todos');
+  if(type==='range')return `Período: ${$('filterFrom').value||'início'} até ${$('filterTo').value||'hoje'}`;
+  return 'Período: todas as vendas';
+}
+function renderStores(){
+  const current=$('filterStore').value;const stores=[...new Set(sales.map(s=>s.store).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  $('filterStore').innerHTML='<option value="">Todas as lojas</option>'+stores.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  $('filterStore').value=stores.includes(current)?current:'';
+}
+function render(){
+  renderStores();const rows=filteredSales();const totals={sales:rows.length,products:0,planFee:0,payout:0,service:0,delivery:0,customerTotal:0,compraeTotal:0};
+  const byStore=new Map();
+  for(const s of rows){const c=calc(s);for(const k of Object.keys(totals))if(k!=='sales')totals[k]=round(totals[k]+c[k]);
+    const key=s.store+'|'+s.plan;if(!byStore.has(key))byStore.set(key,{store:s.store,plan:s.plan,sales:0,products:0,planFee:0,payout:0});
+    const g=byStore.get(key);g.sales++;g.products=round(g.products+c.products);g.planFee=round(g.planFee+c.planFee);g.payout=round(g.payout+c.payout);
+  }
+  $('periodLabel').textContent=periodText();$('printPeriod').textContent=periodText()+' · Gerado em '+new Date().toLocaleString('pt-BR');
+  $('mSales').textContent=totals.sales;$('mProducts').textContent=money(totals.products);$('mPlanFee').textContent=money(totals.planFee);$('mStorePayout').textContent=money(totals.payout);$('mService').textContent=money(totals.service);$('mCompraeTotal').textContent=money(totals.compraeTotal);$('mDelivery').textContent=money(totals.delivery);$('mCustomerTotal').textContent=money(totals.customerTotal);
+  $('storeSummaryBody').innerHTML=byStore.size?[...byStore.values()].sort((a,b)=>b.products-a.products).map(g=>`<tr><td><strong>${esc(g.store)}</strong></td><td class="plan">${esc(PLAN_LABEL[g.plan]||g.plan)}</td><td class="num">${g.sales}</td><td class="num">${money(g.products)}</td><td class="num">${money(g.planFee)}</td><td class="num"><strong>${money(g.payout)}</strong></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Nenhuma venda neste período.</td></tr>';
+  $('salesBody').innerHTML=rows.length?rows.map(s=>{const c=calc(s);return `<tr><td>${fmtDate(s.date)}</td><td><strong>${esc(s.orderNumber||'—')}</strong><br>${esc(s.customer||'Cliente não informado')}<br><span class="small">${esc(s.payment||'')}</span></td><td><strong>${esc(s.store)}</strong><br><span class="plan">${esc(PLAN_LABEL[s.plan]||s.plan)} · ${c.rate}%</span></td><td>${esc(s.items||'—')}</td><td class="num">${money(c.products)}</td><td class="num">${money(c.planFee)}</td><td class="num"><strong>${money(c.payout)}</strong></td><td class="num">${money(c.service)}</td><td class="num">${money(c.delivery)}</td><td class="num">${money(c.customerTotal)}</td><td class="status">${esc(s.status)}</td><td class="no-print"><button class="secondary" data-edit="${esc(s.id)}">Editar</button> <button class="danger" data-delete="${esc(s.id)}">Excluir</button></td></tr>`}).join(''):'<tr><td colspan="12" class="empty">Nenhuma venda registrada neste período.</td></tr>';
+}
+function clearForm(){$('saleId').value='';$('saleDate').value=localInputValue();for(const id of['orderNumber','customer','store','productsTotal','serviceFee','payment','itemsText'])$(id).value='';$('deliveryFee').value='8,00';$('status').value='concluida';}
+$('importOrder').addEventListener('click',()=>{try{const imported=parseOrder($('orderText').value);sales.push(...imported);save();render();$('importMsg').textContent=`${imported.length} venda(s) registrada(s) ✅`;$('orderText').value='';}catch(e){$('importMsg').innerHTML=`<span class="warn">${esc(e.message)}</span>`}});
+$('saveSale').addEventListener('click',()=>{
+  const products=parseMoney($('productsTotal').value);const store=$('store').value.trim();
+  if(!store||products<=0){$('saveMsg').innerHTML='<span class="warn">Informe a loja e o valor dos produtos.</span>';return}
+  const plan=$('plan').value,mode=$('manualRateMode').value;
+  const sale={id:$('saleId').value||uid(),date:new Date($('saleDate').value||Date.now()).toISOString(),orderNumber:$('orderNumber').value.trim(),customer:$('customer').value.trim(),store,plan,rateMode:mode,ratePercent:rateFor(plan,mode),productsTotal:products,serviceFee:$('serviceFee').value.trim()?parseMoney($('serviceFee').value):serviceFor(products),deliveryFee:parseMoney($('deliveryFee').value),payment:$('payment').value.trim(),status:$('status').value,items:$('itemsText').value.trim()};
+  const index=sales.findIndex(s=>s.id===sale.id);if(index>=0)sales[index]=sale;else sales.push(sale);
+  save();render();clearForm();$('saveMsg').textContent='Venda salva ✅';
+});
+$('clearForm').addEventListener('click',clearForm);
+document.addEventListener('click',e=>{
+  const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');
+  if(edit){const s=sales.find(x=>x.id===edit.dataset.edit);if(!s)return;$('saleId').value=s.id;$('saleDate').value=localInputValue(new Date(s.date));$('orderNumber').value=s.orderNumber||'';$('customer').value=s.customer||'';$('store').value=s.store||'';$('plan').value=s.plan;$('manualRateMode').value=s.rateMode||'launch';$('productsTotal').value=String(s.productsTotal).replace('.',',');$('serviceFee').value=String(s.serviceFee).replace('.',',');$('deliveryFee').value=String(s.deliveryFee).replace('.',',');$('payment').value=s.payment||'';$('status').value=s.status;$('itemsText').value=s.items||'';window.scrollTo({top:0,behavior:'smooth'});}
+  if(del&&confirm('Excluir esta venda do relatório?')){sales=sales.filter(s=>s.id!==del.dataset.delete);save();render();}
+});
+for(const id of['periodType','filterDay','filterMonth','filterYear','filterFrom','filterTo','filterStore','filterPlan','filterStatus','filterSearch'])$(id).addEventListener('input',render);
+$('printReport').addEventListener('click',()=>window.print());
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('exportCsv').addEventListener('click',()=>{
+  const head=['Data','Pedido','Cliente','Loja','Plano','Percentual','Produtos','Percentual CompraE','Repasse loja','Taxa servico','Entrega','Total cliente','Pagamento','Status','Itens'];
+  const lines=filteredSales().map(s=>{const c=calc(s);return[fmtDate(s.date),s.orderNumber,s.customer,s.store,PLAN_LABEL[s.plan],c.rate+'%',c.products,c.planFee,c.payout,c.service,c.delivery,c.customerTotal,s.payment,s.status,s.items].map(v=>`"${String(v??'').replaceAll('"','""')}"`).join(';')});
+  download('relatorio-vendas-comprae.csv','\ufeff'+[head.join(';'),...lines].join('\n'),'text/csv;charset=utf-8');
+});
+$('exportBackup').addEventListener('click',()=>download('backup-relatorio-vendas-comprae.json',JSON.stringify(sales,null,2),'application/json'));
+$('importBackup').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data))throw new Error('Backup inválido');if(confirm('Substituir as vendas atuais pelo backup?')){sales=data;save();render();alert('Backup importado ✅')}}catch(err){alert('Não consegui importar: '+err.message)}e.target.value='';});
+
+const now=new Date();$('filterDay').value=now.toISOString().slice(0,10);$('filterMonth').value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;$('filterYear').value=now.getFullYear();clearForm();render();
+</script>
+</body>
+</html>
