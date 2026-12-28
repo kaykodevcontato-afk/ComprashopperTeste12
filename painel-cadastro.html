@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel de cadastro — CompraÊ v1.0.0</title>
+<style>
+:root{--navy:#071b3a;--blue:#087fbd;--cyan:#19c2e6;--orange:#ff7a1a;--bg:#eef7fc;--card:#fff;--text:#10233f;--muted:#5b6b82;--ok:#0a7a42}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;padding:22px 18px}header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.92}
+main{max-width:920px;margin:0 auto;padding:16px;display:grid;gap:16px}.card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 4px 20px rgba(7,27,58,.08)}
+h2{margin:0 0 6px;font-size:18px}.hint{color:var(--muted);margin:0 0 14px;font-size:14px;line-height:1.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:grid;gap:6px;font-weight:650;font-size:14px}input,select,textarea{width:100%;padding:12px;border:1.5px solid #c9d9e8;border-radius:10px;font:inherit;background:#fff}textarea{min-height:82px;resize:vertical}
+.private{border:2px dashed var(--orange);background:#fff8f2}.badge{display:inline-block;background:var(--orange);color:#fff;border-radius:999px;padding:2px 9px;font-size:12px;vertical-align:2px}
+pre{white-space:pre-wrap;word-break:break-word;background:#071b3a;color:#eaf7ff;border-radius:12px;padding:14px;overflow:auto;font-size:13px;line-height:1.5;min-height:70px}
+button{border:0;border-radius:11px;padding:13px 16px;font:inherit;font-weight:750;cursor:pointer;background:var(--blue);color:#fff}button.orange{background:var(--orange)}button:active{transform:scale(.99)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.msg{font-weight:700;color:var(--ok);min-height:20px}.warn{color:#b42318}
+ol{line-height:1.6;margin:8px 0 0;padding-left:22px}
+</style>
+</head>
+<body>
+<header><h1>🛒 Painel de cadastro — CompraÊ</h1><p>Preenche, copia e cola. O link do fornecedor nunca entra no produto do site.</p></header>
+<main>
+<section class="card">
+<h2>1. Produto que o cliente vê</h2>
+<p class="hint">Estes dados vão para o <strong>index.html</strong>, dentro do catálogo escolhido.</p>
+<div class="grid">
+<label>Catálogo
+<select id="catalog">
+<option value="encomenda-products">DropAtacado / encomenda</option>
+<option value="products-mercado">Mercado</option>
+<option value="products-pet-shop">Pet Shop</option>
+<option value="products-frutas-hortifruti">Hortifruti</option>
+<option value="products-farmacia">Farmácia</option>
+<option value="comprae-aprovou-products">Achou!</option>
+<option value="comprae-geek-products">GEEK</option>
+</select></label>
+<label>ID do produto (único, sem repetir)<input id="pid" inputmode="numeric" placeholder="Ex.: 2"></label>
+<label>Nome do produto<input id="name" placeholder="Ex.: Chiclete Bump Peccin 40 Unidades"></label>
+<label>Preço de venda (R$)<input id="price" inputmode="decimal" placeholder="Ex.: 26,80"></label>
+<label>Categoria (opcional)<input id="category" placeholder="Ex.: Mercado"></label>
+<label>Unidade (opcional)<input id="unit" placeholder="Ex.: pacote, caixa, unidade"></label>
+<label>Caminho da foto<input id="image" placeholder="assets/products/nome-do-produto.webp"></label>
+<label>Prazo de entrega<input id="delivery" placeholder="Ex.: 12 a 20 dias úteis"></label>
+</div>
+<label style="margin-top:12px">Descrição<textarea id="description" placeholder="Descrição curta e verdadeira do produto"></textarea></label>
+</section>
+
+<section class="card private">
+<h2>2. Fornecedor <span class="badge">só seu — não publica</span></h2>
+<p class="hint">Isto <strong>não</strong> entra no código do site. Vai só para a sua planilha de controle.</p>
+<div class="grid">
+<label>Loja de origem<input id="store" placeholder="Ex.: Shopee"></label>
+<label>Link do fornecedor<input id="source" inputmode="url" placeholder="https://..."></label>
+</div>
+</section>
+
+<section class="card">
+<h2>3. Copiar e colar</h2>
+<p class="hint" id="where"></p>
+<pre id="productOut"></pre>
+<div class="row"><button id="copyProduct">Copiar produto para o site</button><span class="msg" id="msg1"></span></div>
+<p class="hint" style="margin-top:18px">Linha para colar na planilha <strong>CompraE-controle-fornecedores</strong> (ID, produto, preço, loja, link, prazo):</p>
+<pre id="sheetOut"></pre>
+<div class="row"><button class="orange" id="copySheet">Copiar linha da planilha</button><span class="msg" id="msg2"></span></div>
+<ol>
+<li>Copia o produto e cola dentro da lista do catálogo no <strong>index.html</strong>, depois do produto anterior, mantendo a vírgula entre eles.</li>
+<li>Não coloque <strong>"example": true</strong> — produto real aparece na vitrine sem isso.</li>
+<li>Cola a linha do fornecedor só na sua planilha. Nunca publique a planilha junto com o site.</li>
+</ol>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fields=['catalog','pid','name','price','category','unit','image','delivery','description','store','source'];
+function priceValue(){const raw=$('price').value.trim().replace(/\./g,'').replace(',','.');const n=Number(raw);return Number.isFinite(n)&&n>0?n:null}
+function render(){
+  const idRaw=$('pid').value.trim();
+  const product={};
+  product.id=/^\d+$/.test(idRaw)?Number(idRaw):(idRaw||'TROCAR-ID');
+  product.name=$('name').value.trim()||'Nome do produto';
+  product.description=$('description').value.trim();
+  const price=priceValue(); product.price=price===null?0:Number(price.toFixed(2));
+  if($('category').value.trim())product.category=$('category').value.trim();
+  if($('unit').value.trim())product.unit=$('unit').value.trim();
+  product.image=$('image').value.trim();
+  if($('delivery').value.trim())product.deliveryEstimate=$('delivery').value.trim();
+  $('productOut').textContent=JSON.stringify(product,null,2)+',';
+  $('where').innerHTML='Cole dentro de <strong>&lt;script type="application/json" id="'+$('catalog').value+'"&gt;</strong> no index.html.'+(price===null?' <span class="warn">Confira o preço: ele ainda não está válido.</span>':'');
+  const sheet=[idRaw,product.name,price===null?'':price.toFixed(2).replace('.',','),$('store').value.trim(),$('source').value.trim(),$('delivery').value.trim(),''].join('\t');
+  $('sheetOut').textContent=sheet;
+}
+async function copyText(text,msg){
+  try{await navigator.clipboard.writeText(text);$(msg).textContent='Copiado ✅'}
+  catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();$(msg).textContent='Copiado ✅'}
+  setTimeout(()=>$(msg).textContent='',2500);
+}
+fields.forEach(id=>$(id).addEventListener('input',render));
+$('copyProduct').onclick=()=>copyText($('productOut').textContent,'msg1');
+$('copySheet').onclick=()=>copyText($('sheetOut').textContent,'msg2');
+render();
+</script>
+</body>
+</html>
