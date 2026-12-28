@@ -238,3 +238,12 @@ ATUALIZAÇÃO v1.6.4 — DIAGNÓSTICO DA ENTREGA (28/12/2026)
   e a mensagem curta de recusa da Routes API, sem registrar a chave.
 - GOOGLE_MAPS_API_KEY continua somente como segredo no Cloudflare.
 - Workers Observability/Logs ativado no wrangler.toml para diagnóstico.
+
+
+ATUALIZAÇÃO v1.7.0 — VALORES DOS PLANOS (28/12/2026)
+- Página de parceiros com valores: Vitrine R$ 29,90/mês + 5% por pedido;
+  Destaque R$ 59,90/mês + 4%; Parceiro+ R$ 89,90/mês + 3%.
+- Primeiras 10 lojas com primeiro mês grátis e sem fidelidade.
+- Corrigidos os botões dos planos: cada botão ficou dentro do seu cartão,
+  em vez de os três aparecerem juntos no cartão Vitrine.
+- Comparação dos planos ganhou mensalidade, porcentagem e primeiro mês.

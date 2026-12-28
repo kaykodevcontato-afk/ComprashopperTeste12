@@ -904,3 +904,13 @@ input,select,textarea{max-width:100%;min-width:0}
 .delivery-quote-box.is-ok{border-color:#bfe6cf;background:#f2fbf5}
 .delivery-quote-box.is-error{border-color:#f3c2b8;background:#fff7f4}
 @media(max-width:560px){.delivery-quote-box{align-items:stretch;flex-direction:column}.delivery-quote-box .button{width:100%}}
+
+
+/* Planos parceiros v1.7.0 — preço e botão dentro de cada cartão */
+.partner-launch{display:inline-block;margin:0 auto 20px!important;padding:10px 14px;border:1px solid #ffd9ae;border-radius:999px;background:#fff7ec;color:#8a4b08!important;font-size:13px;font-weight:800}
+.partner-plan .plan-price-box{display:grid;gap:3px;margin-top:auto;padding:16px 0 14px;border-top:1px solid #e6eef6}
+.partner-plan .plan-price{margin:0;padding:0;color:var(--navy);font-size:28px;line-height:1}
+.partner-plan .plan-price small{font-size:13px;color:var(--muted)}
+.partner-plan .plan-price-box>span{color:var(--blue);font-size:14px;font-weight:900}
+.partner-plan .plan-price-box>small{color:#71849a;font-size:11px;line-height:1.4}
+.partner-plan>.button{width:100%;justify-content:center;margin-top:2px}
