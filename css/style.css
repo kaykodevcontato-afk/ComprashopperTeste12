@@ -895,3 +895,12 @@ input,select,textarea{max-width:100%;min-width:0}
 :focus-visible{outline:3px solid rgba(8,116,199,.55);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 @media (max-width:650px){.form-grid input,.form-grid textarea,.form-grid select{font-size:16px}}
+
+/* Entrega por distância — base CompraÊ → loja → cliente (v1.6.0) */
+.delivery-quote-box{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid #cfe6f7;background:#f2f9ff;border-radius:14px;padding:13px 14px;margin:0 0 14px}
+.delivery-quote-box strong{color:var(--navy);font-size:13px}
+.delivery-quote-box p{color:var(--muted);font-size:12px;line-height:1.45;margin:4px 0 0}
+.delivery-quote-box .button{flex:0 0 auto;padding:10px 14px;white-space:nowrap}
+.delivery-quote-box.is-ok{border-color:#bfe6cf;background:#f2fbf5}
+.delivery-quote-box.is-error{border-color:#f3c2b8;background:#fff7f4}
+@media(max-width:560px){.delivery-quote-box{align-items:stretch;flex-direction:column}.delivery-quote-box .button{width:100%}}

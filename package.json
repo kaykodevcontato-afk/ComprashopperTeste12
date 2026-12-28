@@ -1,0 +1,1 @@
+{"name":"comprae-arcoverde","private":true,"scripts":{"build":"node scripts/build-cloudflare.mjs","check":"node --check js/app.js && node --check js/achou-geek-cart.js && node --check js/encomendas.js && node --check functions/api/delivery-quote.js && node --check functions/api/order-email.js && node scripts/build-cloudflare.mjs"},"type":"module","version":"1.6.1"}

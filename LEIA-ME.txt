@@ -178,3 +178,38 @@ MELHORIAS — REVISÃO DE 27/12/2026
   ALLOWED_ORIGIN no Cloudflare Pages (ver docs/CONFIGURAR-EMAIL.md).
   Os preços enviados a essa função vêm do navegador do cliente: confira
   sempre o total antes de confirmar o pedido.
+
+
+ATUALIZAÇÃO v1.6.0 — ENTREGA POR DISTÂNCIA (27/12/2026)
+- CompraÊ Produtos: a entrega deixou de ser fixa e passou a ser calculada
+  pela distância total base CompraÊ → loja de coleta → cliente.
+- Base: Rua Artur Lício, 97, Centro, Arcoverde-PE, CEP 56506-600
+  (coordenadas -8.42109, -37.05839).
+- Faixas: até 3 km R$ 5,00; até 5 km R$ 7,00; até 8 km R$ 10,00;
+  acima de 8 km, R$ 10,00 + R$ 1,50 por km adicional.
+- Nova Cloudflare Pages Function: functions/api/delivery-quote.js.
+  Ela consulta a Google Maps Routes API com a chave escondida no servidor
+  (GOOGLE_MAPS_API_KEY). Sem chave/Cloudflare, o checkout mostra entrega
+  "a confirmar" e a equipe fecha o valor antes do pagamento.
+- Produto de loja parceira pode ter pickupName, pickupAddress,
+  pickupLat e pickupLng. Sem esses campos, a coleta é na base.
+  O painel de cadastro já gera esses campos.
+- Pedido por e-mail/Instagram e impressão incluem taxa, distância e rota
+  quando calculadas; sem cálculo, mostram total parcial sem entrega.
+- DropAtacado, Achou! e GEEK não mudaram: produto + frete/condições próprias.
+- Configuração completa em docs/CONFIGURAR-ENTREGA.md.
+
+
+ATUALIZAÇÃO v1.6.1 — GITHUB + CLOUDFLARE (27/12/2026)
+- Decisão: o projeto continua no GitHub e o Cloudflare Pages publica a
+  partir do repositório, rodando functions/api/ com a chave do Google
+  escondida no servidor.
+- Novo build: npm run build (scripts/build-cloudflare.mjs) copia só os
+  arquivos públicos para dist/. O painel-cadastro.html fica fora do site
+  publicado; docs, scripts e planilhas também não entram no deploy.
+- Novos arquivos: package.json, wrangler.toml, _routes.json, _headers,
+  .gitignore e docs/DEPLOY-GITHUB-CLOUDFLARE.md.
+- No Cloudflare Pages: Framework None, Build command npm run build,
+  Build output directory dist, Production branch main.
+- Segredos só no Cloudflare: GOOGLE_MAPS_API_KEY e ALLOWED_ORIGIN
+  (e RESEND_API_KEY/EMAIL_FROM se ligar o e-mail automático).

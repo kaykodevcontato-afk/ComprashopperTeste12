@@ -86,11 +86,13 @@ function addToCart(id, optionId="", grams=null){
   const key=p && p.weightPricing ? `g${grams}` : option ? option.id : "default";
   const found=cart.find(item=>String(item.id)===String(id) && (item.optionId || "default")===key);
   if(found) found.qty=Math.min(999,found.qty+1); else cart.push({id,optionId:key,grams: p && p.weightPricing ? grams : null,qty:1});
+  invalidateDeliveryQuote();
   saveCart(); renderCart();
 }
 function changeQty(id,delta,optionId="default"){
   const item=cart.find(i=>String(i.id)===String(id) && (i.optionId || "default")===optionId); if(!item)return;
   item.qty=Math.min(999,item.qty+delta); if(item.qty<=0) cart=cart.filter(i=>!(String(i.id)===String(id) && (i.optionId || "default")===optionId));
+  invalidateDeliveryQuote();
   saveCart(); renderCart();
 }
 function getItemPrice(p,item){
@@ -110,27 +112,169 @@ function getItemDescription(p,item){
   return p.weight || p.unit || "unidade";
 }
 function getSubtotal(){return cart.reduce((sum,item)=>{const p=findProduct(item.id);const price=p ? getItemPrice(p,item) : null;return sum+(price != null ? price*item.qty : 0)},0)}
-// Regra comercial CompraÊ: comissão por faixa e entrega fixa por pedido.
+// Regra comercial CompraÊ: comissão por faixa. A entrega do CompraÊ Produtos
+// é calculada pela distância total base CompraÊ → loja → cliente (v1.6.0).
+// Faixas validadas no servidor: até 3 km R$ 5; até 5 km R$ 7; até 8 km
+// R$ 10; acima de 8 km, R$ 10 + R$ 1,50 por km adicional.
 function getCommission(subtotal){
   if(subtotal >= 100) return 10;
   if(subtotal >= 50) return 8;
   if(subtotal >= 25) return 5;
   return subtotal > 0 ? 2.50 : 0;
 }
-const DELIVERY_FEE = 5;
-function getOrderTotals(){const subtotal=getSubtotal();const commission=getCommission(subtotal);const delivery=cart.length ? DELIVERY_FEE : 0;return {subtotal,commission,delivery,total:subtotal+commission+delivery};}
+const DELIVERY_BASE = {
+  name: "Base CompraÊ",
+  address: "Rua Artur Lício, 97, Centro, Arcoverde - PE, 56506-600, Brasil",
+  lat: -8.42109,
+  lng: -37.05839
+};
+let deliveryQuote = null;
+let deliveryQuoteLoading = false;
+let deliveryQuoteError = "";
+let deliveryQuoteErrorCode = "";
+function cartSignature(){return JSON.stringify(cart);}
+function checkoutAddressData(){
+  const form=document.getElementById("checkoutForm");
+  if(!form) return {};
+  const data=Object.fromEntries(new FormData(form).entries());
+  return {
+    endereco:String(data.endereco||"").trim(),
+    numero:String(data.numero||"").trim(),
+    bairro:String(data.bairro||"").trim(),
+    cep:String(data.cep||"").replace(/\D/g,"")
+  };
+}
+function addressSignature(data=checkoutAddressData()){
+  return [data.endereco,data.numero,data.bairro,data.cep].map(value=>normalizeText(value)).join("|");
+}
+function deliveryQuoteIsCurrent(){
+  return Boolean(deliveryQuote && deliveryQuote.cartKey===cartSignature() && deliveryQuote.addressKey===addressSignature());
+}
+function invalidateDeliveryQuote(){
+  deliveryQuote=null;
+  deliveryQuoteError="";
+  deliveryQuoteErrorCode="";
+}
+function getPickupStops(){
+  const stops=[]; const seen=new Set();
+  for(const item of cart){
+    const product=findProduct(item.id); if(!product) continue;
+    const address=String(product.pickupAddress||"").trim().slice(0,180);
+    const lat=Number(product.pickupLat), lng=Number(product.pickupLng);
+    const hasCoords=Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
+    if(!address&&!hasCoords) continue; // sem loja cadastrada, coleta na base
+    const key=hasCoords?`${lat.toFixed(6)},${lng.toFixed(6)}`:normalizeText(address);
+    if(seen.has(key)) continue;
+    seen.add(key);
+    stops.push({
+      name:String(product.pickupName||"Loja parceira").trim().slice(0,80)||"Loja parceira",
+      ...(address?{address}:{}),
+      ...(hasCoords?{lat,lng}:{})
+    });
+    if(stops.length>=10) break;
+  }
+  return stops;
+}
+function getOrderTotals(){
+  const subtotal=getSubtotal();
+  const commission=getCommission(subtotal);
+  const deliveryKnown=Boolean(cart.length&&deliveryQuoteIsCurrent());
+  const delivery=deliveryKnown?Number(deliveryQuote.fee):null;
+  return {subtotal,commission,delivery,deliveryKnown,total:subtotal+commission+(delivery||0)};
+}
+function deliveryText(totals=getOrderTotals()){
+  if(!cart.length) return money(0);
+  if(deliveryQuoteLoading) return "Calculando...";
+  return totals.deliveryKnown?money(totals.delivery):"A calcular";
+}
+function formatKm(value){
+  const km=Number(value);
+  return Number.isFinite(km)?`${km.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})} km`:"distância não informada";
+}
+function updateDeliveryQuoteUi(totals=getOrderTotals()){
+  const status=document.getElementById("deliveryQuoteStatus");
+  const button=document.getElementById("calculateDeliveryButton");
+  const box=status?.closest(".delivery-quote-box");
+  if(button){button.disabled=deliveryQuoteLoading||!cart.length;button.textContent=deliveryQuoteLoading?"Calculando...":"Calcular entrega";}
+  if(!status||!box) return;
+  box.classList.remove("is-ok","is-error");
+  if(!cart.length){status.textContent="Adicione produtos ao carrinho para calcular a entrega.";return;}
+  if(deliveryQuoteLoading){status.textContent="Calculando a rota base CompraÊ → loja → cliente...";return;}
+  if(totals.deliveryKnown){
+    box.classList.add("is-ok");
+    status.textContent=`Entrega calculada para seu endereço: ${money(totals.delivery)} (${formatKm(deliveryQuote.totalKm)} no total).`;
+    return;
+  }
+  if(deliveryQuoteError){
+    box.classList.add("is-error");
+    status.textContent=deliveryQuoteError;
+    return;
+  }
+  status.textContent="Informe endereço, número, bairro e CEP. O cálculo soma base CompraÊ → loja → cliente.";
+}
+async function calculateDeliveryQuote(){
+  if(deliveryQuoteLoading||!cart.length) return deliveryQuoteIsCurrent()?deliveryQuote:null;
+  const data=checkoutAddressData();
+  if(!data.endereco||!data.numero||!data.bairro||data.cep.length!==8){
+    deliveryQuote=null;
+    deliveryQuoteError="Preencha endereço, número, bairro e CEP com 8 dígitos para calcular a entrega.";
+    renderCart();
+    return null;
+  }
+  const cartKey=cartSignature();
+  const addressKey=addressSignature(data);
+  const clientAddress=`${data.endereco}, ${data.numero} - ${data.bairro}, Arcoverde - PE, ${data.cep.replace(/^(\d{5})(\d{3})$/,"$1-$2")}, Brasil`;
+  deliveryQuoteLoading=true;
+  deliveryQuoteError="";
+  renderCart();
+  try{
+    const response=await fetch("/api/delivery-quote",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({clientAddress,pickupStops:getPickupStops()})
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok){
+      const error=new Error(result.error||"Não foi possível calcular a entrega agora.");
+      error.code=result.code||"DELIVERY_UNAVAILABLE";
+      throw error;
+    }
+    const fee=Number(result.fee), totalKm=Number(result.totalKm);
+    if(!Number.isFinite(fee)||fee<0||!Number.isFinite(totalKm)||totalKm<0) throw new Error("Resposta de entrega inválida.");
+    if(cartKey!==cartSignature()||addressKey!==addressSignature()){
+      deliveryQuote=null;
+      deliveryQuoteError="O carrinho ou o endereço mudou. Calcule a entrega novamente.";
+      return null;
+    }
+    deliveryQuote={...result,fee,totalKm,cartKey,addressKey};
+    return deliveryQuote;
+  }catch(error){
+    deliveryQuote=null;
+    deliveryQuoteError=error.code==="ADDRESS_NOT_FOUND"
+      ? "Não localizei esse endereço. Confira rua, número, bairro e CEP e tente novamente."
+      : "Não consegui calcular a entrega agora. Você pode enviar o pedido e a equipe confirma a entrega antes do pagamento.";
+    deliveryQuoteErrorCode=error.code||"DELIVERY_UNAVAILABLE";
+    return null;
+  }finally{
+    deliveryQuoteLoading=false;
+    renderCart();
+  }
+}
 function renderCart(){
   const count=cart.reduce((sum,item)=>sum+item.qty,0);
   document.getElementById("cartCount").textContent=count;
   const totals=getOrderTotals();
   document.getElementById("cartSubtotal").textContent=money(totals.subtotal);
   document.getElementById("cartCommission").textContent=money(totals.commission);
-  document.getElementById("cartDelivery").textContent=money(totals.delivery);
+  document.getElementById("cartDelivery").textContent=deliveryText(totals);
+  document.getElementById("cartTotalLabel").textContent=totals.deliveryKnown||!count?"Total do pedido":"Total parcial";
   document.getElementById("cartGrandTotal").textContent=money(totals.total);
   document.getElementById("checkoutSubtotal").textContent=money(totals.subtotal);
   document.getElementById("checkoutCommission").textContent=money(totals.commission);
-  document.getElementById("checkoutDelivery").textContent=money(totals.delivery);
+  document.getElementById("checkoutDelivery").textContent=deliveryText(totals);
+  document.getElementById("checkoutTotalLabel").textContent=totals.deliveryKnown||!count?"Total do pedido":"Total parcial";
   document.getElementById("checkoutTotal").textContent=money(totals.total);
+  updateDeliveryQuoteUi(totals);
   document.getElementById("checkoutButton").disabled=count===0;
   const container=document.getElementById("cartItems");
   if(!cart.length){container.innerHTML='<div class="empty-cart"><span>🛒</span><strong>Seu carrinho está vazio</strong><p>Adicione produtos para começar.</p></div>';return;}
@@ -145,6 +289,7 @@ function openCart(){document.getElementById("cartDrawer").classList.add("open");
 function closeCart(){document.getElementById("cartDrawer").classList.remove("open");document.getElementById("cartOverlay").classList.remove("show");document.getElementById("cartDrawer").setAttribute("aria-hidden","true")}
 function clearCartAfterOrder(){
   cart=[];
+  invalidateDeliveryQuote();
   saveCart();
   renderCart();
   pendingOrderData=null;
@@ -154,6 +299,18 @@ function clearCartAfterOrder(){
   checkoutModal.classList.remove("show");
   document.getElementById("copyOrderFeedback").textContent="Carrinho guardado e esvaziado com sucesso!";
   window.scrollTo({top:0,behavior:"smooth"});
+}
+function deliveryRouteLines(){
+  const totals=getOrderTotals();
+  if(!totals.deliveryKnown) return ["Rota de entrega: a confirmar pela equipe (base CompraÊ → loja → cliente)."];
+  const legs=Array.isArray(deliveryQuote.legs)?deliveryQuote.legs:[];
+  const stops=getPickupStops();
+  const labels=[DELIVERY_BASE.name,...stops.map(stop=>stop.name),"Cliente"];
+  const legText=legs.map((leg,index)=>`${leg.from||labels[index]||"Ponto"} → ${leg.to||labels[index+1]||"Cliente"}: ${formatKm(leg.km)}`).join(" | ");
+  return [
+    `Rota de entrega: ${legText||"base CompraÊ → loja → cliente"}`,
+    `Distância total da entrega: ${formatKm(deliveryQuote.totalKm)}`
+  ];
 }
 function buildOrderMessage(data){
   const lines=cart.map(item=>{
@@ -182,11 +339,12 @@ function buildOrderMessage(data){
     "",
     `Valor dos produtos: ${money(getOrderTotals().subtotal)}`,
     `Comissão CompraÊ: ${money(getOrderTotals().commission)}`,
-    `Taxa de entrega: ${money(getOrderTotals().delivery)}`,
+    `Taxa de entrega: ${getOrderTotals().deliveryKnown?money(getOrderTotals().delivery):"A confirmar pela equipe"}`,
+    ...deliveryRouteLines(),
     `Forma de pagamento: ${data.pagamento}`,
     `Observações: ${data.observacoes || "Nenhuma"}`,
     "",
-    `TOTAL DO PEDIDO: ${money(getOrderTotals().total)}`,
+    `${getOrderTotals().deliveryKnown?"TOTAL DO PEDIDO":"TOTAL PARCIAL (sem entrega)"}: ${money(getOrderTotals().total)}`,
     "",
     "Aguarde a confirmação da equipe CompraÊ e o envio dos dados Pix pelo contato informado. Os dados Pix serão enviados após a confirmação."
   ].join("\n");
@@ -212,7 +370,9 @@ function buildOrderEmailMessage(data){
   ].join("\n");
   const totalsText = [
     `Produtos: ${money(totals.subtotal)}`, `Comissão CompraÊ: ${money(totals.commission)}`,
-    `Entrega: ${money(totals.delivery)}`, `TOTAL: ${money(totals.total)}`,
+    `Entrega: ${totals.deliveryKnown?money(totals.delivery):"A confirmar pela equipe"}`,
+    ...deliveryRouteLines(),
+    `${totals.deliveryKnown?"TOTAL":"TOTAL PARCIAL (sem entrega)"}: ${money(totals.total)}`,
     `Pagamento escolhido: ${data.pagamento} (aguardar os dados Pix enviados pela equipe CompraÊ)`,
     `Observações: ${data.observacoes || "Nenhuma"}`
   ].join("\n");
@@ -229,7 +389,9 @@ function buildOrderEmailMessage(data){
     `CEP: ${data.cep || "Não informado"}`,
     "------------------------------", "ITENS", ...itemRows, "------------------------------",
     `PRODUTOS: ${money(totals.subtotal)}`, `COMISSÃO: ${money(totals.commission)}`,
-    `ENTREGA: ${money(totals.delivery)}`, `TOTAL: ${money(totals.total)}`,
+    `ENTREGA: ${totals.deliveryKnown?money(totals.delivery):"A CONFIRMAR"}`,
+    ...(totals.deliveryKnown?[`DISTÂNCIA: ${formatKm(deliveryQuote.totalKm)}`]:[]),
+    `${totals.deliveryKnown?"TOTAL":"TOTAL PARCIAL"}: ${money(totals.total)}`,
     `PAGAMENTO: ${data.pagamento}`, `OBS.: ${data.observacoes || "Nenhuma"}`,
     "------------------------------", "CompraÊ — Você escolhe. Nós compramos. Você recebe!"
   ].join("\n");
@@ -251,7 +413,18 @@ function buildApiOrder(data) {
       price: price == null ? null : price
     };
   }).filter(Boolean);
-  return { ...data, items, ...getOrderTotals() };
+  return {
+    ...data,
+    items,
+    ...getOrderTotals(),
+    pickupStops: getPickupStops(),
+    deliveryQuote: deliveryQuoteIsCurrent() ? {
+      fee: deliveryQuote.fee,
+      totalKm: deliveryQuote.totalKm,
+      durationMinutes: deliveryQuote.durationMinutes ?? null,
+      legs: Array.isArray(deliveryQuote.legs) ? deliveryQuote.legs : []
+    } : null
+  };
 }
 
 // As fotos dos produtos são exibidas sem ação de clique ou ampliação.
@@ -268,8 +441,29 @@ document.getElementById("cartItems").addEventListener("click",e=>{const btn=e.ta
 document.getElementById("openCart").addEventListener("click",openCart);
 document.getElementById("closeCart").addEventListener("click",closeCart);
 document.getElementById("cartOverlay").addEventListener("click",closeCart);
-document.getElementById("checkoutButton").addEventListener("click",()=>{closeCart();document.getElementById("checkoutModal").classList.add("show")});
+document.getElementById("checkoutButton").addEventListener("click",()=>{
+  closeCart();
+  document.getElementById("checkoutModal").classList.add("show");
+  renderCart();
+  const data=checkoutAddressData();
+  if(cart.length&&!deliveryQuoteIsCurrent()&&data.endereco&&data.numero&&data.bairro&&data.cep.length===8) calculateDeliveryQuote();
+});
 document.getElementById("closeCheckout").addEventListener("click",()=>document.getElementById("checkoutModal").classList.remove("show"));
+document.getElementById("calculateDeliveryButton")?.addEventListener("click",()=>calculateDeliveryQuote());
+let deliveryQuoteTimer=null;
+["endereco","numero","bairro","cep"].forEach(name=>{
+  const field=document.querySelector(`#checkoutForm [name="${name}"]`);
+  if(!field) return;
+  field.addEventListener("input",()=>{
+    invalidateDeliveryQuote();
+    renderCart();
+    clearTimeout(deliveryQuoteTimer);
+    const data=checkoutAddressData();
+    if(cart.length&&data.endereco&&data.numero&&data.bairro&&data.cep.length===8){
+      deliveryQuoteTimer=setTimeout(()=>calculateDeliveryQuote(),700);
+    }
+  });
+});
 document.getElementById("checkoutModal").addEventListener("click",e=>{if(e.target.id==="checkoutModal")e.currentTarget.classList.remove("show")});
 async function copyOrderMessage(message){
   if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(message); return true; }
@@ -314,7 +508,7 @@ async function sendPendingOrder(channel) {
   }
 }
 
-document.getElementById("checkoutForm").addEventListener("submit", e => {
+document.getElementById("checkoutForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (!cart.length) return;
   const form = e.currentTarget;
@@ -325,6 +519,13 @@ document.getElementById("checkoutForm").addEventListener("submit", e => {
   if(phoneDigits.length<10||phoneDigits.length>11){alert("Confira o telefone: informe DDD + número (10 ou 11 dígitos).");return;}
   if(cepDigits.length!==8){alert("Confira o CEP: ele deve ter 8 dígitos.");return;}
   pendingOrderData.cep=cepDigits.replace(/^(\d{5})(\d{3})$/,"$1-$2");
+  if(!deliveryQuoteIsCurrent()){
+    await calculateDeliveryQuote();
+    if(!deliveryQuoteIsCurrent()&&deliveryQuoteErrorCode==="ADDRESS_NOT_FOUND"){
+      alert("Não localizei esse endereço. Confira rua, número, bairro e CEP antes de enviar.");
+      return;
+    }
+  }
   let nextOrder = 125;
   try{ nextOrder = (Number(localStorage.getItem("compraeLastOrderNumber")) || 124) + 1; localStorage.setItem("compraeLastOrderNumber", String(nextOrder)); }catch(_){}
   pendingOrderNumber = String(nextOrder).padStart(6, "0");
@@ -364,7 +565,7 @@ function printCustomerOrder(format="a4"){
   w.document.open();
   w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pedido ${pendingOrderNumber} — CompraÊ</title><style>
   *{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#172b3d;margin:${compact?"0":"24px"};font-size:${compact?"11px":"13px"}}header{text-align:center;border-bottom:2px solid #0875bb;padding-bottom:10px;margin-bottom:12px}h1{font-size:${compact?"19px":"25px"};color:#0754a6;margin:0 0 4px}header p{margin:0;font-size:10px;letter-spacing:1px}h2{font-size:${compact?"12px":"15px"};margin:14px 0 6px;color:#0754a6}.meta,.customer{line-height:1.55}.meta{text-align:center;margin:8px 0 12px;font-weight:bold}table{width:100%;border-collapse:collapse;margin-top:7px}th,td{padding:${compact?"5px 2px":"8px 6px"};border-bottom:1px solid #d9e2ea;text-align:left;vertical-align:top;font-size:${compact?"10px":"12px"}}th{background:#edf5fb}td small{display:block;color:#64788b;font-size:9px;margin-top:3px}.totals{margin:12px 0 0 auto;width:${compact?"100%":"65%"}}.totals div{display:flex;justify-content:space-between;padding:4px 0}.grand{border-top:2px solid #0875bb;font-weight:bold;font-size:${compact?"14px":"17px"};margin-top:5px;padding-top:8px!important}.notes{white-space:pre-wrap;line-height:1.4}.footer{text-align:center;border-top:1px solid #d9e2ea;margin-top:16px;padding-top:8px;font-size:9px;color:#64788b}@page{size:${compact?"58mm auto":"A4"};margin:${compact?"3mm":"14mm"}}@media print{body{margin:0}}
-  </style></head><body><header><h1>CompraÊ</h1><p>COMPRAS & ENTREGAS</p></header><div class="meta">PEDIDO Nº ${pendingOrderNumber}<br>${new Date().toLocaleString("pt-BR")}</div><h2>DADOS DO CLIENTE</h2><div class="customer"><b>Nome:</b> ${escapePrintHtml(data.nome)}<br><b>Telefone:</b> ${escapePrintHtml(data.telefone)}<br><b>Tem WhatsApp?:</b> ${escapePrintHtml(data.temWhatsapp||"Não informado")}<br><b>E-mail:</b> ${escapePrintHtml(data.email||"Não informado")}<br><b>Instagram:</b> ${escapePrintHtml(data.instagram||"Não informado")}<br><b>Endereço:</b> ${escapePrintHtml(data.endereco)}, ${escapePrintHtml(data.numero)}<br><b>CEP:</b> ${escapePrintHtml(data.cep||"Não informado")}<br><b>Bairro:</b> ${escapePrintHtml(data.bairro)}<br><b>Referência:</b> ${escapePrintHtml(data.referencia||"Não informada")}</div><h2>PRODUTOS</h2><table><thead><tr><th>Produto</th><th>Qtd.</th><th>Unit.</th><th>Total</th></tr></thead><tbody>${items}</tbody></table><div class="totals"><div><span>Produtos</span><b>${money(totals.subtotal)}</b></div><div><span>Comissão</span><b>${money(totals.commission)}</b></div><div><span>Entrega</span><b>${money(totals.delivery)}</b></div><div class="grand"><span>TOTAL</span><span>${money(totals.total)}</span></div></div><h2>PAGAMENTO</h2><div>${escapePrintHtml(data.pagamento)}</div><h2>OBSERVAÇÕES</h2><div class="notes">${escapePrintHtml(data.observacoes||"Nenhuma")}</div><div class="footer">CompraÊ — Você escolhe. Nós compramos. Você recebe!</div><script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`);
+  </style></head><body><header><h1>CompraÊ</h1><p>COMPRAS & ENTREGAS</p></header><div class="meta">PEDIDO Nº ${pendingOrderNumber}<br>${new Date().toLocaleString("pt-BR")}</div><h2>DADOS DO CLIENTE</h2><div class="customer"><b>Nome:</b> ${escapePrintHtml(data.nome)}<br><b>Telefone:</b> ${escapePrintHtml(data.telefone)}<br><b>Tem WhatsApp?:</b> ${escapePrintHtml(data.temWhatsapp||"Não informado")}<br><b>E-mail:</b> ${escapePrintHtml(data.email||"Não informado")}<br><b>Instagram:</b> ${escapePrintHtml(data.instagram||"Não informado")}<br><b>Endereço:</b> ${escapePrintHtml(data.endereco)}, ${escapePrintHtml(data.numero)}<br><b>CEP:</b> ${escapePrintHtml(data.cep||"Não informado")}<br><b>Bairro:</b> ${escapePrintHtml(data.bairro)}<br><b>Referência:</b> ${escapePrintHtml(data.referencia||"Não informada")}</div><h2>PRODUTOS</h2><table><thead><tr><th>Produto</th><th>Qtd.</th><th>Unit.</th><th>Total</th></tr></thead><tbody>${items}</tbody></table><div class="totals"><div><span>Produtos</span><b>${money(totals.subtotal)}</b></div><div><span>Comissão</span><b>${money(totals.commission)}</b></div><div><span>Entrega</span><b>${totals.deliveryKnown?money(totals.delivery):"A confirmar"}</b></div>${totals.deliveryKnown?`<div><span>Distância</span><b>${formatKm(deliveryQuote.totalKm)}</b></div>`:""}<div class="grand"><span>${totals.deliveryKnown?"TOTAL":"TOTAL PARCIAL"}</span><span>${money(totals.total)}</span></div></div><h2>PAGAMENTO</h2><div>${escapePrintHtml(data.pagamento)}</div><h2>OBSERVAÇÕES</h2><div class="notes">${escapePrintHtml(data.observacoes||"Nenhuma")}</div><div class="footer">CompraÊ — Você escolhe. Nós compramos. Você recebe!</div><script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`);
   w.document.close();
 }
 

@@ -1,0 +1,10 @@
+# Cloudflare Pages — o código continua no GitHub; o Cloudflare publica a partir dele.
+# Se criar o projeto Pages com outro nome, troque o name abaixo pelo mesmo nome.
+name = "comprae-arcoverde"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-27"
+
+# Segredos NÃO vão neste arquivo nem no GitHub.
+# Cadastre no painel do Cloudflare Pages em Settings > Variables and Secrets:
+# GOOGLE_MAPS_API_KEY, ALLOWED_ORIGIN e, se usar e-mail automático,
+# RESEND_API_KEY e EMAIL_FROM.

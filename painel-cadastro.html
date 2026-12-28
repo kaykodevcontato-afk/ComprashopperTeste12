@@ -45,6 +45,14 @@ ol{line-height:1.6;margin:8px 0 0;padding-left:22px}
 <label>Prazo de entrega<input id="delivery" placeholder="Ex.: 12 a 20 dias úteis"></label>
 </div>
 <label style="margin-top:12px">Descrição<textarea id="description" placeholder="Descrição curta e verdadeira do produto"></textarea></label>
+<h2 style="margin-top:18px">Loja local de coleta <span class="badge">CompraÊ Produtos</span></h2>
+<p class="hint">Opcional. Preencha para produtos de loja parceira: a entrega soma <strong>base CompraÊ → loja → cliente</strong>. Sem preencher, a coleta é considerada na base (Rua Artur Lício, 97, Centro). Use só endereço público da loja parceira — fornecedor de dropshipping continua na parte privada abaixo.</p>
+<div class="grid">
+<label>Nome da loja parceira<input id="pickupName" placeholder="Ex.: Mercado Parceiro"></label>
+<label>Endereço da loja<input id="pickupAddress" placeholder="Rua, número, bairro, Arcoverde-PE"></label>
+<label>Latitude da loja (opcional)<input id="pickupLat" inputmode="decimal" placeholder="Ex.: -8.42109"></label>
+<label>Longitude da loja (opcional)<input id="pickupLng" inputmode="decimal" placeholder="Ex.: -37.05839"></label>
+</div>
 </section>
 
 <section class="card private">
@@ -73,7 +81,7 @@ ol{line-height:1.6;margin:8px 0 0;padding-left:22px}
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const fields=['catalog','pid','name','price','category','unit','image','delivery','description','store','source'];
+const fields=['catalog','pid','name','price','category','unit','image','delivery','description','pickupName','pickupAddress','pickupLat','pickupLng','store','source'];
 function priceValue(){const raw=$('price').value.trim().replace(/\./g,'').replace(',','.');const n=Number(raw);return Number.isFinite(n)&&n>0?n:null}
 function render(){
   const idRaw=$('pid').value.trim();
@@ -86,6 +94,12 @@ function render(){
   if($('unit').value.trim())product.unit=$('unit').value.trim();
   product.image=$('image').value.trim();
   if($('delivery').value.trim())product.deliveryEstimate=$('delivery').value.trim();
+  if($('pickupName').value.trim())product.pickupName=$('pickupName').value.trim();
+  if($('pickupAddress').value.trim())product.pickupAddress=$('pickupAddress').value.trim();
+  const pickupLat=Number($('pickupLat').value.trim().replace(',','.'));
+  const pickupLng=Number($('pickupLng').value.trim().replace(',','.'));
+  const hasPickupCoords=$('pickupLat').value.trim()&&$('pickupLng').value.trim()&&Number.isFinite(pickupLat)&&Number.isFinite(pickupLng);
+  if(hasPickupCoords){product.pickupLat=pickupLat;product.pickupLng=pickupLng;}
   $('productOut').textContent=JSON.stringify(product,null,2)+',';
   $('where').innerHTML='Cole dentro de <strong>&lt;script type="application/json" id="'+$('catalog').value+'"&gt;</strong> no index.html.'+(price===null?' <span class="warn">Confira o preço: ele ainda não está válido.</span>':'');
   const sheet=[idRaw,product.name,price===null?'':price.toFixed(2).replace('.',','),$('store').value.trim(),$('source').value.trim(),$('delivery').value.trim(),''].join('\t');
