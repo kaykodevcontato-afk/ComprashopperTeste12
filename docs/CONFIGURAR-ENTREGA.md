@@ -1,6 +1,6 @@
-# CompraÊ — entrega por distância (v1.6.1)
+# CompraÊ — entrega por distância (v1.6.2)
 
-Publicação escolhida: código no GitHub, deploy pelo Cloudflare Pages. Passo a passo em `docs/DEPLOY-GITHUB-CLOUDFLARE.md`.
+Publicação escolhida: código no GitHub, deploy pelo Cloudflare Worker `comprashopperteste12`. Passo a passo em `docs/DEPLOY-GITHUB-CLOUDFLARE.md`.
 
 A entrega do **CompraÊ Produtos** é calculada pela distância total da rota:
 

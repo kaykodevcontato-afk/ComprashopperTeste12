@@ -1,10 +1,10 @@
-# CompraÊ — GitHub + Cloudflare Pages (v1.6.1)
+# CompraÊ — GitHub + Cloudflare Worker (v1.6.2)
 
-O projeto continua no **GitHub**. O **Cloudflare Pages** só publica o site a partir do repositório e roda as funções em `functions/api/`, onde a chave do Google fica escondida.
+O projeto continua no **GitHub** (`kaykodevcontato-afk/ComprashopperTeste12`). O **Cloudflare Worker** `comprashopperteste12` publica o site a partir do repositório, serve os arquivos estáticos de `dist/` e roda `/api/delivery-quote` e `/api/order-email` com os segredos escondidos no servidor.
 
-## Estrutura esperada no repositório
+## Antes de clicar em Deploy
 
-Na raiz do projeto publicado precisam estar:
+Suba a **v1.6.2** no GitHub. Na raiz do repositório precisam estar:
 
 ```text
 index.html
@@ -12,84 +12,72 @@ parceiros.html
 assets/
 css/
 js/
+src/worker.js
 functions/api/delivery-quote.js
 functions/api/order-email.js
 scripts/build-cloudflare.mjs
 package.json
 wrangler.toml
-_routes.json
 _headers
 ```
 
-Se esses arquivos estiverem dentro de uma subpasta do repositório, informe essa subpasta em **Root directory** no Cloudflare.
+Não suba o zip fechado, chave do Google, arquivo `.env` nem planilha de fornecedores. O `painel-cadastro.html` pode ficar no repositório, mas o build não copia o painel para `dist/`, então ele não fica público no site.
 
-O `painel-cadastro.html` pode continuar no repositório para uso interno, mas o build **não copia o painel para `dist/`**, então ele não fica público no site. A planilha de fornecedores não deve ser commitada.
+## Tela “Configure seu aplicativo”
 
-## 1. Subir a v1.6.1 no GitHub
-
-Envie/atualize no repositório os arquivos da v1.6.1, principalmente:
-
-- `index.html`, `css/style.css`, `js/app.js`
-- `functions/api/delivery-quote.js`
-- `scripts/build-cloudflare.mjs`
-- `package.json`, `wrangler.toml`, `_routes.json`, `_headers`, `.gitignore`
-- `docs/CONFIGURAR-ENTREGA.md` e este arquivo
-
-Não envie chave do Google, arquivo `.env` nem planilha de fornecedores.
-
-## 2. Criar o projeto no Cloudflare Pages
-
-1. Entre no Cloudflare e abra **Workers & Pages**.
-2. Clique em **Create application → Pages → Connect to Git** (ou **Import an existing Git repository**).
-3. Escolha **GitHub**, autorize o acesso e selecione o repositório do CompraÊ.
-4. Use estas configurações:
+Use exatamente:
 
 | Campo | Valor |
 | --- | --- |
-| Project name | `comprae-arcoverde` |
-| Production branch | `main` (ou a branch principal do repositório) |
-| Framework preset | `None` |
-| Build command | `npm run build` |
-| Build output directory | `dist` |
-| Root directory | vazio, ou a subpasta onde está o `index.html` |
+| Repositório | `kaykodevcontato-afk/ComprashopperTeste12` |
+| Nome do Worker | `comprashopperteste12` |
+| Comando da build | `npm run build` |
+| Comando de implantação | `npx wrangler deploy` |
+| Comando de preview | `npx wrangler preview` |
+| Habilitar builds de preview | ligado, se quiser testar branches |
+| Proteger com Cloudflare Access | **desligado** para a loja pública |
+| Diretório raiz | `/` se o `index.html` estiver na raiz do repositório |
+| Token de build | manter o token já selecionado na tela |
 
-O build copia só os arquivos públicos para `dist/`. A pasta `functions/` fica na raiz do projeto, fora de `dist/`, como o Cloudflare Pages espera.
+Nas **variáveis de build** dessa tela, não coloque a chave do Google. Variável de build só existe durante a compilação e não fica disponível para o cálculo de entrega quando o cliente usa o site. Se houver uma linha de variável vazia, apague a linha ou deixe sem cadastrar variável de build.
 
-## 3. Cadastrar os segredos no Cloudflare
+Clique em **Deploy**/implantar e espere o build terminar. O Cloudflare vai mostrar um endereço `*.workers.dev`.
 
-No projeto Pages, abra **Settings → Variables and Secrets** e cadastre em **Production** (e em Preview, se for testar por link de prévia):
+## Segredos depois do primeiro deploy
+
+Com o Worker aberto no Cloudflare, vá em **Settings → Variables and Secrets** e cadastre em produção:
 
 | Nome | Valor |
 | --- | --- |
-| `GOOGLE_MAPS_API_KEY` | chave secreta da Google Maps Routes API |
-| `ALLOWED_ORIGIN` | domínio público do site, ex.: `https://comprae-arcoverde.pages.dev` |
+| `GOOGLE_MAPS_API_KEY` | chave secreta da Google Maps Routes API, marcada como secret/encrypt |
+| `ALLOWED_ORIGIN` | endereço público exato, ex.: `https://comprashopperteste12.<sua-conta>.workers.dev` |
 
-Se depois ligar o e-mail automático de pedidos, cadastre também `RESEND_API_KEY` e `EMAIL_FROM`. Sem isso, o pedido continua por e-mail do cliente/Instagram, como hoje.
+Use o endereço real mostrado pelo Cloudflare, sem barra no final. Se depois ligar o e-mail automático, cadastre também `RESEND_API_KEY` e `EMAIL_FROM`.
 
-Depois de cadastrar ou trocar segredo, faça um novo deploy para valer.
+Depois de cadastrar ou trocar segredo, faça novo deploy: envie um commit pequeno no GitHub ou use a opção de repetir o build/deploy no painel.
 
-## 4. Criar a chave no Google
+## Chave do Google
 
 1. No Google Cloud, ative a **Routes API** e o faturamento do Google Maps Platform.
 2. Crie uma chave de API.
 3. Restrinja a chave somente à **Routes API**.
 4. Configure alerta de orçamento e limite de cota diário.
-5. Cole a chave somente no Cloudflare, em `GOOGLE_MAPS_API_KEY`. Nunca cole no GitHub, no `index.html` ou no `js/app.js`.
+5. Cole a chave somente em **Settings → Variables and Secrets** do Worker. Nunca cole no GitHub, no `index.html`, no `js/app.js` nem nas variáveis de build.
 
-## 5. Testar depois do deploy
+## Testar
 
-1. Abra o endereço `*.pages.dev` gerado pelo Cloudflare.
-2. Confira se `index.html` e `parceiros.html` abrem.
-3. Tente abrir `/painel-cadastro.html`: ele **não** deve aparecer no site publicado.
+1. Abra o endereço `*.workers.dev`.
+2. Confira se a página inicial e `parceiros.html` abrem.
+3. Tente abrir `/painel-cadastro.html`: ele não deve aparecer no site publicado.
 4. Adicione um produto do CompraÊ Produtos ao carrinho.
 5. No checkout, informe um endereço real de Arcoverde e clique em **Calcular entrega**.
-6. Confira se aparece taxa e distância. Exemplo esperado: rota total de 3,4 km = **R$ 7,00**.
-7. Se aparecer “entrega a confirmar”, confira se o deploy incluiu `functions/`, se `GOOGLE_MAPS_API_KEY` está cadastrada e se houve novo deploy depois de cadastrar o segredo.
+6. Confira taxa e distância. Exemplo: rota total de 3,4 km = **R$ 7,00**.
+7. Se aparecer “entrega a confirmar”, confira se a v1.6.2 está no GitHub, se `GOOGLE_MAPS_API_KEY` e `ALLOWED_ORIGIN` estão em Variables and Secrets e se houve novo deploy depois de cadastrar.
 
-## 6. Domínio próprio
+## Domínio próprio
 
-Quando tiver domínio, adicione em **Custom domains** no projeto Pages e atualize `ALLOWED_ORIGIN` para esse domínio, por exemplo `https://comprae.com.br`. Faça novo deploy depois da troca.
+Quando tiver domínio, adicione o domínio ao Worker e atualize `ALLOWED_ORIGIN` para ele, por exemplo `https://comprae.com.br`. Faça novo deploy depois da troca.
 
 ## Atualizações futuras
 
-Cada push na branch de produção do GitHub gera novo deploy automático no Cloudflare. Continue versionando os zips entregues, por exemplo `Comprashopper-melhorado-v1.6.1.zip`, mas a fonte oficial do projeto passa a ser o repositório.
+Cada push na branch de produção do GitHub gera novo deploy automático. Continue versionando os zips entregues, por exemplo `Comprashopper-melhorado-v1.6.2.zip`, mas a fonte oficial do projeto é o repositório.

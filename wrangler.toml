@@ -1,10 +1,19 @@
-# Cloudflare Pages — o código continua no GitHub; o Cloudflare publica a partir dele.
-# Se criar o projeto Pages com outro nome, troque o name abaixo pelo mesmo nome.
-name = "comprae-arcoverde"
-pages_build_output_dir = "./dist"
+# Cloudflare Workers — código no GitHub, deploy automático pelo Workers Builds.
+# O nome precisa ser o mesmo do projeto Worker criado no painel.
+name = "comprashopperteste12"
+main = "src/worker.js"
 compatibility_date = "2026-12-27"
 
+# O build (npm run build) gera dist/ só com arquivos públicos.
+# /api/* roda no Worker; o restante é servido como arquivo estático.
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
 # Segredos NÃO vão neste arquivo nem no GitHub.
-# Cadastre no painel do Cloudflare Pages em Settings > Variables and Secrets:
+# Cadastre depois do deploy em Settings > Variables and Secrets:
 # GOOGLE_MAPS_API_KEY, ALLOWED_ORIGIN e, se usar e-mail automático,
 # RESEND_API_KEY e EMAIL_FROM.
+# Não coloque a chave do Google nas variáveis de build da tela inicial:
+# variável de build não fica disponível para o site em execução.

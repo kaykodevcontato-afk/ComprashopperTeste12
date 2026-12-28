@@ -213,3 +213,18 @@ ATUALIZAÇÃO v1.6.1 — GITHUB + CLOUDFLARE (27/12/2026)
   Build output directory dist, Production branch main.
 - Segredos só no Cloudflare: GOOGLE_MAPS_API_KEY e ALLOWED_ORIGIN
   (e RESEND_API_KEY/EMAIL_FROM se ligar o e-mail automático).
+
+
+ATUALIZAÇÃO v1.6.2 — CLOUDFLARE WORKER (27/12/2026)
+- A tela aberta por Kayko é de Worker, não Pages. Projeto ajustado para
+  Worker comprashopperteste12, repositório
+  kaykodevcontato-afk/ComprashopperTeste12.
+- Novo src/worker.js: /api/delivery-quote e /api/order-email rodam no
+  Worker; o restante vem dos arquivos estáticos de dist/.
+- wrangler.toml agora usa main + [assets] directory ./dist, binding
+  ASSETS e run_worker_first ["/api/*"].
+- Na tela Configure seu aplicativo: build npm run build, deploy
+  npx wrangler deploy, preview npx wrangler preview, raiz /, Cloudflare
+  Access desligado para loja pública.
+- Não colocar GOOGLE_MAPS_API_KEY nas variáveis de build. Segredos vão
+  depois do deploy em Settings > Variables and Secrets.

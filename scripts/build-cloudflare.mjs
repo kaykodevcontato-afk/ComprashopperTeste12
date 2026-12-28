@@ -7,16 +7,14 @@ const dist = join(root, "dist");
 
 // Somente arquivos públicos do site entram no deploy.
 // painel-cadastro.html, docs, LEIA-ME, scripts e planilhas ficam fora.
-// A pasta functions/ permanece na raiz do projeto: o Cloudflare Pages
-// a detecta separadamente e ela não deve ir dentro de dist/.
+// src/worker.js e functions/ rodam no Cloudflare Worker e não vão em dist/.
 const publicEntries = [
   "index.html",
   "parceiros.html",
   "assets",
   "css",
   "js",
-  "_headers",
-  "_routes.json"
+  "_headers"
 ];
 
 rmSync(dist, { recursive: true, force: true });
@@ -34,8 +32,10 @@ const forbidden = [
   "painel-cadastro.html",
   "CompraE-controle-fornecedores-v1.0.0.xlsx",
   "functions",
+  "src",
   "docs",
-  "scripts"
+  "scripts",
+  "_routes.json"
 ];
 for (const entry of forbidden) {
   if (existsSync(join(dist, entry))) {
