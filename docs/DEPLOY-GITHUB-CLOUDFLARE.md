@@ -1,10 +1,10 @@
-# CompraÊ — GitHub + Cloudflare Worker (v1.7.3)
+# CompraÊ — GitHub + Cloudflare Worker (v1.8.1)
 
-O projeto continua no **GitHub** (`kaykodevcontato-afk/ComprashopperTeste12`). O **Cloudflare Worker** `comprashopperteste12` publica o site a partir do repositório, serve os arquivos estáticos de `dist/` e roda `/api/delivery-quote` e `/api/order-email` com os segredos escondidos no servidor.
+O projeto continua no **GitHub** (`kaykodevcontato-afk/ComprashopperTeste12`). O **Cloudflare Worker** `comprashopperteste12` publica o site a partir do repositório, serve os arquivos estáticos de `dist/` e roda `/api/order-email` com os segredos escondidos no servidor.
 
 ## Antes de clicar em Deploy
 
-Suba a **v1.7.3** no GitHub. Na raiz do repositório precisam estar:
+Suba a **v1.8.1** no GitHub. Na raiz do repositório precisam estar:
 
 ```text
 index.html
@@ -13,7 +13,6 @@ assets/
 css/
 js/
 src/worker.js
-functions/api/delivery-quote.js
 functions/api/order-email.js
 scripts/build-cloudflare.mjs
 package.json
@@ -39,7 +38,7 @@ Use exatamente:
 | Diretório raiz | `/` se o `index.html` estiver na raiz do repositório |
 | Token de build | manter o token já selecionado na tela |
 
-Nas **variáveis de build** dessa tela, não coloque a chave do Google. Variável de build só existe durante a compilação e não fica disponível para o cálculo de entrega quando o cliente usa o site. Se houver uma linha de variável vazia, apague a linha ou deixe sem cadastrar variável de build.
+Nas **variáveis de build** dessa tela, não coloque segredos. A entrega é fixa em R$ 8,00 e não precisa de chave do Google.
 
 Clique em **Deploy**/implantar e espere o build terminar. O Cloudflare vai mostrar um endereço `*.workers.dev`.
 
@@ -49,7 +48,6 @@ Com o Worker aberto no Cloudflare, vá em **Settings → Variables and Secrets**
 
 | Nome | Valor |
 | --- | --- |
-| `GOOGLE_MAPS_API_KEY` | chave secreta da Google Maps Routes API, marcada como secret/encrypt |
 | `ALLOWED_ORIGIN` | endereço público exato, ex.: `https://comprashopperteste12.<sua-conta>.workers.dev` |
 
 Use o endereço real mostrado pelo Cloudflare, sem barra no final. Se depois ligar o e-mail automático, cadastre também `RESEND_API_KEY` e `EMAIL_FROM`.
@@ -70,9 +68,9 @@ Depois de cadastrar ou trocar segredo, faça novo deploy: envie um commit pequen
 2. Confira se a página inicial e `parceiros.html` abrem.
 3. Tente abrir `/painel-cadastro.html`: ele não deve aparecer no site publicado.
 4. Adicione um produto do CompraÊ Produtos ao carrinho.
-5. No checkout, informe um endereço real de Arcoverde e clique em **Calcular entrega**.
+5. No carrinho e no checkout, confira a **entrega fixa de R$ 8,00** já incluída no total.
 6. Confira taxa e distância. Exemplo: rota total de 3,4 km = **R$ 7,00**.
-7. Se aparecer “entrega a confirmar”, confira se a v1.7.3 está no GitHub, se `GOOGLE_MAPS_API_KEY` e `ALLOWED_ORIGIN` estão em Variables and Secrets e se houve novo deploy depois de cadastrar.
+7. Se a entrega não aparecer como R$ 8,00, confira se a v1.8.1 está no GitHub e se houve novo deploy.
 
 ## Domínio próprio
 
@@ -80,4 +78,4 @@ Quando tiver domínio, adicione o domínio ao Worker e atualize `ALLOWED_ORIGIN`
 
 ## Atualizações futuras
 
-Cada push na branch de produção do GitHub gera novo deploy automático. Continue versionando os zips entregues, por exemplo `Comprashopper-melhorado-v1.7.3.zip`, mas a fonte oficial do projeto é o repositório.
+Cada push na branch de produção do GitHub gera novo deploy automático. Continue versionando os zips entregues, por exemplo `Comprashopper-melhorado-v1.8.1.zip`, mas a fonte oficial do projeto é o repositório.

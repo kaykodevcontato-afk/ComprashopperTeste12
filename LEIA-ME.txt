@@ -273,3 +273,21 @@ ATUALIZAÇÃO v1.7.2 — REVISÃO JUSTA + LANÇAMENTO E VALOR NORMAL (28/12/2026
 ATUALIZAÇÃO v1.7.3 — LANÇAMENTO POR 1 MÊS (28/12/2026)
 - A pedido de Kayko, os valores de lançamento das primeiras 10 lojas
   valem por 1 mês só, em vez de 3 meses. Depois valem os valores normais.
+
+
+ATUALIZAÇÃO v1.8.0 — ENTREGA FIXA R$ 8,00 (28/12/2026)
+- Kayko desistiu da API do Google para entrega.
+- CompraÊ Produtos: taxa de entrega fixa de R$ 8,00 por pedido.
+- Removidos botão/calculo por distância, rota /api/delivery-quote e
+  necessidade de GOOGLE_MAPS_API_KEY.
+- Carrinho, checkout, mensagem do pedido e nota do cliente mostram
+  produtos + comissão + entrega fixa R$ 8,00 = total final.
+
+
+ATUALIZAÇÃO v1.8.1 — TAXA DE SERVIÇO 5% (28/12/2026)
+- Cliente paga taxa de serviço CompraÊ de 5% sobre os produtos,
+  mínimo R$ 2,00 e máximo R$ 8,00, no lugar da comissão por faixa.
+- Entrega continua fixa em R$ 8,00, paga pelo cliente e repassada
+  ao entregador.
+- Exemplo: produtos R$ 54,60 + serviço R$ 2,73 + entrega R$ 8,00
+  = total R$ 65,33.

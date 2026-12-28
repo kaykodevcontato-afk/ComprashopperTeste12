@@ -211,10 +211,10 @@
     <div class="cart-items" id="cartItems"><div class="empty-cart"><span>🛒</span><strong>Seu carrinho está vazio</strong><p>Adicione produtos para começar.</p></div></div>
     <div class="cart-summary">
       <div><span>Produtos</span><strong id="cartSubtotal">R$ 0,00</strong></div>
-      <div><span>Comissão CompraÊ</span><strong id="cartCommission">R$ 0,00</strong></div>
-      <div><span>Entrega</span><strong id="cartDelivery">A calcular</strong></div>
-      <div class="cart-grand-total"><span id="cartTotalLabel">Total parcial</span><strong id="cartGrandTotal">R$ 0,00</strong></div>
-      <small id="cartDeliveryNote">A entrega é calculada no checkout pela distância base CompraÊ → loja → cliente: até 3 km, R$ 5,00; até 5 km, R$ 7,00; até 8 km, R$ 10,00; acima, R$ 1,50 por km adicional.</small>
+      <div><span>Taxa de serviço CompraÊ (5%)</span><strong id="cartCommission">R$ 0,00</strong></div>
+      <div><span>Entrega</span><strong id="cartDelivery">R$ 0,00</strong></div>
+      <div class="cart-grand-total"><span id="cartTotalLabel">Total do pedido</span><strong id="cartGrandTotal">R$ 0,00</strong></div>
+      <small id="cartDeliveryNote">Taxa de entrega fixa de R$ 8,00 no CompraÊ Produtos.</small>
       <button id="checkoutButton" class="button button-primary full-button" disabled>Finalizar pedido <span>→</span></button>
     </div>
   </aside>
@@ -247,18 +247,17 @@
         </div>
         <div class="delivery-quote-box" aria-live="polite">
           <div>
-            <strong>Entrega por distância</strong>
-            <p id="deliveryQuoteStatus">Informe endereço, número, bairro e CEP. O cálculo soma base CompraÊ → loja → cliente.</p>
+            <strong>Entrega fixa: R$ 8,00</strong>
+            <p>Valor único da entrega no CompraÊ Produtos, já incluído no total abaixo.</p>
           </div>
-          <button class="button button-secondary" id="calculateDeliveryButton" type="button">Calcular entrega</button>
         </div>
         <div class="checkout-breakdown">
           <div><span>Produtos</span><strong id="checkoutSubtotal">R$ 0,00</strong></div>
-          <div><span>Comissão CompraÊ</span><strong id="checkoutCommission">R$ 0,00</strong></div>
-          <div><span>Entrega</span><strong id="checkoutDelivery">A calcular</strong></div>
-          <div class="checkout-total"><span id="checkoutTotalLabel">Total parcial</span><strong id="checkoutTotal">R$ 0,00</strong></div>
+          <div><span>Taxa de serviço CompraÊ (5%)</span><strong id="checkoutCommission">R$ 0,00</strong></div>
+          <div><span>Entrega</span><strong id="checkoutDelivery">R$ 0,00</strong></div>
+          <div class="checkout-total"><span id="checkoutTotalLabel">Total do pedido</span><strong id="checkoutTotal">R$ 0,00</strong></div>
         </div>
-        <p class="form-disclaimer">A comissão é calculada por faixa do valor dos produtos. A entrega segue a distância total base CompraÊ → loja → cliente: até 3 km, R$ 5,00; até 5 km, R$ 7,00; até 8 km, R$ 10,00; acima de 8 km, R$ 10,00 + R$ 1,50 por km adicional. Se o endereço não for localizado, a equipe confirma a entrega antes do pagamento.</p>
+        <p class="form-disclaimer">A taxa de serviço CompraÊ é de 5% sobre os produtos, com mínimo de R$ 2,00 e máximo de R$ 8,00. A entrega é fixa: R$ 8,00. As duas já estão incluídas no total do pedido.</p>
         <button class="button button-primary full-button" type="submit">Enviar pedido <span>↗</span></button>
 
       </form>
@@ -577,7 +576,7 @@
          pickupLat / pickupLng = coordenadas da loja (opcional, mais preciso)
          salesOptions= opções escolhidas pelo CLIENTE, com preço próprio
        Sem pickupAddress/coordenadas, a coleta é considerada na base CompraÊ
-       (Rua Artur Lício, 97, Centro). A entrega soma base → loja → cliente.
+       A entrega do CompraÊ Produtos é fixa: R$ 8,00.
        Em salesOptions, cada opção usa id, label, unit, price e detail.
        Ex.: Kg, unidade, dúzia, metade/inteira, pacote/bandeja.
        Farmácia permanece indisponível ao público enquanto estiver "Em breve".

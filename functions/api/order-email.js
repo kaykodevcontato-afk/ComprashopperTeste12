@@ -61,8 +61,6 @@ function toBase64(bytes) {
 function buildOrderPdfs(order, orderId, items, subtotal, totals = {}) {
   const commission = Number(totals.commission) || 0;
   const delivery = totals.delivery == null ? null : Number(totals.delivery);
-  const totalKm = totals.totalKm == null ? null : Number(totals.totalKm);
-  const legs = Array.isArray(totals.legs) ? totals.legs : [];
   const grandTotal = Number.isFinite(Number(totals.total)) ? Number(totals.total) : subtotal + commission + (delivery || 0);
   const money=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
   const customer=[
@@ -82,11 +80,9 @@ function buildOrderPdfs(order, orderId, items, subtotal, totals = {}) {
     customer.push(item.price == null ? `${item.qty} x - PRECO A CONFIRMAR` : `${item.qty} x ${money(item.price)} = ${money(item.qty*item.price)}`);
   }
   customer.push("", "Subtotal dos produtos: "+money(subtotal),
-    "Comissao CompraE: "+money(commission),
-    "Entrega: "+(delivery == null ? "A confirmar" : money(delivery)));
-  if(totalKm != null && Number.isFinite(totalKm)) customer.push("Distancia da entrega: "+totalKm.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+" km");
-  for(const leg of legs) customer.push(...wrap(`Rota: ${leg.from} -> ${leg.to}: ${Number(leg.km).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})} km`,68));
-  customer.push((delivery == null ? "TOTAL PARCIAL (sem entrega): " : "TOTAL: ")+money(grandTotal),
+    "Taxa de servico CompraE (5%): "+money(commission),
+    "Entrega fixa: "+money(delivery || 0));
+  customer.push("TOTAL: "+money(grandTotal),
     "Pagamento: "+order.pagamento,
     "Agendamento: "+(order.agendamento||order.data_agendamento||"A combinar"),
     "Observacoes: "+(order.observacoes||"Nenhuma"), "",
@@ -114,10 +110,9 @@ function buildOrderPdfs(order, orderId, items, subtotal, totals = {}) {
     receipt.push("");
   }
   receipt.push("--------------------------------","Subtotal: "+money(subtotal),
-    "Comissao: "+money(commission),
-    "Entrega: "+(delivery == null ? "A confirmar" : money(delivery)));
-  if(totalKm != null && Number.isFinite(totalKm)) receipt.push("Distancia: "+totalKm.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+" km");
-  receipt.push((delivery == null ? "TOTAL PARCIAL: " : "TOTAL: ")+money(grandTotal),
+    "Taxa de servico: "+money(commission),
+    "Entrega fixa: "+money(delivery || 0));
+  receipt.push("TOTAL: "+money(grandTotal),
     "Pagamento: "+order.pagamento,
     ...wrap("Obs.: "+(order.observacoes||"Nenhuma"),34),
     "--------------------------------","COMPRAE - VIA DA LOJA");
@@ -161,22 +156,13 @@ async function handleOrderEmail(request, env) {
       price:item.price===null || item.price===undefined || item.price==="" ? null : Math.max(0,Number(item.price)||0)
     }));
     const subtotal=items.reduce((s,i)=>s+(i.price==null?0:i.qty*i.price),0);
-    const commission=Math.max(0,Math.min(1000,Number(order.commission)||0));
-    const delivery=order.delivery===null || order.delivery===undefined || order.delivery===""
-      ? null : Math.max(0,Math.min(1000,Number(order.delivery)||0));
-    const quote=order.deliveryQuote && typeof order.deliveryQuote==="object" ? order.deliveryQuote : {};
-    const totalKm=quote.totalKm===null || quote.totalKm===undefined || quote.totalKm===""
-      ? null : Math.max(0,Math.min(500,Number(quote.totalKm)||0));
-    const legs=(Array.isArray(quote.legs)?quote.legs:[]).slice(0,11).map(leg=>({
-      from:String(leg?.from||"Ponto").slice(0,80),
-      to:String(leg?.to||"Cliente").slice(0,80),
-      km:Math.max(0,Math.min(500,Number(leg?.km)||0))
-    }));
-    const totals={commission,delivery,totalKm,legs,total:subtotal+commission+(delivery||0)};
+    const commission=subtotal>0?Math.round(Math.min(8,Math.max(2,subtotal*0.05))*100)/100:0;
+    const delivery=8; // taxa fixa CompraÊ Produtos
+    const totals={commission,delivery,total:subtotal+commission+(delivery||0)};
     const orderId=`CE-${Date.now().toString().slice(-8)}`;
     const money=n=>Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
     const rows=items.map(i=>`<tr><td style="padding:9px;border-bottom:1px solid #eee">${escapeHtml(i.name)}${i.detail?`<br><small>${escapeHtml(i.detail)}${i.unit?" / "+escapeHtml(i.unit):""}</small>`:""}</td><td style="padding:9px;text-align:center;border-bottom:1px solid #eee">${i.qty}</td><td style="padding:9px;text-align:right;border-bottom:1px solid #eee">${i.price==null?"A confirmar":money(i.qty*i.price)}</td></tr>`).join("");
-    const html=`<!doctype html><html><body style="font-family:Arial,sans-serif;color:#172b4d"><h1>Novo pedido CompraE</h1><h2>${orderId}</h2><h3>Cliente</h3><p><b>Nome:</b> ${escapeHtml(order.nome)}<br><b>WhatsApp:</b> ${escapeHtml(order.telefone)}<br><b>E-mail:</b> ${escapeHtml(order.email||"Nao informado")}<br><b>Endereco:</b> ${escapeHtml(order.endereco)}, ${escapeHtml(order.numero)} - ${escapeHtml(order.bairro)}<br><b>Referencia:</b> ${escapeHtml(order.referencia||"Nao informada")}</p><h3>Produtos</h3><table style="width:100%;border-collapse:collapse"><tr><th align="left">Produto</th><th>Qtd.</th><th align="right">Total</th></tr>${rows}</table><h2>Produtos: ${money(subtotal)}<br>Comissao CompraE: ${money(commission)}<br>Entrega: ${delivery==null?"A confirmar":money(delivery)}${totalKm==null?"":`<br>Distancia: ${totalKm.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})} km`}<br>${delivery==null?"Total parcial (sem entrega)":"Total"}: ${money(totals.total)}</h2><p><b>Pagamento:</b> ${escapeHtml(order.pagamento)}<br><b>Observacoes:</b> ${escapeHtml(order.observacoes||"Nenhuma")}</p><p>Os arquivos PDF A4 e 58 mm estao anexados a este e-mail. O PDF 58 mm foi formatado para bobina termica de 58 mm.</p></body></html>`;
+    const html=`<!doctype html><html><body style="font-family:Arial,sans-serif;color:#172b4d"><h1>Novo pedido CompraE</h1><h2>${orderId}</h2><h3>Cliente</h3><p><b>Nome:</b> ${escapeHtml(order.nome)}<br><b>WhatsApp:</b> ${escapeHtml(order.telefone)}<br><b>E-mail:</b> ${escapeHtml(order.email||"Nao informado")}<br><b>Endereco:</b> ${escapeHtml(order.endereco)}, ${escapeHtml(order.numero)} - ${escapeHtml(order.bairro)}<br><b>Referencia:</b> ${escapeHtml(order.referencia||"Nao informada")}</p><h3>Produtos</h3><table style="width:100%;border-collapse:collapse"><tr><th align="left">Produto</th><th>Qtd.</th><th align="right">Total</th></tr>${rows}</table><h2>Produtos: ${money(subtotal)}<br>Taxa de servico CompraE (5%): ${money(commission)}<br>Entrega fixa: ${money(delivery || 0)}<br>Total: ${money(totals.total)}</h2><p><b>Pagamento:</b> ${escapeHtml(order.pagamento)}<br><b>Observacoes:</b> ${escapeHtml(order.observacoes||"Nenhuma")}</p><p>Os arquivos PDF A4 e 58 mm estao anexados a este e-mail. O PDF 58 mm foi formatado para bobina termica de 58 mm.</p></body></html>`;
     const attachments=buildOrderPdfs(order,orderId,items,subtotal,totals);
     const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{
       "Authorization":`Bearer ${env.RESEND_API_KEY}`,"Content-Type":"application/json"},

@@ -1,4 +1,3 @@
-import deliveryQuote from "../functions/api/delivery-quote.js";
 import orderEmail from "../functions/api/order-email.js";
 
 function json(data, status = 200) {
@@ -15,9 +14,6 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    if (url.pathname === "/api/delivery-quote") {
-      return deliveryQuote.fetch(request, env, ctx);
-    }
     if (url.pathname === "/api/order-email") {
       return orderEmail.fetch(request, env, ctx);
     }
